@@ -86,6 +86,7 @@ const navDemo = document.querySelector<HTMLAnchorElement>('#nav-demo')!
 const navBookClubs = document.querySelector<HTMLAnchorElement>('#nav-bookclubs')!
 let disposeSupport: (() => void) | undefined
 let disposeDemo: (() => void) | undefined
+let disposeBookClubs: (() => void) | undefined
 let wikiError: string | undefined
 let wiki: Wiki | undefined
 let selected: Entry | undefined
@@ -188,6 +189,10 @@ function syncRoute(focus = false) {
     disposeSupport()
     disposeSupport = undefined
   }
+  if (!isBookClubs && disposeBookClubs) {
+    disposeBookClubs()
+    disposeBookClubs = undefined
+  }
   if (!isDemo && disposeDemo) {
     disposeDemo()
     disposeDemo = undefined
@@ -212,10 +217,11 @@ function syncRoute(focus = false) {
     reader.removeAttribute('aria-busy')
     document.title = 'Book clubs | Collection Paradise'
     updateHeaderNav('bookclubs')
-    renderBookClubsPage(reader)
+    const mounted = Boolean(disposeBookClubs)
+    if (!disposeBookClubs) disposeBookClubs = renderBookClubsPage(reader)
     updateSidebar()
     if (focus) document.getElementById('article-title')?.focus({ preventScroll: true })
-    window.scrollTo({ top: 0, behavior: 'instant' })
+    if (!mounted || focus) window.scrollTo({ top: 0, behavior: 'instant' })
     trackPageView(appPath('book-clubs', base), { group: 'bookclubs' })
     return
   }

@@ -429,13 +429,22 @@ describe('book clubs page', () => {
     for (const path of ['/book-clubs/extra', '/bookclubs', '/docs/book-clubs']) expect(isBookClubsRoute(path)).toBe(false)
   })
 
-  it('renders a focusable heading, features and an external app link', () => {
+  it('renders the about page sections with external app links and accessible media', () => {
     const container = document.createElement('div')
-    renderBookClubsPage(container)
-    expect(container.querySelector('h1#article-title')?.textContent).toBe('Book clubs')
-    expect(container.querySelectorAll('.bc-feature-card').length).toBeGreaterThan(0)
-    const link = container.querySelector<HTMLAnchorElement>('.bc-app-link')!
-    expect(link.href).toBe('https://bookclubparadise.app/')
-    expect(link.rel).toContain('noopener')
+    const dispose = renderBookClubsPage(container)
+    expect(container.querySelector('h1#article-title')?.textContent).toBe('Run book-club kits without the spreadsheets.')
+    expect(container.querySelectorAll('.bc-benefit')).toHaveLength(4)
+    expect(container.querySelectorAll('.bc-step')).toHaveLength(4)
+    expect(container.querySelectorAll('.bc-feature-row')).toHaveLength(5)
+    const links = [...container.querySelectorAll<HTMLAnchorElement>('a[target="_blank"]')]
+    expect(links.length).toBeGreaterThan(0)
+    for (const link of links) {
+      expect(link.href).toBe('https://bookclubparadise.app/')
+      expect(link.rel).toContain('noopener')
+    }
+    for (const video of container.querySelectorAll('video')) expect(video.getAttribute('aria-label')).toBeTruthy()
+    for (const img of container.querySelectorAll('img')) expect(img.alt).toBeTruthy()
+    expect(container.querySelectorAll('.bc-video-toggle[aria-label]')).toHaveLength(4)
+    dispose()
   })
 })
