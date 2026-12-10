@@ -14,6 +14,9 @@ import { renderBookClubsPage } from './components/book-clubs'
 const base = import.meta.env.BASE_URL
 // Set to true to restore the Support page, its nav link and route.
 const supportEnabled = false
+// Set to true to show the Book clubs tab. While false, /book-clubs still works by direct link but is not
+// listed in the header and asks search engines not to index it.
+const bookClubsNavEnabled = false
 const isSupportPath = (pathname: string) => supportEnabled && isSupportRoute(pathname, base)
 const mediaBase = import.meta.env.VITE_DOCS_MEDIA_BASE_URL ?? ''
 const themeKey = 'collection-paradise-theme'
@@ -43,7 +46,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
         <a id="nav-home" class="header-nav-link" href="${appPath('', base)}">Home</a>
         <a id="nav-demo" class="header-nav-link" href="${appPath('demo', base)}">Request a demo</a>
         <a id="nav-docs" class="header-nav-link" href="${appPath('docs', base)}">Documentation</a>
-        <a id="nav-bookclubs" class="header-nav-link" href="${appPath('book-clubs', base)}">Book clubs</a>
+        ${bookClubsNavEnabled ? `<a id="nav-bookclubs" class="header-nav-link" href="${appPath('book-clubs', base)}">Book clubs</a>` : ''}
         ${supportEnabled ? `<a id="nav-support" class="header-nav-link" href="${appPath('support', base)}">Support</a>` : ''}
       </nav>
     </div>
@@ -83,7 +86,7 @@ const navHome = document.querySelector<HTMLAnchorElement>('#nav-home')!
 const navDocs = document.querySelector<HTMLAnchorElement>('#nav-docs')!
 const navSupport = document.querySelector<HTMLAnchorElement>('#nav-support')
 const navDemo = document.querySelector<HTMLAnchorElement>('#nav-demo')!
-const navBookClubs = document.querySelector<HTMLAnchorElement>('#nav-bookclubs')!
+const navBookClubs = document.querySelector<HTMLAnchorElement>('#nav-bookclubs')
 let disposeSupport: (() => void) | undefined
 let disposeDemo: (() => void) | undefined
 let disposeBookClubs: (() => void) | undefined
@@ -172,7 +175,8 @@ function syncRoute(focus = false) {
   document.body.classList.toggle('page-home', isHome)
   document.body.classList.toggle('page-home-main', isHome && !isHomeNew)
   document.querySelector('meta[name="robots"][data-alt-home]')?.remove()
-  if (isHomeNew) {
+  const isBookClubs = isBookClubsRoute(location.pathname, base)
+  if (isHomeNew || (isBookClubs && !bookClubsNavEnabled)) {
     const robots = document.createElement('meta')
     robots.name = 'robots'
     robots.content = 'noindex, nofollow'
@@ -181,7 +185,6 @@ function syncRoute(focus = false) {
   }
   const isDemo = isDemoRoute(location.pathname, base)
   document.body.classList.toggle('page-support', isSupport)
-  const isBookClubs = isBookClubsRoute(location.pathname, base)
   document.body.classList.toggle('page-demo', isDemo)
   document.body.classList.toggle('page-bookclubs', isBookClubs)
   document.querySelector('.page-footer span')!.textContent = isSupport ? 'Support' : isDemo ? 'Request a demo' : isBookClubs ? 'Book clubs' : 'Documentation'
