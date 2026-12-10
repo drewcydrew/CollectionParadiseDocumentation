@@ -1,0 +1,422 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import content from '../public/documentation-content.json'
+import { adjacentEntry, articlePath, embedVideoUrl, headings, isDemoRoute, isHomeNewRoute, isHomeRoute, isSupportRoute, mediaUrl, mediaWidth, parseWiki, resolveRoute, richText, searchableText, searchSnippet } from './wiki'
+import { formatted } from './components/ui'
+import { renderDemoPage } from './components/demo'
+import { renderSupportPage, supportEndpoint } from './components/support'
+import { renderHomePage } from './components/home'
+
+const wiki = parseWiki(content)
+
+describe('analytics', () => {
+  beforeEach(() => {
+    vi.resetModules()
+    vi.stubEnv('PROD', true)
+    vi.stubEnv('VITE_GA_MEASUREMENT_ID', 'G-B3P5739VNV')
+    window.history.replaceState(null, '', '/')
+    document.title = 'Test page'
+    delete window.dataLayer
+    delete window.gtag
+  })
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.restoreAllMocks()
+    delete window.dataLayer
+    delete window.gtag
+    document.querySelectorAll('script[src*="googletagmanager.com"]').forEach(script => script.remove())
+    window.history.replaceState(null, '', '/')
+  })
+  const views = () => (window.dataLayer ?? []).map(command => Array.from(command))
+    .filter(command => command[0] === 'event' && command[1] === 'page_view')
+
+  it('initializes once and counts transitions rather than rerenders', async () => {
+    const { trackPageView } = await import('./analytics')
+    trackPageView('/', { group: 'main' })
+    trackPageView('/', { group: 'main' })
+    window.history.pushState(null, '', '/support')
+    trackPageView('/support', { group: 'support' })
+    window.history.pushState(null, '', '/')
+    trackPageView('/', { group: 'main' })
+    expect(views()).toHaveLength(3)
+    expect(views()[1][2]).toMatchObject({ page_referrer: `${location.origin}/`, send_to: 'G-B3P5739VNV' })
+    expect(views()[2][2]).toMatchObject({ page_referrer: `${location.origin}/support` })
+    const commands = window.dataLayer!.map(command => Array.from(command))
+    expect(commands.filter(command => command[0] === 'config')).toEqual([
+      ['config', 'G-B3P5739VNV', expect.objectContaining({ send_page_view: false, allow_google_signals: false })],
+    ])
+    expect(document.querySelectorAll('script[src*="googletagmanager.com"]')).toHaveLength(1)
+    expect(document.querySelector<HTMLScriptElement>('script[src*="googletagmanager.com"]')?.async).toBe(true)
+  })
+  it('sanitizes event and config metadata including the initial referrer', async () => {
+    vi.spyOn(document, 'referrer', 'get').mockReturnValue('https://example.org/from?email=private#secret')
+    window.history.replaceState(null, '', '/support?email=private#secret')
+    const { trackPageView } = await import('./analytics')
+    trackPageView('/support?email=private#secret', { group: 'support' })
+    expect(views()[0][2]).toMatchObject({
+      page_location: `${location.origin}/support`, page_referrer: 'https://example.org/from', page_title: 'Test page',
+    })
+    expect(JSON.stringify(window.dataLayer!.map(command => Array.from(command)))).not.toMatch(/private|secret|email=/)
+  })
+  it('counts legacy article changes but not heading changes', async () => {
+    const { trackPageView } = await import('./analytics')
+    window.history.replaceState(null, '', '/wiki/docs#intro')
+    trackPageView('/wiki/docs/intro/introduction', { group: 'documentation' })
+    window.history.replaceState(null, '', '/wiki/docs#heading')
+    trackPageView('/wiki/docs/intro/introduction', { group: 'documentation' })
+    window.history.replaceState(null, '', '/wiki/docs#harvest')
+    trackPageView('/wiki/docs/harvesting/harvest-screen', { group: 'documentation' })
+    expect(views()).toHaveLength(2)
+    expect(views()[1][2]).toMatchObject({ page_location: `${location.origin}/wiki/docs/harvesting/harvest-screen` })
+  })
+  it('does not count a retry as another visit and keeps the resolved identity', async () => {
+    const { trackPageView } = await import('./analytics')
+    window.history.replaceState(null, '', '/docs')
+    trackPageView('/docs', { group: 'documentation' }, true)
+    trackPageView('/docs/intro/introduction', { group: 'documentation' })
+    trackPageView('/docs/intro/introduction', { group: 'documentation' })
+    expect(views()).toHaveLength(1)
+    trackPageView('/docs/harvesting/harvest-screen', { group: 'documentation' })
+    expect(views()).toHaveLength(2)
+  })
+  it.each([
+    [false, 'G-B3P5739VNV'], [true, ''], [true, 'not-an-id'],
+  ])('does not load Google when PROD=%s and ID=%s', async (production, id) => {
+    vi.stubEnv('PROD', production)
+    vi.stubEnv('VITE_GA_MEASUREMENT_ID', id)
+    const { trackPageView } = await import('./analytics')
+    trackPageView('/', { group: 'main' })
+    expect(window.dataLayer).toBeUndefined()
+    expect(document.querySelector('script[src*="googletagmanager.com"]')).toBeNull()
+  })
+  it('isolates tag failures from the application', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    window.gtag = () => { throw new Error('Tag failed') }
+    const { trackPageView } = await import('./analytics')
+    expect(() => trackPageView('/', { group: 'main' })).not.toThrow()
+    expect(warn).toHaveBeenCalledWith('Unable to send Google Analytics page view.', expect.any(Error))
+  })
+  it('groups views and clears documentation metadata when leaving an article', async () => {
+    const { trackPageView } = await import('./analytics')
+    const entry = wiki.entries[0]
+    trackPageView(articlePath(entry), { group: 'documentation', entry })
+    window.history.pushState(null, '', '/support')
+    trackPageView('/support', { group: 'support' })
+    window.history.pushState(null, '', '/')
+    trackPageView('/', { group: 'main' })
+    window.history.pushState(null, '', '/docs/missing')
+    trackPageView('/docs/missing', { group: 'documentation' }, true)
+    const metadata = [
+      { content_group: 'documentation', documentation_section: entry.section.title, documentation_article: entry.article.title },
+      { content_group: 'support', documentation_section: '', documentation_article: '' },
+      { content_group: 'main', documentation_section: '', documentation_article: '' },
+      { content_group: 'documentation', documentation_section: '', documentation_article: '' },
+    ]
+    expect(views().map(view => view[2])).toEqual(metadata.map(value => expect.objectContaining(value)))
+    const commands = window.dataLayer!.map(command => Array.from(command))
+    expect(commands.find(command => command[0] === 'config')?.[2]).toMatchObject(metadata[0])
+    expect(commands.filter(command => command[0] === 'set').map(command => command[1]))
+      .toEqual(metadata.map(value => expect.objectContaining(value)))
+  })
+})
+
+describe('home introduction', () => {
+  it('mounts the announcement, hero card and media without the dormant marketing sections', () => {
+    const container = document.createElement('div')
+    renderHomePage(container, { base: '/', mediaBase: '' })
+    expect(container.querySelectorAll('h1')).toHaveLength(1)
+    expect(container.querySelector('#article-title')?.textContent).toBe('Smarter collection decisions, powered by evidence.')
+    expect(container.querySelector<HTMLElement>('#article-title')?.tabIndex).toBe(-1)
+    expect(container.querySelector('.home-hero-card #article-title')).not.toBeNull()
+    expect(container.querySelector('.home-announcement')).toBeNull()
+    expect(container.querySelector('.hm-story-section iframe')).not.toBeNull()
+    expect(container.querySelector('.hero-text-link')).toBeNull()
+    expect(container.querySelectorAll('h2')).toHaveLength(2)
+    expect(container.querySelectorAll('.hm-feature-row')).toHaveLength(4)
+    expect(container.textContent).not.toContain('Using this guide')
+    expect(container.querySelector('iframe')?.getAttribute('src')).toBe('https://player.vimeo.com/video/1214146223?h=f3193a6917')
+    expect(container.querySelector('iframe')?.getAttribute('allow')).not.toContain('autoplay')
+    expect(container.querySelector('.hero-card-img')?.getAttribute('src')).toBe('/docs-images/crossplatformimageharvest.png')
+    expect(container.textContent).not.toContain('On web and mobile')
+    expect(container.querySelector('.home-coming-soon, .home-trust-section, .home-metrics-section, .home-features, .home-bottom-cta, .home-story-section')).toBeNull()
+    expect(container.textContent).not.toContain('under construction')
+    for (const link of container.querySelectorAll<HTMLAnchorElement>('a[target="_blank"]')) {
+      expect(link.rel).toBe('noopener noreferrer')
+    }
+    expect(container.querySelector('.hero-btn[href="/demo"]')?.textContent).toContain('Request a Demo')
+    expect(container.querySelector('.hero-btn[target="_blank"]')?.getAttribute('href')).toBe('https://collectionparadise.app/')
+  })
+  it('preserves base-aware documentation links and media overrides', () => {
+    const container = document.createElement('div')
+    renderHomePage(container, { base: '/wiki/', mediaBase: 'https://cdn.example.com/media' })
+    expect(container.querySelector('.hero-card-img')?.getAttribute('src')).toBe('https://cdn.example.com/media/crossplatformimageharvest.png')
+    const links = Array.from(container.querySelectorAll<HTMLAnchorElement>('a[href^="/wiki/"]'), link => link.getAttribute('href'))
+    expect(links).toEqual(['/wiki/docs', '/wiki/demo', '/wiki/docs/cultivation/cultivate-screen', '/wiki/docs/harvesting/harvest-screen', '/wiki/docs/harvesting/social-tiles', '/wiki/docs/analysis/analysis-screen'])
+    renderHomePage(container, { base: '/wiki/', mediaBase: '' })
+    expect(container.querySelector('.hero-card-img')?.getAttribute('src')).toBe('/wiki/docs-images/crossplatformimageharvest.png')
+    expect(container.querySelectorAll('h1')).toHaveLength(1)
+  })
+})
+
+describe('support configuration and routing', () => {
+  it('recognizes only exact base-aware support routes', () => {
+    expect(isSupportRoute('/support')).toBe(true)
+    expect(isSupportRoute('/support/')).toBe(true)
+    expect(isSupportRoute('/wiki/support/', '/wiki/')).toBe(true)
+    for (const path of ['/support/extra', '/supportive', '/docs/support', '/support//']) {
+      expect(isSupportRoute(path)).toBe(false)
+    }
+    expect(isSupportRoute('/support', '/wiki/')).toBe(false)
+    expect(resolveRoute(wiki, '/support')).toBeUndefined()
+  })
+  it('accepts public HTTPS endpoints without credentials or secret query parameters', () => {
+    expect(supportEndpoint('https://example.com/api/support-tickets/anonymous')).toBe('https://example.com/api/support-tickets/anonymous')
+    for (const value of ['', '/api/support', 'http://example.com/api', 'javascript:alert(1)', 'https://user:secret@example.com/api', 'https://example.com/api?token=secret', 'https://example.com/api#secret']) {
+      expect(supportEndpoint(value)).toBeUndefined()
+    }
+  })
+  it('preserves complete endpoint overrides without appending anonymous', () => {
+    for (const value of ['https://example.com/custom-support', 'https://example.com/api/support-tickets', 'https://example.com/api/support-tickets/anonymous', 'https://example.com/api/support-tickets/anonymous/']) {
+      expect(supportEndpoint(value)).toBe(value)
+    }
+  })
+  it('explains Teams contact and describes optional email without requiring personal information', () => {
+    const container = document.createElement('div')
+    const dispose = renderSupportPage(container, '')
+    try {
+      expect(container.querySelector('.article-summary')?.textContent).toContain('If a Microsoft Teams team has been set up for your tenancy')
+      expect(container.querySelector('h2')?.textContent).toBe('Send a message')
+      expect(container.querySelector('form')?.getAttribute('aria-labelledby')).toBe('support-form-title')
+      expect(container.querySelector('.support-form-lead')?.textContent).toContain('do not need to sign in or provide any personally identifiable information')
+      const email = container.querySelector<HTMLInputElement>('#support-email')!
+      expect(email.required).toBe(false)
+      expect(email.getAttribute('aria-describedby')).toBe('support-email-hint support-email-error')
+      for (const id of email.getAttribute('aria-describedby')!.split(' ')) {
+        expect(container.querySelector(`#${id}`)).not.toBeNull()
+      }
+      expect(container.querySelector('#support-email-hint')?.textContent).toContain('if you would like us to get back to you')
+      expect(container.querySelector('#support-email-hint')?.textContent).toContain('leave this blank')
+      expect(container.querySelector('.support-privacy')?.textContent).toContain('configured tenancy reference')
+      expect(container.querySelector('.support-privacy')?.textContent).toContain('IP address')
+      for (const id of ['support-subject', 'support-description']) {
+        expect(container.querySelector<HTMLInputElement | HTMLTextAreaElement>(`#${id}`)?.required).toBe(true)
+      }
+    } finally {
+      dispose()
+    }
+  })
+  it('disables submission when configuration is missing', () => {
+    const container = document.createElement('div')
+    const dispose = renderSupportPage(container, '')
+    expect(container.querySelector('button')?.disabled).toBe(true)
+    expect(container.querySelector('[role="status"]')?.textContent).toContain('unavailable')
+    expect(container.querySelector('a')?.href).toBe('mailto:contact@collectionparadise.com.au')
+    const email = container.querySelector<HTMLInputElement>('#support-email')!
+    expect(email.type).toBe('email')
+    expect(email.required).toBe(false)
+    expect(email.maxLength).toBe(254)
+    expect(email.value).toBe('')
+    dispose()
+  })
+})
+
+describe('alternate full home page', () => {
+  it('recognizes only exact base-aware homenew routes', () => {
+    expect(isHomeNewRoute('/homenew')).toBe(true)
+    expect(isHomeNewRoute('/homenew/')).toBe(true)
+    expect(isHomeNewRoute('/wiki/homenew', '/wiki/')).toBe(true)
+    for (const path of ['/homenew/x', '/homenews', '/docs/homenew']) expect(isHomeNewRoute(path)).toBe(false)
+  })
+  it('renders the full feature sections only for the full variant', () => {
+    const full = document.createElement('div')
+    renderHomePage(full, { base: '/', mediaBase: '/', variant: 'full' })
+    expect(full.querySelector('.home-hero-card')).not.toBeNull()
+    expect(full.querySelector('#core-workflows')).not.toBeNull()
+    expect(full.querySelectorAll('.home-feature-row')).toHaveLength(4)
+    expect(full.querySelector('.home-basic-page')).toBeNull()
+    expect(full.querySelector('.hero-text-link')).not.toBeNull()
+    expect(full.querySelectorAll('#article-title')).toHaveLength(1)
+    const basic = document.createElement('div')
+    renderHomePage(basic, { base: '/', mediaBase: '/' })
+    expect(basic.querySelector('.home-basic-page')).toBeNull()
+    expect(basic.querySelector('.home-hero-card')).not.toBeNull()
+    expect(basic.querySelector('#core-workflows.hm-features')).not.toBeNull()
+  })
+})
+
+describe('request a demo page', () => {
+  const fill = (container: HTMLElement, name: string, value: string) => {
+    const input = container.querySelector<HTMLInputElement>(`#demo-${name}`)!
+    input.value = value
+    input.dispatchEvent(new Event('input'))
+  }
+  it('recognizes only exact base-aware demo routes', () => {
+    expect(isDemoRoute('/demo')).toBe(true)
+    expect(isDemoRoute('/demo/')).toBe(true)
+    expect(isDemoRoute('/wiki/demo', '/wiki/')).toBe(true)
+    for (const path of ['/demo/extra', '/demos', '/docs/demo']) expect(isDemoRoute(path)).toBe(false)
+  })
+  it('renders all required fields and validates before sending', async () => {
+    const container = document.createElement('div')
+    document.body.append(container)
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    const dispose = renderDemoPage(container, 'https://example.com/api/support-tickets/anonymous')
+    try {
+      expect(container.querySelector('h1')?.textContent).toBe('Request a demo')
+      for (const name of ['firstName', 'lastName', 'email', 'organization', 'jobFunction', 'country', 'message']) {
+        expect(container.querySelector<HTMLInputElement>(`#demo-${name}`)?.required).toBe(true)
+      }
+      container.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
+      await Promise.resolve()
+      expect(fetchMock).not.toHaveBeenCalled()
+      expect(container.querySelector('#demo-firstName-error')?.textContent).toContain('required')
+    } finally {
+      dispose()
+      vi.unstubAllGlobals()
+      container.remove()
+    }
+  })
+  it('submits details and shows the thank-you message with the app link', async () => {
+    const container = document.createElement('div')
+    document.body.append(container)
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ success: true, deliveryStatus: 'accepted' }), { status: 202 }))
+    vi.stubGlobal('fetch', fetchMock)
+    const dispose = renderDemoPage(container, 'https://example.com/api/support-tickets/anonymous')
+    try {
+      fill(container, 'firstName', 'Ada')
+      fill(container, 'lastName', 'Lovelace')
+      fill(container, 'email', 'ada@example.org')
+      fill(container, 'organization', 'Example Library')
+      fill(container, 'jobFunction', 'Librarian')
+      fill(container, 'country', 'Australia')
+      fill(container, 'message', 'We would like to see the app.')
+      container.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
+      await vi.waitFor(() => expect(container.querySelector('.demo-thanks')).not.toBeNull())
+      const body = JSON.parse(fetchMock.mock.calls[0][1].body)
+      expect(body.subject).toBe('Demo request: Example Library')
+      expect(body.email).toBe('ada@example.org')
+      expect(body.includeContactDetails).toBe(true)
+      expect(body.description).toContain('Name: Ada Lovelace')
+      expect(body.description).toContain('Country: Australia')
+      expect(container.querySelector('.demo-thanks')?.textContent).toContain('Someone will be in touch with you shortly')
+      expect(container.querySelector<HTMLAnchorElement>('.demo-app-link')?.href).toBe('https://collectionparadise.app/')
+    } finally {
+      dispose()
+      vi.unstubAllGlobals()
+      container.remove()
+    }
+  })
+})
+
+describe('wiki content and routing', () => {
+  it('loads all articles and resolves every article path and internal link', () => {
+    expect(wiki.sections).toHaveLength(content.sections.length)
+    expect(wiki.entries).toHaveLength(content.sections.reduce((count, section) => count + (section.articles?.length ?? 0), 0))
+    for (const entry of wiki.entries) {
+      expect(resolveRoute(wiki, articlePath(entry))).toBe(entry)
+      for (const block of entry.article.content) {
+        const document = new DOMParser().parseFromString(block.text ?? '', 'text/html')
+        for (const link of document.querySelectorAll('a[href^="/docs/"]')) {
+          expect(resolveRoute(wiki, link.getAttribute('href')!)).toBeDefined()
+        }
+      }
+    }
+  })
+  it('handles default, section, legacy hash, heading and base-prefixed routes', () => {
+    expect(isHomeRoute('/')).toBe(true)
+    expect(resolveRoute(wiki, '/')).toBeUndefined()
+    expect(resolveRoute(wiki, '/docs')).toBe(wiki.entries[0])
+    expect(resolveRoute(wiki, '/wiki')).toBe(wiki.entries[0])
+    expect(resolveRoute(wiki, '/docs/cultivation')).toBe(wiki.entries[3])
+    expect(resolveRoute(wiki, '/wiki/cultivation')).toBe(wiki.entries[3])
+    expect(resolveRoute(wiki, '/docs', '#cultivate-screen')).toBe(wiki.entries[3])
+    expect(resolveRoute(wiki, '/docs', '#tenancy-selection')).toBe(wiki.entries[1])
+    expect(resolveRoute(wiki, '/wiki/docs/cultivation/cultivate-screen', '', '/wiki/')).toBe(wiki.entries[3])
+    expect(resolveRoute(wiki, articlePath(wiki.entries[1]), '#cultivate-screen')).toBe(wiki.entries[1])
+  })
+  it('rejects invalid paths without throwing', () => {
+    for (const path of ['/nope', '/docs/missing', '/docs/cultivation/missing', '/docs/%E0%A4%A', '/docs/cultivation/cultivate-screen/extra']) {
+      expect(resolveRoute(wiki, path)).toBeUndefined()
+    }
+  })
+  it('navigates across sections and stops at boundaries', () => {
+    expect(adjacentEntry(wiki, wiki.entries[2], 1)).toBe(wiki.entries[3])
+    expect(adjacentEntry(wiki, wiki.entries[0], -1)).toBeUndefined()
+    expect(adjacentEntry(wiki, wiki.entries.at(-1)!, 1)).toBeUndefined()
+  })
+  it('validates content and preserves section-aware identity', () => {
+    expect(parseWiki({ sections: [] }).entries).toEqual([])
+    expect(() => parseWiki({ sections: [{}] })).toThrow()
+    expect(() => parseWiki({ sections: [content.sections[0], content.sections[0]] })).toThrow()
+    expect(() => parseWiki({ sections: [{ id: 'a', title: 'A', articles: [{ id: 'a', title: 'A', content: [{ type: 'script' }] }] }] })).toThrow()
+    const emptyFirst = parseWiki({ sections: [{ id: 'empty', title: 'Empty', articles: [] }, content.sections[1]] })
+    expect(resolveRoute(emptyFirst, '/docs')?.section.id).toBe('getting-started')
+    const duplicateIds = parseWiki({ sections: [content.sections[1], { ...content.sections[1], id: 'another', slug: 'explicit' }] })
+    expect(resolveRoute(duplicateIds, '/docs/explicit/account-and-tenancy')?.section.slug).toBe('explicit')
+  })
+  it('assigns stable, unique anchors by block position', () => {
+    const article = { ...wiki.entries[0].article, content: [
+      { type: 'heading' as const, text: 'Details' }, { type: 'heading' as const, text: 'Details' },
+      { type: 'heading' as const, text: 'Details 2' },
+    ] }
+    expect(headings(article).map(heading => heading.anchor)).toEqual(['details', 'details-2', 'details-2-2'])
+  })
+  it('assigns anchors for all heading levels', () => {
+    const article = { ...wiki.entries[0].article, content: [
+      { type: 'heading' as const, level: 2, text: 'High level section' },
+      { type: 'heading' as const, level: 4, text: 'Subsection note' },
+      { type: 'heading' as const, level: 3, text: 'Another level' },
+    ] }
+    expect(headings(article).map(heading => ({ level: heading.level, anchor: heading.anchor }))).toEqual([
+      { level: 2, anchor: 'high-level-section' },
+      { level: 4, anchor: 'subsection-note' },
+      { level: 3, anchor: 'another-level' },
+    ])
+  })
+})
+
+describe('search and safe rendering', () => {
+  it('includes lists and strips HTML from readable search snippets', () => {
+    const dataPortal = wiki.entries.find(entry => entry.article.id === 'data-portal-and-tenancy-setup')!
+    const text = searchableText(dataPortal.article)
+    expect(text).toContain('LMS')
+    expect(searchSnippet(text, 'lms export')).toContain('LMS')
+    const cultivate = wiki.entries.find(entry => entry.article.id === 'cultivate-screen')!
+    expect(searchableText(cultivate.article)).not.toContain('<a')
+    expect(searchSnippet(text, 'not-in-the-document')).toBe('')
+  })
+  it('preserves article links but removes scripts, event handlers and unsafe URLs', () => {
+    const cleaned = richText('<a href="/docs/cultivation/cultivate-screen">Crop</a><script>alert(1)</script><img onerror="alert(1)"><a href="javascript:alert(1)" onclick="alert(1)">Bad</a>')
+    expect(cleaned).toContain('href="/docs/cultivation/cultivate-screen"')
+    expect(cleaned).not.toMatch(/script|onerror|onclick|<img/)
+  })
+  it('preserves download links while sanitizing rich text', () => {
+    const cleaned = richText('<a href="/DataSetupExample.xlsx" download="DataSetupExample.xlsx">Download example data</a>')
+    expect(cleaned).toContain('href="/DataSetupExample.xlsx"')
+    expect(cleaned).toContain('download="DataSetupExample.xlsx"')
+  })
+  it('resolves download links under the configured app base path', () => {
+    const paragraph = formatted('p', '<a href="/DataSetupExample.xlsx" download="DataSetupExample.xlsx">Download example data</a>', '', '/wiki/')
+    expect(paragraph.querySelector('a')?.getAttribute('href')).toBe('/wiki/DataSetupExample.xlsx')
+  })
+})
+
+describe('portable media', () => {
+  it('resolves local files independently of the article route', () => {
+    expect(mediaUrl('/docs-images/cultivate-screen.png')).toBe('/docs-images/cultivate-screen.png')
+    expect(mediaUrl('./docs-images/cultivate-screen.png', '/wiki/')).toBe('/wiki/docs-images/cultivate-screen.png')
+    expect(mediaUrl('/docs-images/test.png', '/', '/images')).toBe('/images/test.png')
+    expect(mediaUrl('/docs-images/test.png', '/', 'https://cdn.example.com/wiki')).toBe('https://cdn.example.com/wiki/test.png')
+    expect(mediaUrl('https://example.com/photo.png')).toBe('https://example.com/photo.png')
+  })
+  it('normalizes embeddable video URLs for Vimeo and YouTube', () => {
+    expect(embedVideoUrl('https://vimeo.com/1214146223/f3193a6917?share=copy&fl=sv&fe=ci')).toBe('https://player.vimeo.com/video/1214146223?h=f3193a6917')
+    expect(embedVideoUrl('https://www.youtube.com/watch?v=dQw4w9WgXcQ')).toBe('https://www.youtube.com/embed/dQw4w9WgXcQ')
+    expect(embedVideoUrl('https://example.com/video.mp4')).toBeUndefined()
+  })
+  it('rejects unsafe URLs and CSS sizes', () => {
+    for (const path of ['javascript:alert(1)', '//evil.example/a', '../secret', '/%2e%2e/secret', 'data:text/html,hi']) expect(mediaUrl(path)).toBe('')
+    expect(mediaWidth('50%')).toBe('50%')
+    expect(mediaWidth('50%; color:red')).toBe('100%')
+  })
+})

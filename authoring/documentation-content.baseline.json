@@ -1,0 +1,411 @@
+{
+  "sections": [
+    {
+      "id": "getting-started",
+      "title": "Getting Started",
+      "articles": [
+        {
+          "id": "account-and-tenancy",
+          "title": "Account Creation and Tenancy Selection",
+          "summary": "Create an account, sign in, and select the library tenancy your account is allowed to access.",
+          "keywords": ["account create sign in login tenant access code guest data demo tenancy selection library service enrol enrolment"],
+          "content": [
+            { "type": "paragraph", "text": "By default, the Collection Paradise application accesses a demo dataset, comprising a random collection of books distributed across some arbitrary libraries. In order to access your own libraries data, you’ll need to create an account and sign in." },
+            { "type": "paragraph", "text": "If you’d like to continue following the tutorials using demo data, you can skip ahead to the next section." },
+            { "type": "heading", "level": 3, "text": "Account Creation" },
+            { "type": "image", "src": "https://images.squarespace-cdn.com/content/v1/692f70b2184c7611b4e2663f/58374019-e61c-4bbf-a27a-db8047cd2435/accountpanelcleaned.png", "alt": "Collection Paradise account creation screen", "layout": "aside", "align": "right", "width": "50%" },
+            { "type": "paragraph", "text": "You’ll be prompted to create an account when you first open the application, or if you’ve previously selected “continue as guest” you can access the account creation section from the settings cog in the top right corner of the garden screen." },
+            { "type": "heading", "level": 3, "text": "Tenancy Selection" },
+            { "type": "image", "src": "https://images.squarespace-cdn.com/content/v1/692f70b2184c7611b4e2663f/bb5f7d62-3eda-4a8f-84ec-84f82abb703c/tenancysleectioncleaned.png", "alt": "Collection Paradise tenancy selection screen", "layout": "aside", "align": "right", "width": "50%" },
+            { "type": "paragraph", "text": "Once you’ve created an account and logged in, you’ll be prompted to select from available tenancies. If your library admin has previously made the tenancy available to you then you’ll see your library here, and you can select it for use." },
+            { "type": "paragraph", "text": "If you don’t see your library service in the list of available tenancies, it’s possible that instead of adding you manually, your admin has shared an enrolment code that can be used to access your tenancy. To use this, enter the provided code into the Access Code input and select “Enrol Access Code”. If the code is valid, you will be given access to the associated library service." }
+          ]
+        },
+        {
+          "id": "data-portal-and-tenancy-setup",
+          "title": "Data Portal and Tenancy Setup",
+          "summary": "Set up your library tenancy and understand the data portal before using Collection Paradise.",
+          "keywords": ["data portal tenancy setup lms data collection paradise user access library service"],
+          "content": [
+            { "type": "heading", "level": 2, "text": "Data Portal and Tenancy Setup" },
+            { "type": "paragraph", "text": "In order to use Collection Paradise with your own LMS data, you’ll need to get in touch to set up a tenancy for your library service. After this has been set up, you’ll be provisioned access to a data portal which can be used to control user access, and check the LMS data being used to drive Collection Paradise." },
+            { "type": "heading", "level": 3, "text": "Data Portal" },
+            { "type": "paragraph", "text": "For the rest of this example we’ll proceed with the Demo dataset. After logging in, you’ll see an option to open the data portal for your library. This can be accessed using your Collection Paradise login details." },
+            { "type": "heading", "level": 3, "text": "LMS Data" },
+            { "type": "paragraph", "text": "There are several sections within the data portal. This lesson will focus only on the tabs within the “LMS” section. These correspond to the four data tables driving Collection Paradise: Book Data, ISBNs, Subjects and Transaction history." },
+            { "type": "paragraph", "text": "These tables correspond to four categories of book data. The library book data table defines the items themselves, with core details like name, author and type, along with library specific metrics like status, checkouts, and last activity. Each of the other tables defines supplemental information for these items: a list of ISBNs acquired against the item, any subject keywords, and the item’s transaction history." },
+            { "type": "paragraph", "text": "Each of these tables can be independently downloaded (to be used as a template for data population) or updated from a local file (to make newer data available to the app). In practice, the most effective approach will likely be to set up email exports to data@collectionparadise.com.au." },
+            { "type": "heading", "level": 3, "text": "Library Book Data" },
+            { "type": "paragraph", "text": "This table defines the base definitions and usage data for items in your LMS. For each barcode in your system, it defines the title and author, creation date, last activity and status. Additional fields, like collection and optional category 1–5 data, are LMS dependent. This data may not be available in your LMS, or it may be filed under a different name. These fields are optional (they can be left blank)." },
+            { "type": "paragraph", "text": "There are some additional fields in this table which don’t come from your LMS, and are instead calculated by Collection Paradise on upload. These fields are BISAC, geography, and Library Qty (defines the quantity of this title available across all branches at your service)." },
+            { "type": "paragraph", "text": "This table can be updated manually using the “update table data” button. This will update items in this table, and then run BISAC/geography/DEI classification." },
+            { "type": "heading", "level": 3, "text": "ISBN Data" },
+            { "type": "paragraph", "text": "This is supplemental to the item details table, it defines associated ISBNs with each barcode. This is used for cover image and metadata lookup." },
+            { "type": "heading", "level": 3, "text": "Subjects" },
+            { "type": "paragraph", "text": "This is supplemental to the item details table, it defines associated subjects with each barcode. This is used for cover image and metadata lookup." },
+            { "type": "heading", "level": 3, "text": "Transactions" },
+            { "type": "paragraph", "text": "This is supplemental to the item details table, it defines any checkouts associated with each barcode." },
+            { "type": "heading", "level": 3, "text": "Item View" },
+            { "type": "paragraph", "text": "The tables might make more sense in context. Clicking on an item in the “Library Book” data display opens full information for that item. Scrolling through the page we can see data for the item from all four tables. This page also displays some additional derived data, like BISAC, geography, and DEI information, which is determined based on subject information." },
+            { "type": "heading", "level": 3, "text": "Scheduled Updates" },
+            { "type": "paragraph", "text": "These 4 LMS tables need to be set up to be exported from your LMS on a daily/weekly basis and sent to data@collectionparadise.com.au, where it’s ingested to your online portal and made accessible for querying. Each of the tables is accessible from the LMS tab, and can be downloaded for reference, or a new version uploaded manually. This is a manual version of the automated update process." },
+            { "type": "heading", "level": 3, "text": "Closing" },
+            { "type": "paragraph", "text": "Having created an account, and set up data exports from your LMS, you’re now ready to start using Collection Paradise at your library service. Read on in the next section to learn more about the basic processes you can achieve in Collection Paradise." }
+          ]
+        },
+        {
+          "id": "data-handling",
+          "title": "Data Handling and Security",
+          "summary": "Understand how Collection Paradise handles library collection and circulation data with minimal access and clear separation.",
+          "keywords": ["security data handling privacy LMS export postal database neon render firebase"],
+          "content": [
+            { "type": "paragraph", "text": "Collection Paradise operates using automated exports from the Library Management System (LMS) rather than a direct API or database connection to the library’s live production environment. This reduces the level of access required by Collection Paradise: no LMS database credentials or ongoing access to the library’s internal systems are provided to Collection Paradise." },
+            { "type": "paragraph", "text": "The exported data relates to the library’s collection and circulation activity. No patron records, borrowing histories, names, contact details or other personally identifiable patron information are required or processed by Collection Paradise." },
+            { "type": "heading", "level": 3, "text": "Proposed data flow" },
+            { "type": "list", "items": [
+              "LMS data export: four required datasets are supplied to Collection Paradise for processing.",
+              "Secure database storage: library collection data is stored in a dedicated PostgreSQL database hosted by Neon.",
+              "Application hosting: the backend is hosted by Render with managed HTTPS and platform-level compliance.",
+              "Authentication: account access is managed through Firebase Authentication.",
+              "Access control: only authorised accounts associated with a library can access that data.",
+              "Encryption: data in transit uses HTTPS/TLS and stored data is encrypted using AES-256."
+            ] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cultivation",
+      "title": "Cultivation",
+      "articles": [
+        {
+          "id": "cultivate-screen",
+          "title": "Cultivate Screen",
+          "summary": "Use the Cultivate screen to filter your collection by library, author, title, subject and usage thresholds, then save the results as a crop.",
+          "keywords": ["cultivate screen library collection author title subject filter settings weeding transfers status sliders results save crop type bisac geographic dei item type percentage indicators settings cultivation crop"],
+          "content": [
+            { "type": "image", "src": "/docs-images/cultivate-screen.png", "alt": "Overall Cultivate screen overview showing the four main panels", "caption": "The Cultivate screen consists of four primary panels: Library & Collection (1), Author/Title/Subject (2), Filter Settings (3) can be used to query your LMS, with the results shown in Results (4).", "layout": "aside", "align": "right", "width": "50%" },
+            { "type": "paragraph", "text": "Cultivation refers to the process of creating “crops” within Collection Paradise. A crop is simply a collection of books that you want to use, promote or review as a unit. The Cultivate screen is where you configure and run a search to build a crop; once you've saved your results here, they're reviewed and refined in the <a href=\"/docs/harvesting/harvest-screen\">Harvest screen</a>." },
+            { "type": "paragraph", "text": "You can also create crops from an <a href=\"/docs/cultivation/acquisition\">acquisitions list</a> or a <a href=\"/docs/cultivation/physical-displays\">shelf photo</a>." },
+            { "type": "paragraph", "text": "The screen is organised into four panels: Library & Collection, Author/Title/Subject, Filter Settings, and Results. You select your target library and collection, optionally narrow by author, title or subject, apply usage-based filter settings, then review and save the matching titles as a crop." },
+            { "type": "heading", "level": 3, "text": "Library & Collection panel" },
+            { "type": "image", "src": "/docs-images/cultivate-library-collection.png", "alt": "Library and Collection panel showing library/collection dropdowns and item totals", "caption": "Use the Library and Collection panel to target your search to a specific library and collection.", "layout": "aside", "align": "right", "width": "50%" },
+            { "type": "paragraph", "text": "This panel can be used to target a specific library and collection, or you can select multiple libraries and collections. You will often want to target a specific subset of items at a single library, such as “All Adult Fiction” at your current branch. The count at the bottom of the panel reports the total items matching your selection. The x in the upper right of the panel can be used to clear selections, or the eye icon can be used to temporarily bypass them and query your entire LMS." },
+            { "type": "paragraph", "text": "Additional dropdowns can be enabled for this panel via the settings cog in the upper right of the screen. Dropdowns are available for LMS parameters like “type” and also for subject-derived fields like “BISAC”, “Geography” and “DEI”. These classifications are discussed in greater detail in the Data Portal section." },
+            { "type": "heading", "level": 3, "text": "Author, Title & Subject panel" },
+            { "type": "image", "src": "/docs-images/cultivate-author-title-subject.png", "alt": "Author, Title and Subject panel with text inputs and an Apply button", "caption": "Optionally filter by author, title or subject, then select Apply.", "layout": "aside", "align": "right", "width": "50%" },
+            { "type": "paragraph", "text": "This panel works in a similar fashion, except that it provides text inputs rather than dropdowns, and allows for querying based on author, title or subject. The item count, and bypass/clear buttons work in the same fashion as the Library & Collection selector. This panel can be used to search for titles from a specific author, or for a subject such as “baking” or “gardening”." },
+            { "type": "heading", "level": 3, "text": "Cultivation panel" },
+            { "type": "image", "src": "/docs-images/cultivate-filter-weeding.png", "alt": "Filter Settings panel showing filter mode tabs and threshold sliders", "caption": "“Grubby Weeding”, filtering items based on circulation. Histogram shows included items.", "layout": "aside", "align": "right", "width": "50%" },
+            { "type": "paragraph", "text": "This panel is where your specific cultivation settings are applied. These are specific queries based on usage data. The simplest form of cultivation is “Weeding”, filtering based on a single parameter, such as circulation." },
+            { "type": "paragraph", "text": "In this view, a histogram is presented showing the quantity of items at each level. For example, out of approximately 22,000 items, around 1,500 may have never been checked out, with most items having fewer than 15 loans. The slider can be used to select the items of interest. For grubby weeding, you may wish to select items exceeding a certain number of checkouts. Query settings can be saved for reuse using the bookmark button, so you can return to cultivations you use regularly." },
+            { "type": "heading", "level": 4, "text": "Transfers" },
+            { "type": "image", "src": "/docs-images/cultivate-filter-transfers.png", "alt": "Filter Settings panel showing filter mode tabs and threshold sliders", "caption": "“Available Transfers”, filtering for available items which, while previously popular, have been idle at current branch for more than 6 months.", "layout": "aside", "align": "right", "width": "50%" },
+            { "type": "paragraph", "text": "Transfers is essentially multi-factor weeding. It provides three sliders for Age, Loans, and Last Activity. Like Weeding, histogram previews display the number of items at each level. These sliders can be used to apply specific queries, such as finding items which were previously popular, with more than 20 loans, but have been idle for some time, with last activity more than 6 months ago. This view also includes a status dropdown, so results can be filtered for only available items, for instance." },
+            { "type": "heading", "level": 3, "text": "Results panel" },
+            { "type": "image", "src": "/docs-images/cultivate-results.png", "alt": "Results panel showing a sortable table of matching titles with status and quantity badges", "caption": "Cultivation results, filter further by status or availability, hit Save to create crop.", "layout": "aside", "align": "right", "width": "50%" },
+            { "type": "paragraph", "text": "The Results panel lists the titles matching your current filters. Status and quantity badges, for example “Assumed Lost”/“Available”, can be toggled to further filter items by status or availability. “One Copy” refers to items with only one copy across your entire LMS." },
+            { "type": "paragraph", "text": "Selecting Save opens a popup where you can edit the crop's name, pre-filled from your current filters and the date, choose a Crop Type (Weed, Transfer, Status, Display or Acquisitions), and decide whether to open the crop immediately after saving via the “Open crop after saving” checkbox." },
+            { "type": "paragraph", "text": "The “Top Items” toggle can be used to bypass standard results and return only the most popular items: 10, 20 or 100. This query works by identifying the top 20 barcodes, then returning every copy of those items, and so may return more than the desired number of titles. Selecting “merge titles” will merge titles with matching names, accumulating loans." },
+            { "type": "heading", "level": 3, "text": "Settings" },
+            { "type": "image", "src": "/docs-images/cultivate-settings.png", "alt": "Cultivate Settings panel with toggles for BISAC, geographic, DEI and item type filters, and percentage indicators", "caption": "Cultivation settings, enable additional filter dropdowns, or turn on percentage indicators.", "layout": "aside", "align": "right", "width": "50%" },
+            { "type": "paragraph", "text": "The Cultivate Settings panel lets you toggle additional filters — BISAC, Geographic, DEI and Item Type — on or off, and enable Percentage Indicators to show quartile bands and percentages in the Filter Settings panel's sliders. These settings are shared with other filter-enabled screens." }
+            ]
+        },
+        {
+          "id": "acquisition",
+          "title": "Acquisitions Screen",
+          "summary": "Search a list of ISBNs against your collection, then save the found or missing titles as an acquisitions crop.",
+          "keywords": ["acquisitions screen isbn input presets view holdings acquisitions list metadata copy save crop status available on loan missing lost year range"],
+          "content": [
+            { "type": "image", "src": "/docs-images/acquisitions-screen.png", "alt": "Acquisitions screen showing library and collection scope, ISBN input, view holdings and acquisitions list panels", "caption": "The Acquisitions screen consists of four primary panels: Library & Collection (1), ISBN Input (2), View Holdings (3) and Acquisitions List (4).", "layout": "aside", "align": "right", "width": "50%" },
+            { "type": "paragraph", "text": "Instead of cultivating based on usage statistics, crops can be created from an existing list of ISBNs. Start from the garden screen and select “Create Manual Crop” to open the Acquisitions screen." },
+            { "type": "paragraph", "text": "This screen is organised into four panels: Library & Collection, ISBN Input, View Holdings, and Acquisitions List. You choose your target scope, search a list of ISBNs against it, then review which titles were found in your catalogue and which weren't, saving either set as a crop." },
+            { "type": "heading", "level": 3, "text": "Library & Collection panel" },
+            { "type": "image", "src": "/docs-images/cultivate-library-collection.png", "alt": "Library and Collection Panel", "caption": "Library and Collection Panel is the same as is included in other pages, select your library and collection", "layout": "aside", "align": "right", "width": "50%" },
+            { "type": "paragraph", "text": "This is the same panel that’s included in the Cultivation and Analysis screens; it lets you select a specific library and collection to target. The eye and x icons in the panel header can be used to bypass or clear this panel." },
+            { "type": "heading", "level": 3, "text": "ISBN Input panel" },
+            { "type": "image", "src": "/docs-images/acquisitions-isbn-panel.png", "alt": "acquisitions-isbn-panel", "caption": "Enter ISBNs manually, or select a preconfigured list.", "layout": "aside", "align": "right", "width": "50%" },
+            { "type": "paragraph", "text": "Paste in a list of ISBNs manually, or reload a previously saved list using the Presets button. Acquisition lists can be configured in the data portal. Once your list is ready, select \"Search N ISBNs\" to check it against your catalogue." },
+            { "type": "heading", "level": 3, "text": "View Holdings panel" },
+            { "type": "image", "src": "/docs-images/acquisitions-holdings-panel.png", "alt": "acquisitions-holdings-panel", "caption": "Holdings panel display items found in your library service, saveable as a crop", "layout": "aside", "align": "right", "width": "50%" },
+            { "type": "paragraph", "text": "Shows the titles from your list that were found in the target library and collection. Status badges (Available, On Loan, Missing and Lost) display how many matching items fall into each status, and can be toggled to filter the list further. An age filter is also available." },
+            { "type": "paragraph", "text": "Select \"Save as Crop\" to save these matching titles for later harvesting." },
+            { "type": "heading", "level": 3, "text": "Acquisitions List panel" },
+            { "type": "image", "src": "/docs-images/acquisitions-acquisitons-panel.png", "alt": "acquisitions-acquisitons-panel", "caption": "Acquisitions list displays titles not found in your LMS. Can be saved as a crop", "layout": "aside", "align": "right", "width": "50%" },
+            { "type": "paragraph", "text": "Shows the titles from your list that were not found in the catalogue. These are your acquisition candidates. It should be noted that while these results can also be filtered by age and saved as a crop, information is fetched from public lookups rather than your LMS data and should be considered less reliable. You may wish to select “Copy” to simply copy the list of ISBNs for use elsewhere." }
+          ]
+        },
+        {
+          "id": "physical-displays",
+          "title": "Shelf Screen",
+          "summary": "Capture a photo of a physical shelf display and match the detected titles against your collection.",
+          "keywords": ["shelf screen photo capture camera device analyze shelf master list detected titles ocr search image analysis"],
+          "content": [
+            { "type": "image", "src": "/docs-images/shelf-screen.png", "alt": "Shelf screen showing search scope, capture panel with a shelf photo, and a master list of detected titles", "caption": "The Shelf screen consists of four primary panels: Search Scope (1), Capture (2), Analyze (3) and Results/Master List (4).", "layout": "aside", "align": "right", "width": "50%" },
+            { "type": "paragraph", "text": "Crops can also be created from physical displays — take a photo of an existing shelf display to effectively recreate it within Collection Paradise. Start from the <a href=\"/docs/cultivation/cultivate-screen\">Cultivate Screen</a> if you haven't created a crop before; once saved, your results are reviewed in the <a href=\"/docs/harvesting/harvest-screen\">Harvest screen</a>." },
+            { "type": "paragraph", "text": "The Shelf screen is organised into four panels: Search Scope, Capture, Analyze, and Results. You choose your target scope, capture or upload a photo of the display, run the analysis, then review and select the detected titles to include in your crop." },
+            { "type": "heading", "level": 3, "text": "Search Scope panel" },
+            { "type": "paragraph", "text": "Select the target Library and Collection to search against once titles have been detected, or leave both at \"All\" to search everything. A summary shows the total items in your current selection. The eye and x icons in the panel header can be used to bypass or clear this panel." },
+            { "type": "heading", "level": 3, "text": "Capture panel" },
+            { "type": "image", "src": "/docs-images/shelf-image-panel.png", "alt": "Shelf screen capture panel showing a photographed library shelf and Camera, Device, Analyze Shelf, Remove and Select controls", "caption": "Capture or upload a shelf image, then use Analyze Shelf to identify titles.", "layout": "aside", "align": "right", "width": "50%" },
+            { "type": "paragraph", "text": "Use the Camera button to take a photo of a shelf display, or Device to attach an image already saved on your device. Once an image is loaded, use Select or Remove to adjust it before analysing." },
+            { "type": "heading", "level": 3, "text": "Analyze Shelf" },
+            { "type": "image", "src": "/docs-images/shelf-manualcorrection-panel.png", "alt": "Shelf analysis results showing title searches and matching library items", "caption": "Review title matches returned from the shelf image analysis and select items for the Master List.", "layout": "aside", "align": "right", "width": "50%" },
+            { "type": "paragraph", "text": "Selecting \"Analyze Shelf\" runs the lookup in two steps. First, text recognition identifies the authors and titles in the image. The next step searches for these titles within the targeted library and collection." },
+            { "type": "heading", "level": 3, "text": "Results panel" },
+            { "type": "image", "src": "/docs-images/shelf-masterlist-panel.png", "alt": "Shelf screen Master List showing selected detected book covers and a Save as Crop button", "caption": "Select detected titles for the Master List, then save the selected items as a crop.", "layout": "aside", "align": "right", "width": "50%" },
+            { "type": "paragraph", "text": "The analyzed image produces a Master List of detected titles, presented as a selectable grid of covers (for example, \"14 selected from 23 detected titles\"). Deselect any titles you don't want before saving the crop." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "harvesting",
+      "title": "Harvesting",
+      "articles": [
+        {
+          "id": "harvest-screen",
+          "title": "Harvest Screen",
+          "summary": "Use the Harvest screen to view, edit, and share a crop across list, gallery and chart display modes.",
+          "keywords": ["harvest screen crop details actions display list gallery chart settings availability lookup final copy barcode scanner share checkout history metadata image quality column configuration"],
+          "content": [
+            { "type": "image", "src": "/docs-images/harvestscreen.png", "alt": "Overall Harvest screen overview showing the three main areas of the crop workspace", "caption": "The Harvest screen consists of three primary panels: Details (1), Actions (2) and Display (3).", "layout": "aside", "align": "right", "width": "70%" },
+            { "type": "paragraph", "text": "Once you've created a crop (from <a href=\"/docs/cultivation/cultivate-screen\">cultivation</a>, an <a href=\"/docs/cultivation/acquisition\">acquisitions list</a>, or a <a href=\"/docs/cultivation/physical-displays\">shelf image</a>), you can use the Harvest screen to view and edit its contents, generate notes or a social tile, and share it with other users." },
+            { "type": "paragraph", "text": "At its core, this screen displays the books in the crop in one of three display formats intended for different use cases. The list view displays an excel-style list of items, suitable for PC and widescreen mobile devices. The gallery view incorporates cover images, to make it easier to use the crop to identify items directly, and is intended to be used on the go. The chart view presents statistics for the given items." },
+            { "type": "heading", "level": 3, "text": "Details panel" },
+            { "type": "paragraph", "text": "This panel displays the crop's name and image if available. Clicking the edit button opens a new panel to edit these details, generate a social tile for the crop, or add any notes." },
+            { "type": "image", "src": "/docs-images/paneldetails.png", "alt": "Harvest screen details panel showing crop summary and edit controls", "caption": "The Details panel: toggle availability lookup (1), add items directly (2), share (3), or edit crop details (4).", "layout": "inline", "align": "left", "width": "90%" },
+            { "type": "paragraph", "text": "The eye icon in this panel can be used to turn on availability lookup. When enabled, this searches each title by name to return the number of titles at each library in your library service, available and on loan. This is intended to guard against transferring out the final copy of an item (\"final copy\" is also recorded as a flag on the item)." },
+            { "type": "paragraph", "text": "Items can be added to the crop via one of three methods:" },
+            { "type": "list", "items": [
+              "Direct lookup: useful if your crop is missing certain entries you're aware of.",
+              "Barcode input: paste in a list of barcodes to fetch those titles directly.",
+              "Barcode scanner: scan a single barcode to add that item, otherwise working the same as barcode input."
+            ] },
+            { "type": "paragraph", "text": "The share button provides a URL which can be used to share the crop with another Collection Paradise user directly. Note that this is separate from exporting, which generates data to be shared outside of Collection Paradise." },
+            { "type": "heading", "level": 3, "text": "Actions panel" },
+            { "type": "paragraph", "text": "The actions panel lets you select the display mode, and if any items are selected will let you run the following actions:" },
+            { "type": "list", "items": [
+              "Get metadata: Google Books lookup to fetch additional metadata for selected items.",
+              "Checkout history: fetches checkout information for selected items.",
+              "Create new: creates a new crop based on the selected entries."
+            ] },
+            { "type": "image", "src": "/docs-images/harvest-actions-panel.png", "alt": "Harvest screen actions panel with metadata lookup and crop actions", "caption": "The Actions panel: get metadata (1), checkout history (2), or create a new crop (3) from selected items.", "layout": "inline", "width": "100%" },
+            { "type": "heading", "level": 3, "text": "Display panel" },
+            { "type": "paragraph", "text": "The display panel shows the actual items in the crop, in one of three formats." },
+            { "type": "heading", "level": 4, "text": "List mode" },
+            { "type": "image", "src": "/docs-images/harvest-list-mode.png", "alt": "Harvest screen list mode showing sortable, filterable columns", "caption": "List Mode: presents data in excel like table format.", "layout": "aside", "align": "right", "width": "50%" },
+            { "type": "paragraph", "text": "In list mode, information is presented in an excel-style table format; column headers can be used to sort and filter results. Clicking the bubble next to an item selects it, and a conditional delete button appears. Clicking the bubble at the top of this column selects all visible items, so for instance you may wish to filter for a given collection, select all, and delete, to remove the collection from the crop. By default, columns are provided for author, title, creation date, loans and last activity; additional columns can be enabled through the settings cog." },
+            { "type": "heading", "level": 4, "text": "Gallery mode" },
+            { "type": "image", "src": "/docs-images/harvest-gallery-mode.png", "alt": "Harvest screen gallery mode showing cover images with overlaid status and barcode", "caption": "Gallery Mode: Presents items with cover thumbnail image.", "layout": "aside" ,"align": "right",  "width": "50%" },
+            { "type": "paragraph", "text": "Gallery mode is similar to list mode in that it provides a list of items, however these are presented with a thumbnail cover image, to make it easier to identify the items in your library. The intention of this view is for frontline staff who might be trying to identify these items for use. The same column headers are provided for sorting and filtering, although they no longer explicitly align with columns." },
+            { "type": "paragraph", "text": "Overlaid on the thumbnail image is the item's status and barcode. If availability lookup is enabled, it will also display the availability of the item at each library in your service." },
+            { "type": "heading", "level": 4, "text": "Chart mode" },
+            { "type": "image", "src": "/docs-images/harvest-chart-mode.png", "alt": "Harvest screen chart mode showing item statistics", "caption": "Chart Mode: presents crops statistics.", "layout": "aside", "align": "right", "width": "50%"},
+            { "type": "paragraph", "text": "In chart mode, statistics are shown for the items in the crop. This uses the same display format as the <a href=\"/docs/analysis/lms-analysis\">Analysis</a> screen, however additional charts are provided for author and title. This is intended to facilitate querying the crop for basic data, such as which items within it are popular, and since when." },
+            { "type": "heading", "level": 3, "text": "Settings" },
+            { "type": "video", "src": "/docs-images/harvestcolumnconfiguration.mp4", "alt": "Harvest screen column configuration in action", "caption": "Use the settings panel to adjust image quality or column configuration.", "layout": "aside", "align": "right", "width": "50%", "autoplay": true, "muted": true, "loop": true, "playsinline": true, "preload": "metadata" },
+            { "type": "paragraph", "text": "The settings cog in the top right of the screen can be used to configure Harvest-specific settings. This can be used to configure image quality (you may wish to use lower quality images on lower-end mobile devices) and column inclusion/order (you may wish to change the included columns and their order, depending on your use case)." }
+            
+          ]
+        },
+        {
+          "id": "social-tiles",
+          "title": "Social Tiles",
+          "summary": "Create a branded social media cover image from a crop using templates, layouts, text and drawing tools.",
+          "keywords": ["social media tiles crop cover image template background text branding draw preview"],
+          "content": [
+            { "type": "heading", "level": 2, "text": "How can I generate an engaging cover image for sharing my crop online?" },
+            { "type": "paragraph", "text": "Social Media Tiles can be created for your crop, consisting of a background, cover images, and some optional text and graphic elements. This page can be accessed from the garden screen by tapping your crop and selecting “Social Tile”. When the page first opens a default tile will be generated. You can generate a new random tile from this screen, or select from the templates available in the current garden. If you’d like to configure your own social tile, select “create new” to walk through each step in the process." },
+            { "type": "heading", "level": 3, "text": "Step 1: Aspect Ratio" },
+            { "type": "paragraph", "text": "Select an aspect ratio for your image. There are some general options like Square/Portrait/Landscape, or some more social media specific options." },
+            { "type": "paragraph", "text": "Select a background for your image, either a gradient or image. For gradient background, colour steps can be added and a gradient direction selected, image background can be updated form your device." },
+            { "type": "image", "src": "https://images.squarespace-cdn.com/content/v1/692f70b2184c7611b4e2663f/f141b31b-39d0-45cf-bc71-d08615486da9/socialtilestep1.png", "alt": "Social tile background and aspect ratio setup", "caption": "Configure the tile aspect ratio and background before arranging the cover imagery." },
+            { "type": "heading", "level": 3, "text": "Step 3: Cover Images" },
+            { "type": "paragraph", "text": "Select cover images to include in your social media tile. You can select a grid or scattered layout with a preset number of covers, then select or unselect specific covers." },
+            { "type": "paragraph", "text": "Select a frame style for cover images. Some preset options are available like “classic” and “polaroid”. Additional options can be configured like border thickness/intensity, corner rounding, and cover size." },
+            { "type": "image", "src": "https://images.squarespace-cdn.com/content/v1/692f70b2184c7611b4e2663f/bd5b8251-4c2e-40e9-b884-a401cd607f38/socialtilestep2.png", "alt": "Social tile cover image layout options", "caption": "Choose the cover arrangement, frame style, and image styling for your tile." },
+            { "type": "heading", "level": 3, "text": "Step 5: Text and Branding" },
+            { "type": "paragraph", "text": "A Title, subtitle, and icon can optionally be added to the tile. These can be dragged and dropped in the display to position them, or there are some specific position and size controls available in the side panel. You may wish to add a custom icon for your library service to use instead of the default options." },
+            { "type": "image", "src": "https://images.squarespace-cdn.com/content/v1/692f70b2184c7611b4e2663f/011389ab-d10b-4260-8ffb-58de6211250d/socialtilestep3.png", "alt": "Text and branding settings for a social tile", "caption": "Add title, subtitle and custom branding to improve tile visibility and recognition." },
+            { "type": "heading", "level": 3, "text": "Step 6: Draw" },
+            { "type": "paragraph", "text": "Some basic drawing controls are provided to add graphic elements to the tiles. These allow for free drawing, drawing and filling shapes (circle, rectangle, arrow) and adding emojis." },
+            { "type": "image", "src": "https://images.squarespace-cdn.com/content/v1/692f70b2184c7611b4e2663f/04cdf28c-b921-461e-a061-787e3c88b26a/socialtilestep4.png", "alt": "Drawing tools used to add graphics to a social tile", "caption": "Use the drawing tools to add shapes, arrows and emojis to make the design stand out." },
+            { "type": "heading", "level": 3, "text": "Step 7: Preview" },
+            { "type": "paragraph", "text": "Finally, the preview displays the outcome of the previously configured steps. This is where we started, except now we’ve configured the tile ourselves rather than accepting one of the preset options. You can press “Save as template” if you’d like, so that these options can be applied to other crops in the future (template will be saved to garden, and available to other users)." },
+            { "type": "image", "src": "https://images.squarespace-cdn.com/content/v1/692f70b2184c7611b4e2663f/5d18a979-c632-46ad-bf05-7eb1c5d49c83/socialtilestep5.png", "alt": "Preview screen for the generated social tile", "caption": "Review the completed design and save it as a reusable template for future crops." }
+          ]
+        },
+        {
+          "id": "exporting",
+          "title": "Exporting",
+          "summary": "Export crops to text, HTML, or website embed formats for sharing and embedding.",
+          "keywords": ["export crop csv html gallery carousel website embed metadata borrow now"],
+          "content": [
+            { "type": "heading", "level": 2, "text": "How can I export my crops, for use in other applications or embedded in my website?" },
+            { "type": "paragraph", "text": "Select your crop from the garden screen to see available actions, select “export”. This will open an edit screen with several export options." },
+            { "type": "paragraph", "text": "Text/CSV – these formats export text data for the crop, with some options for including metadata." },
+            { "type": "image", "src": "https://images.squarespace-cdn.com/content/v1/692f70b2184c7611b4e2663f/ea71c2b4-9a78-405f-9ff1-bf1bd26aaa61/exporttextcsv.png", "alt": "Text and CSV export options for a crop", "caption": "Export book and crop data as plain text or CSV for use outside the app." },
+            { "type": "paragraph", "text": "Html – this exports an html document presenting books in the crop as a scrollable list, with “borrow now” buttons." },
+            { "type": "image", "src": "https://images.squarespace-cdn.com/content/v1/692f70b2184c7611b4e2663f/1847ce47-86ba-4689-a901-2fe6ac6b07d0/exporttexthtml.png", "alt": "HTML export preview for a crop list", "caption": "Generate a complete HTML document to share or embed a crop list." },
+            { "type": "paragraph", "text": "Gallery/Carousel – this exports html embed code for a gallery or carousel display view. This is distinct from the html export in that it does not export a complete html document. Rather it exports text information for embedding in your website." },
+            { "type": "image", "src": "https://images.squarespace-cdn.com/content/v1/692f70b2184c7611b4e2663f/f79479f7-b447-4187-a411-0471c9901b04/exportgallerycarousel.png", "alt": "Gallery and carousel export embed options for crop displays", "caption": "Generate embeddable gallery or carousel code to place crop content in a website." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "analysis",
+      "title": "Analysis",
+      "articles": [
+        {
+          "id": "analysis-overview",
+          "title": "Analysis",
+          "summary": "Generate data insights from LMS or crop data, including targets and collection statistics.",
+          "keywords": ["analysis statistics chart targets collection data"],
+          "content": [
+            { "type": "paragraph", "text": "Analysis refers to generating statistics based on your LMS or crop data. This can include analysis of overall LMS data, chart displays for individual crops and target-based collection reporting." },
+            { "type": "list", "items": [
+              "Using the analysis screen to generate statistics from overall LMS data.",
+              "Using the chart display within the Harvest screen to generate statistics for individual crops.",
+              "Using the Targets screen to set and view collection targets."
+            ] }
+          ]
+        },
+        {
+          "id": "lms-analysis",
+          "title": "LMS Analysis",
+          "summary": "Generate comparison charts from collection data using filters, chart controls and status toggles.",
+          "keywords": ["lms analysis chart data display collection status legend"],
+          "content": [
+            { "type": "heading", "level": 2, "text": "LMS Analysis" },
+            { "type": "paragraph", "text": "The Analyse screen begins similarly to the Cultivate screen, with filters for library and book data. Instead of returning individual entries though, this screen generates charts based on the results. Enter the target library and collection, along with author, title and subject parameters." },
+            { "type": "paragraph", "text": "Chart controls are available to select data, display, chart and status reporting options." },
+            { "type": "paragraph", "text": "The chart display can be exported as data, image, or HTML." },
+            { "type": "paragraph", "text": "Legend display allows for selection of specific items." },
+            { "type": "heading", "level": 3, "text": "Data" },
+            { "type": "paragraph", "text": "Once you’ve selected your desired collection, for this example we’ll use All Libraries & All Collections, the first chart control you have is Data. This selection controls how your selected data is further segmented for comparison purposes. The options are as follows:" },
+            { "type": "list", "items": [
+              "Collection – segments data into collection type. Note: if you only select one collection type from the filters above, there will be no further segmentation of the data.",
+              "Library – segments data into library. Note: if you only select one library from the filters above, there will be no further segmentation of the data.",
+              "Status – segments data based on the status column of collection data, e.g. ON-LOAN, LOST, etc.",
+              "Age – segments data into groupings based on the age of item, 0–2 years, 3–5 years, etc.",
+              "Activity – segments data into groupings based on the last activity of an item, 0–6 months, 7–12 months, 1–2 years, etc.",
+              "Circulation – segments data into groupings based on the total loans.",
+              "Collection Groups – segments data into collection groupings as defined by your library, e.g. Adult Fiction, Non-Fiction, All Junior Collections."
+            ] },
+            { "type": "heading", "level": 3, "text": "Display" },
+            { "type": "paragraph", "text": "Display selections allow customisation of each chart to display data as desired by the user." },
+            { "type": "list", "items": [
+              "Items – counts and displays the total items for each segment.",
+              "Checkouts – counts and displays checkouts for each segment, available as Total or Average.",
+              "Price – counts and displays price data for each segment, available as Total or Average.",
+              "Price/C.O – calculates the total price divided by total checkouts to display a figure for the average cost of checkout across the segment.",
+              "On Loan % – calculates the percentage of items which are on loan."
+            ] },
+            { "type": "paragraph", "text": "For scatterplot charts, the DISPLAY value above the chart refers to bubble size. There are additional controls for x and y axis configuration below the chart." },
+            { "type": "heading", "level": 3, "text": "Chart" },
+            { "type": "paragraph", "text": "The next option for selection is chart type." },
+            { "type": "list", "items": [
+              "Pie – displays data in a classic pie chart showing each segment as a percentage of the total value. Each pie segment features a tooltip which reveals further info about that segment: Total and Average Checkouts, Total and Average Price, and Price Per Checkout.",
+              "Bar – displays data in a similar format to a pie chart but allows easier comparison of segments. Tooltip displays identical information as the pie chart.",
+              "Stacked – data is displayed in bars, but each bar is coloured to denote the proportion of items within each bar with designated statuses – Available, Lost, etc. The tooltip on that stacked chart provides the totals for each status as a raw count and percent to total, including statuses grouped together as Active (for on-loan or available) and those with problems (for LOST, MISSING, etc.).",
+              "Time – displays data segments across a timescale, from the earliest created date of an item to the most recent last activity. An optional feature to scale bar height based on total checkouts is available via a checkbox below the chart. The tooltip for this chart type is the same as Pie and Bar charts.",
+              "Scatter Plot – displays a relationship between data values across two axes, which may be customised using the display controls. Tooltip is the same as for Pie and Bar graphs."
+            ] },
+            { "type": "heading", "level": 3, "text": "Status" },
+            { "type": "paragraph", "text": "You may toggle on and off the following statuses to update the charts to include or exclude each status: Available, On Loan, Missing, and Lost." },
+            { "type": "heading", "level": 3, "text": "Legend" },
+            { "type": "paragraph", "text": "Each chart features a legend below detailing all segments available to view. These may be toggled to include or exclude as desired by the user." }
+          ]
+        },
+        {
+          "id": "crop-analysis",
+          "title": "Crop Analysis",
+          "summary": "View granular chart data for individual crops using the same chart tools as LMS analysis.",
+          "keywords": ["crop analysis chart title distribution time scale bar checkouts harvest"],
+          "content": [
+            { "type": "heading", "level": 2, "text": "Crop Analysis" },
+            { "type": "paragraph", "text": "The same chart data that’s reported for your LMS is also available for individual crops, with some more granular reporting outputs. To view chart data for a given crop, open it in the Harvest screen, and change view mode to “charts”, this will open the same chart panel as we have on the analysis screen." },
+            { "type": "image", "src": "https://images.squarespace-cdn.com/content/v1/692f70b2184c7611b4e2663f/39dd7c64-f635-471f-8246-b5d133999254/IMG_0286.PNG", "alt": "Crop chart panel opened from the Harvest screen" },
+            { "type": "paragraph", "text": "Change the selected data type to “Title Distribution” so see data for each individual title, change chart type to “time” to see a timeline of entries over time, from creation through to most recent activity." },
+            { "type": "image", "src": "https://images.squarespace-cdn.com/content/v1/692f70b2184c7611b4e2663f/186b32c1-ccee-4817-97ff-fe861d323281/IMG_0287.png", "alt": "Title Distribution chart set to time mode for a crop" },
+            { "type": "paragraph", "text": "Change the display type to “checkouts” to report the number of checkouts for each item, select “scale bar height”. The height of bars is then scaled based on the number of checkouts divided by timeline duration, so taller bars correspond to greater number of annual checkouts." },
+            { "type": "image", "src": "https://images.squarespace-cdn.com/content/v1/692f70b2184c7611b4e2663f/57a397cd-567b-4d99-8c63-53bb8d66af76/scaledbars.png", "alt": "Scaled bar chart showing annual checkouts by title over time" }
+          ]
+        },
+        {
+          "id": "targets-overview",
+          "title": "Targets",
+          "summary": "Create and refresh target charts to track collection health over time.",
+          "keywords": ["targets chart collection health refresh garden export csv html"],
+          "content": [
+            { "type": "heading", "level": 2, "text": "This screen lets you create and refresh target charts, to view collection health over time." },
+            { "type": "image", "src": "https://images.squarespace-cdn.com/content/v1/692f70b2184c7611b4e2663f/51aa482f-a375-4507-b81b-b97454119e4e/target+screen.PNG", "alt": "Target charts screen showing the collection health dashboard" },
+            { "type": "list", "items": [
+              "Create charts based on the same filter criteria as Cultivation and Analysis.",
+              "Add targets.",
+              "Charts are saved to the garden alongside crops, and can be shared with other users or exported in HTML or CSV format.",
+              "Refresh saved charts to see change in collection health."
+            ] },
+            { "type": "image", "src": "https://images.squarespace-cdn.com/content/v1/692f70b2184c7611b4e2663f/dbb654c5-7e69-4486-82bb-50973309b318/chartpanel.png", "alt": "Chart management panel for targets" },
+            { "type": "heading", "level": 3, "text": "Chart Management" },
+            { "type": "paragraph", "text": "Use this panel to create charts, or sync with online data." },
+            { "type": "image", "src": "https://images.squarespace-cdn.com/content/v1/692f70b2184c7611b4e2663f/c5d83df2-786b-4807-be19-b21fe73289af/targetschartspanels.png", "alt": "Target charts panels for managing saved charts" },
+            { "type": "heading", "level": 3, "text": "Chart panels" },
+            { "type": "paragraph", "text": "Previously created charts are displayed down the page, where they can be edited or deleted." },
+            { "type": "paragraph", "text": "Select the refresh icon to update charts based on new data." },
+            { "type": "paragraph", "text": "Select the email icon to export chart in HTML and CSV format." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "examples",
+      "title": "Examples",
+      "articles": [
+        {
+          "id": "by-usage-statistics",
+          "title": "By Usage Statistics",
+          "summary": "Create a weeding or transfer crop based on loan counts, activity and status thresholds.",
+          "keywords": ["by usage statistics weeding transfer status loans more than 30 adult fiction"],
+          "content": [
+            { "type": "heading", "level": 2, "text": "By Usage Statistics (Weeding, Transfer, Status)" },
+            { "type": "heading", "level": 3, "text": "I need to weed all titles from the adult fiction collections that have been loaned more than 30 times." },
+            { "type": "paragraph", "text": "First we need to select the relevant options from the ‘Library & Collection’ filter panel. We’ll select ‘Jasmine Library’ and ‘All Adult Fiction’. The number of items is displayed at the bottom of the panel, split into available and loaned items." },
+            { "type": "image", "src": "https://images.squarespace-cdn.com/content/v1/692f70b2184c7611b4e2663f/fd44c40c-41da-4c90-a17b-96bca067cc1b/cultivationexample1fig1.png", "alt": "Library and collection filter panel showing adult fiction selection" },
+            { "type": "paragraph", "text": "We’re not filtering for author or title here so we can leave the Author & Panel blank or hit the x in the top right to make sure it’s being bypassed." },
+            { "type": "image", "src": "https://images.squarespace-cdn.com/content/v1/692f70b2184c7611b4e2663f/7baa8d23-d10d-4458-81e7-008e17b2a53e/cultivationexample1fig2.png", "alt": "Author and title filter cleared before using usage statistics" },
+            { "type": "paragraph", "text": "In the ‘filter settings’ panel, first select ‘weeding’ to reveal the relevant options, then ‘Grubby’ in the filter type dropdown. A slider will load for the preview range, with bars along it’s axis representing the quantity of items at that level. Move the metric slider to select all items with more than 30 loans, a tooltip will display as you are moving the slider, showing the current slider position, and number of items at this point. We’ll move the first slider handle to the 30 position, the item count at the top of the panel will update to show the new item count." },
+            { "type": "image", "src": "https://images.squarespace-cdn.com/content/v1/692f70b2184c7611b4e2663f/2d296c4e-0b71-4755-997a-252bdb69be7c/cultivationexample1fig3.png", "alt": "Usage statistics weeding filter with loan count slider set to 30" },
+            { "type": "paragraph", "text": "Open the results panel to run the query and return specific entries, along with some basic information like checkouts and last activity. Switches above the results list can be used to exclude certain statuses, such as those which are on loan. You’ve now created a Weeding crop based on checkouts data. Similar slider controls are available in the filter type dropdown to generate crops based on activity or age data." },
+            { "type": "image", "src": "https://images.squarespace-cdn.com/content/v1/692f70b2184c7611b4e2663f/45a733a6-a616-47b0-9af4-a90d8c495003/cultivationsave.png", "alt": "Results panel and save options for a cultivation crop" },
+            { "type": "paragraph", "text": "If you’d like, you can also save these cultivation settings, so they can be quickly reloaded in the future. Use the bookmark icon in the filter settings panel and enter a name for the cultivation. Cultivations are saved to the current garden, and will be available to other users after syncing." },
+            { "type": "image", "src": "https://images.squarespace-cdn.com/content/v1/692f70b2184c7611b4e2663f/0e4d4e4c-bde1-4e6d-9adb-ea6f28f06320/savedcultivation.png", "alt": "Saved cultivation settings in the current garden" }
+          ]
+        },
+        {
+          "id": "by-item-details",
+          "title": "By Item Details",
+          "summary": "Create a crop by searching across author, title and subject metadata.",
+          "keywords": ["by item details author title subject time travel library collection"],
+          "content": [
+            { "type": "heading", "level": 2, "text": "By Item Details (Author, Title, Subject)" },
+            { "type": "heading", "level": 3, "text": "I want to create a list of books relating to time travel" },
+            { "type": "paragraph", "text": "Unlike the previous examples, we’ll leave the Library and Collection filter blank, to search across all libraries and collections. You can use the eyeball or x buttons in the top right corner to bypass or clear this panel." },
+            { "type": "image", "src": "https://images.squarespace-cdn.com/content/v1/692f70b2184c7611b4e2663f/b119af5b-2f39-4d11-8034-838d59d45df6/emptylibrarycollectionpanel.png", "alt": "Empty library and collection filters for a cross-library item details search", "caption": "Leave the library and collection filters blank to search across all libraries and collections." },
+            { "type": "paragraph", "text": "The Author, Title and Subject panel can be used to enter a desired subject. Enter “time travel” into the subject field and click apply." },
+            { "type": "image", "src": "https://images.squarespace-cdn.com/content/v1/692f70b2184c7611b4e2663f/38d0bb32-688a-4f2c-82c9-b523dfa84dd6/authortitlepanelloaded.png", "alt": "Subject search panel loaded with the time travel query", "caption": "Searching by subject allows you to target a specific topic across the collection." },
+            { "type": "paragraph", "text": "The same cultivation filters that have been shown in previous examples can be applied in tandem with subject filtering. This is optional, but we can use the weeding filter to limit our search to entries which have been borrowed at least 10 times." },
+            { "type": "image", "src": "https://images.squarespace-cdn.com/content/v1/692f70b2184c7611b4e2663f/8851d1b5-8785-4e3b-aa80-d59b37f20094/weedingwithsubject.png", "alt": "Weeding filter combined with a subject search for time travel", "caption": "Combine the subject filter with a usage filter to narrow the list further." },
+            { "type": "paragraph", "text": "Open the results panel to run the query and return specific entries, along with some basic information like checkouts and last activity. Switches above the results list can be used to exclude certain statuses. We’ll exclude results which are assumed lost." },
+            { "type": "image", "src": "https://images.squarespace-cdn.com/content/v1/692f70b2184c7611b4e2663f/ac267fbe-4342-4c62-9cb4-b90ecf91f91d/subjectresults.png", "alt": "Results list showing subject search matches with status controls", "caption": "Review the resulting title list and exclude lost or unwanted statuses before saving." },
+            { "type": "paragraph", "text": "Use the save panel to save your crop. Unlike previous example, we’ll give this crop a descriptive name before saving, and leave “open crop after saving” checked, to continue harvesting this crop in the next section." },
+            { "type": "image", "src": "https://images.squarespace-cdn.com/content/v1/692f70b2184c7611b4e2663f/a455e376-a86b-496c-9c37-481bd32e4ef4/subjectsave.png", "alt": "Save panel for naming and keeping a crop open after saving", "caption": "Give the crop a clear name and open it immediately for harvesting." }
+          ]
+        }
+      ]
+    }
+  ]
+}

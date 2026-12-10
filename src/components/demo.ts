@@ -1,0 +1,226 @@
+import { Send } from 'lucide'
+import { element, icon } from './ui'
+import { supportEndpoint } from './support'
+
+const defaultEndpoint = 'https://collection-paradise-dev-server.onrender.com/api/support-tickets/anonymous'
+const appUrl = 'https://collectionparadise.app/'
+let cooldownUntil = 0
+
+const jobFunctions = [
+  'Librarian', 'Library manager / director', 'Collection development', 'Acquisitions',
+  'Cataloguing / metadata', 'IT / systems', 'Administration', 'Other',
+]
+const countries = [
+  'Australia', 'Canada', 'Ireland', 'New Zealand', 'Singapore', 'South Africa',
+  'United Kingdom', 'United States', 'Other',
+]
+
+type FieldConfig = { name: string; label: string; limit: number; kind: 'input' | 'select' | 'textarea'; type?: string; options?: string[] }
+
+const fieldConfigs: FieldConfig[] = [
+  { name: 'firstName', label: 'First name', limit: 80, kind: 'input' },
+  { name: 'lastName', label: 'Last name', limit: 80, kind: 'input' },
+  { name: 'email', label: 'Email', limit: 254, kind: 'input', type: 'email' },
+  { name: 'organization', label: 'Organization', limit: 120, kind: 'input' },
+  { name: 'jobFunction', label: 'Job function', limit: 80, kind: 'select', options: jobFunctions },
+  { name: 'country', label: 'Country', limit: 80, kind: 'select', options: countries },
+  { name: 'message', label: 'How can we help your library?', limit: 1500, kind: 'textarea' },
+]
+
+export function renderDemoPage(
+  container: HTMLElement,
+  endpointValue = import.meta.env.VITE_DEMO_API_URL ?? import.meta.env.VITE_SUPPORT_API_URL ?? defaultEndpoint
+): () => void {
+  const endpoint = supportEndpoint(endpointValue)
+  const section = element('section', 'support-page demo-page')
+  const heading = element('h1', '', 'Request a demo')
+  heading.id = 'article-title'
+  heading.tabIndex = -1
+  const intro = element('p', 'article-summary', 'Please complete the form below and a member of our team will reach out to you shortly to schedule a demo.')
+  const form = element('form', 'support-form demo-form')
+  form.noValidate = true
+  form.autocomplete = 'off'
+  form.setAttribute('aria-label', 'Request a demo')
+
+  const fields = fieldConfigs.map(config => {
+    const field = element('div', 'support-field')
+    const label = element('label')
+    label.htmlFor = `demo-${config.name}`
+    const star = element('span', 'demo-required', '*')
+    star.setAttribute('aria-hidden', 'true')
+    label.append(star, config.label)
+    let input: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+    if (config.kind === 'select') {
+      const select = element('select')
+      select.append(new Option(`-- Select ${config.label.toLowerCase()} --`, ''))
+      for (const option of config.options!) select.append(new Option(option, option))
+      input = select
+    } else if (config.kind === 'textarea') {
+      const area = element('textarea')
+      area.rows = 6
+      area.maxLength = config.limit
+      input = area
+    } else {
+      const text = element('input')
+      text.type = config.type ?? 'text'
+      text.maxLength = config.limit
+      if (config.type === 'email') text.inputMode = 'email'
+      input = text
+    }
+    input.id = label.htmlFor
+    input.name = config.name
+    input.required = true
+    const error = element('p', 'support-field-error')
+    error.id = `${input.id}-error`
+    input.setAttribute('aria-describedby', error.id)
+    const clear = () => {
+      input.setCustomValidity('')
+      input.removeAttribute('aria-invalid')
+      error.textContent = ''
+    }
+    input.addEventListener('input', clear)
+    input.addEventListener('change', clear)
+    field.append(label, input, error)
+    form.append(field)
+    return { input, error, config }
+  })
+
+ const submit = element('button', 'action-button support-submit demo-submit')
+  submit.type = 'submit'
+  submit.innerHTML = `${icon(Send)} <span>Submit</span>`
+  const status = element('p', 'support-status')
+  status.setAttribute('role', 'status')
+  status.setAttribute('aria-live', 'polite')
+  status.tabIndex = -1
+  const countdown = element('p', 'support-cooldown')
+  const fallback = element('p', 'support-fallback', 'Prefer email? Contact ')
+  const email = element('a', '', 'contact@collectionparadise.com.au')
+  email.href = 'mailto:contact@collectionparadise.com.au'
+  fallback.append(email, '.')
+  form.append(submit, status, countdown)
+  section.append(heading, intro, form, fallback)
+  container.replaceChildren(section)
+
+  let disposed = false
+  let pending = false
+  let controller: AbortController | undefined
+  let timeout: ReturnType<typeof setTimeout> | undefined
+  const refresh = () => {
+    const seconds = Math.max(0, Math.ceil((cooldownUntil - Date.now()) / 1000))
+    submit.disabled = !endpoint || pending || seconds > 0
+    submit.querySelector('span')!.textContent = pending ? 'Sending...' : 'Submit'
+    countdown.textContent = seconds ? `You can send another request in ${seconds} seconds.` : ''
+  }
+  const report = (message: string, state: string) => {
+    status.textContent = message
+    status.dataset.state = state
+    status.focus({ preventScroll: true })
+  }
+  const uncertain = () => {
+    cooldownUntil = Date.now() + 60000
+    report('Delivery could not be confirmed. Your request may have been received; sending it again could create a duplicate.', 'unknown')
+  }
+  const showThanks = () => {
+    const thanks = element('div', 'demo-thanks')
+    thanks.setAttribute('role', 'status')
+    thanks.tabIndex = -1
+    const title = element('h2', 'support-form-title', 'Thank you!')
+    const body = element('p', 'article-summary', 'Someone will be in touch with you shortly. If you\'ve been given an access code then feel free to try out the web app in the meantime.')
+    const link = element('a', 'action-button demo-app-link', 'Try the web app')
+    link.href = appUrl
+    link.target = '_blank'
+    link.rel = 'noopener noreferrer'
+    thanks.append(title, body, link)
+    form.replaceWith(thanks)
+    fallback.remove()
+    thanks.focus({ preventScroll: true })
+  }
+  if (!endpoint) status.textContent = 'Demo requests are currently unavailable. Please contact us by email.'
+  const timer = setInterval(refresh, 1000)
+  refresh()
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault()
+    if (!endpoint || pending || cooldownUntil > Date.now()) return
+    for (const { input, error, config } of fields) {
+      const value = input.value.trim()
+      const invalid = !value || value.length > config.limit || (config.name === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
+      if (invalid) {
+        error.textContent = config.name === 'email'
+          ? 'Enter a valid email address of at most 254 characters.'
+          : config.kind === 'select' ? `Select a value for ${config.label}.` : `${config.label} is required (up to ${config.limit} characters).`
+        input.setCustomValidity(error.textContent)
+        input.setAttribute('aria-invalid', 'true')
+        input.reportValidity()
+        input.focus()
+        return
+      }
+    }
+    const v = Object.fromEntries(fields.map(({ input, config }) => [config.name, input.value.trim()]))
+    const subject = `Demo request: ${v.organization}`.slice(0, 160)
+    const description = [
+      `Name: ${v.firstName} ${v.lastName}`,
+      `Email: ${v.email}`,
+      `Organization: ${v.organization}`,
+      `Job function: ${v.jobFunction}`,
+      `Country: ${v.country}`,
+      '',
+      'How can we help their library?',
+      v.message,
+    ].join('\n')
+    pending = true
+    fields.forEach(({ input }) => { input.disabled = true })
+    form.setAttribute('aria-busy', 'true')
+    status.textContent = 'Sending your request...'
+    status.dataset.state = 'pending'
+    refresh()
+    controller = new AbortController()
+    timeout = setTimeout(() => controller?.abort(), 45000)
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        credentials: 'omit',
+        redirect: 'error',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subject, description, includeContactDetails: true, email: v.email }),
+        signal: controller.signal,
+      })
+      const data: unknown = await response.json().catch(() => null)
+      if (disposed) return
+      const result = data && typeof data === 'object' && !Array.isArray(data)
+        ? data as Record<string, unknown> : undefined
+      if (response.status === 202 && result?.success === true && result.deliveryStatus === 'accepted') {
+        cooldownUntil = Date.now() + 60000
+        showThanks()
+      } else if (response.status === 429) {
+        const retry = result?.retryAfter ?? response.headers.get('Retry-After')
+        const seconds = typeof retry === 'number' || typeof retry === 'string' ? Number(retry) : NaN
+        cooldownUntil = Date.now() + (Number.isFinite(seconds) && seconds > 0 ? Math.min(Math.ceil(seconds), 86400) : 60) * 1000
+        report('Please wait before sending another request. Your details have been kept.', 'limited')
+      } else if (result?.deliveryStatus === 'unknown' || response.ok || !result) {
+        uncertain()
+      } else {
+        const message = typeof result.error === 'string' ? result.error.slice(0, 1000) : 'Your request failed. Please try again later.'
+        report(message, 'error')
+      }
+    } catch {
+      if (!disposed) uncertain()
+    } finally {
+      clearTimeout(timeout)
+      if (!disposed) {
+        pending = false
+        fields.forEach(({ input }) => { input.disabled = false })
+        form.removeAttribute('aria-busy')
+        refresh()
+      }
+    }
+  })
+
+  return () => {
+    disposed = true
+    if (pending) cooldownUntil = Math.max(cooldownUntil, Date.now() + 60000)
+    controller?.abort()
+    clearTimeout(timeout)
+    clearInterval(timer)
+  }
+}

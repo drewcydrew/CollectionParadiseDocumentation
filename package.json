@@ -1,0 +1,24 @@
+{
+  "name": "collection-paradise-docs",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "test": "vitest run --environment jsdom src/wiki.test.ts",
+    "test:browser": "playwright test",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "jsdom": "^29.1.1",
+    "typescript": "~6.0.2",
+    "vite": "^8.3.0",
+    "vitest": "^5.0.0"
+  },
+  "dependencies": {
+    "dompurify": "^3.4.15",
+    "lucide": "^1.46.0"
+  }
+}

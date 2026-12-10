@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Collection Paradise documentation: getting started, cultivation, harvesting, collection analysis and worked examples." />
+    <meta name="theme-color" content="#25654b" />
+    <title>Documentation | Collection Paradise</title>
+    <script>
+      try {
+        const saved = localStorage.getItem('collection-paradise-theme');
+        document.documentElement.dataset.theme = saved === 'dark' || (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+      } catch {
+        document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+    </script>
+  </head>
+  <body>
+    <noscript>This documentation reader requires JavaScript to display articles and navigation.</noscript>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
