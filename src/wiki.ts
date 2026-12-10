@@ -174,6 +174,11 @@ export function isDemoRoute(pathname: string, base = '/'): boolean {
   return pathname === path || pathname === `${path}/`
 }
 
+export function isBookClubsRoute(pathname: string, base = '/'): boolean {
+  const path = appPath('book-clubs', base)
+  return pathname === path || pathname === `${path}/`
+}
+
 function aliases(value: { slug: string; id: string; title: string }, requested: string) {
   const req = slugify(requested)
   if (!req) return false

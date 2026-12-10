@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import content from '../public/documentation-content.json'
-import { adjacentEntry, articlePath, embedVideoUrl, headings, isDemoRoute, isHomeNewRoute, isHomeRoute, isSupportRoute, mediaUrl, mediaWidth, parseWiki, resolveRoute, richText, searchableText, searchSnippet } from './wiki'
+import { adjacentEntry, articlePath, embedVideoUrl, headings, isBookClubsRoute, isDemoRoute, isHomeNewRoute, isHomeRoute, isSupportRoute, mediaUrl, mediaWidth, parseWiki, resolveRoute, richText, searchableText, searchSnippet } from './wiki'
 import { formatted } from './components/ui'
 import { renderDemoPage } from './components/demo'
+import { renderBookClubsPage } from './components/book-clubs'
 import { renderSupportPage, supportEndpoint } from './components/support'
 import { renderHomePage } from './components/home'
 
@@ -418,5 +419,23 @@ describe('portable media', () => {
     for (const path of ['javascript:alert(1)', '//evil.example/a', '../secret', '/%2e%2e/secret', 'data:text/html,hi']) expect(mediaUrl(path)).toBe('')
     expect(mediaWidth('50%')).toBe('50%')
     expect(mediaWidth('50%; color:red')).toBe('100%')
+  })
+})
+describe('book clubs page', () => {
+  it('recognizes only exact base-aware book clubs routes', () => {
+    expect(isBookClubsRoute('/book-clubs')).toBe(true)
+    expect(isBookClubsRoute('/book-clubs/')).toBe(true)
+    expect(isBookClubsRoute('/wiki/book-clubs', '/wiki/')).toBe(true)
+    for (const path of ['/book-clubs/extra', '/bookclubs', '/docs/book-clubs']) expect(isBookClubsRoute(path)).toBe(false)
+  })
+
+  it('renders a focusable heading, features and an external app link', () => {
+    const container = document.createElement('div')
+    renderBookClubsPage(container)
+    expect(container.querySelector('h1#article-title')?.textContent).toBe('Book clubs')
+    expect(container.querySelectorAll('.bc-feature-card').length).toBeGreaterThan(0)
+    const link = container.querySelector<HTMLAnchorElement>('.bc-app-link')!
+    expect(link.href).toBe('https://bookclubparadise.app/')
+    expect(link.rel).toContain('noopener')
   })
 })

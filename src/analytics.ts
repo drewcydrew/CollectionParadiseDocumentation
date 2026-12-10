@@ -3,7 +3,7 @@ import type { Entry } from './wiki'
 type GoogleTag = (...args: unknown[]) => void
 
 export type PageContext =
-  | { group: 'main' | 'support' | 'demo' | 'homenew' }
+  | { group: 'main' | 'support' | 'demo' | 'homenew' | 'bookclubs' }
   | { group: 'documentation'; entry?: Entry }
 
 declare global {

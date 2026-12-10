@@ -1,6 +1,6 @@
 import './style.css'
 import { Menu, X, Sun, Moon, PanelLeftClose, PanelLeftOpen, Search } from 'lucide'
-import { appPath, articlePath, decode, isDemoRoute, isHomeNewRoute, isHomeRoute, isSupportRoute, parseWiki, resolveRoute, searchableText } from './wiki'
+import { appPath, articlePath, decode, isBookClubsRoute, isDemoRoute, isHomeNewRoute, isHomeRoute, isSupportRoute, parseWiki, resolveRoute, searchableText } from './wiki'
 import { trackPageView } from './analytics'
 import type { Entry, Wiki } from './wiki'
 import { icon } from './components/ui'
@@ -9,6 +9,7 @@ import { renderArticle, showState } from './components/wiki-reader'
 import { renderSidebar } from './components/sidebar'
 import { renderSupportPage } from './components/support'
 import { renderDemoPage } from './components/demo'
+import { renderBookClubsPage } from './components/book-clubs'
 
 const base = import.meta.env.BASE_URL
 // Set to true to restore the Support page, its nav link and route.
@@ -42,6 +43,7 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
         <a id="nav-home" class="header-nav-link" href="${appPath('', base)}">Home</a>
         <a id="nav-demo" class="header-nav-link" href="${appPath('demo', base)}">Request a demo</a>
         <a id="nav-docs" class="header-nav-link" href="${appPath('docs', base)}">Documentation</a>
+        <a id="nav-bookclubs" class="header-nav-link" href="${appPath('book-clubs', base)}">Book clubs</a>
         ${supportEnabled ? `<a id="nav-support" class="header-nav-link" href="${appPath('support', base)}">Support</a>` : ''}
       </nav>
     </div>
@@ -81,6 +83,7 @@ const navHome = document.querySelector<HTMLAnchorElement>('#nav-home')!
 const navDocs = document.querySelector<HTMLAnchorElement>('#nav-docs')!
 const navSupport = document.querySelector<HTMLAnchorElement>('#nav-support')
 const navDemo = document.querySelector<HTMLAnchorElement>('#nav-demo')!
+const navBookClubs = document.querySelector<HTMLAnchorElement>('#nav-bookclubs')!
 let disposeSupport: (() => void) | undefined
 let disposeDemo: (() => void) | undefined
 let wikiError: string | undefined
@@ -133,8 +136,8 @@ function setDrawer(open: boolean, restoreFocus = true) {
   }
 }
 
-function updateHeaderNav(page: 'home' | 'docs' | 'support' | 'demo') {
-  for (const [name, link] of [['home', navHome], ['docs', navDocs], ['support', navSupport], ['demo', navDemo]] as const) {
+function updateHeaderNav(page: 'home' | 'docs' | 'support' | 'demo' | 'bookclubs') {
+  for (const [name, link] of [['home', navHome], ['docs', navDocs], ['support', navSupport], ['demo', navDemo], ['bookclubs', navBookClubs]] as const) {
     if (!link) continue
     link.classList.toggle('active', name === page)
     if (name === page) link.setAttribute('aria-current', 'page')
@@ -177,8 +180,10 @@ function syncRoute(focus = false) {
   }
   const isDemo = isDemoRoute(location.pathname, base)
   document.body.classList.toggle('page-support', isSupport)
+  const isBookClubs = isBookClubsRoute(location.pathname, base)
   document.body.classList.toggle('page-demo', isDemo)
-  document.querySelector('.page-footer span')!.textContent = isSupport ? 'Support' : isDemo ? 'Request a demo' : 'Documentation'
+  document.body.classList.toggle('page-bookclubs', isBookClubs)
+  document.querySelector('.page-footer span')!.textContent = isSupport ? 'Support' : isDemo ? 'Request a demo' : isBookClubs ? 'Book clubs' : 'Documentation'
   if (!isSupport && disposeSupport) {
     disposeSupport()
     disposeSupport = undefined
@@ -199,6 +204,19 @@ function syncRoute(focus = false) {
     if (focus) document.getElementById('article-title')?.focus({ preventScroll: true })
     if (!mounted || focus) window.scrollTo({ top: 0, behavior: 'instant' })
     trackPageView(appPath('demo', base), { group: 'demo' })
+    return
+  }
+  if (isBookClubs) {
+    selected = undefined
+    anchorPending = false
+    reader.removeAttribute('aria-busy')
+    document.title = 'Book clubs | Collection Paradise'
+    updateHeaderNav('bookclubs')
+    renderBookClubsPage(reader)
+    updateSidebar()
+    if (focus) document.getElementById('article-title')?.focus({ preventScroll: true })
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    trackPageView(appPath('book-clubs', base), { group: 'bookclubs' })
     return
   }
   if (isSupport) {
@@ -290,7 +308,7 @@ async function loadWiki() {
     syncRoute()
   } catch (error) {
     wikiError = error instanceof Error ? error.message : 'Please try again.'
-    if (!isHomeRoute(location.pathname, base) && !isHomeNewRoute(location.pathname, base) && !isSupportPath(location.pathname) && !isDemoRoute(location.pathname, base)) {
+    if (!isHomeRoute(location.pathname, base) && !isHomeNewRoute(location.pathname, base) && !isSupportPath(location.pathname) && !isDemoRoute(location.pathname, base) && !isBookClubsRoute(location.pathname, base)) {
       syncRoute()
       searchStatus.textContent = 'Documentation unavailable'
     }
@@ -350,7 +368,7 @@ document.addEventListener('click', event => {
   const isDocLink = url.pathname === docs || url.pathname.startsWith(`${docs}/`)
   const isWikiLink = url.pathname === wikiPath || url.pathname.startsWith(`${wikiPath}/`)
   const isHomeLink = url.pathname === homePath || url.pathname === `${homePath}/`
-  if (url.origin !== location.origin || !(isHomeLink || isDocLink || isWikiLink || isSupportPath(url.pathname) || isDemoRoute(url.pathname, base) || isHomeNewRoute(url.pathname, base))) return
+  if (url.origin !== location.origin || !(isHomeLink || isDocLink || isWikiLink || isSupportPath(url.pathname) || isDemoRoute(url.pathname, base) || isBookClubsRoute(url.pathname, base) || isHomeNewRoute(url.pathname, base))) return
   event.preventDefault()
   if (url.href !== location.href) history.pushState(null, '', url)
   if (drawerOpen) setDrawer(false, false)
