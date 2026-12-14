@@ -11,9 +11,9 @@ export interface MainHomeOptions {
 // Independent copy of the /homenew story and feature sections; edit freely.
 // The video is a web-sized copy of PromotionalVideo/renders; raise ?v= whenever the file is replaced.
 const promo = {
-  src: 'home/collection-paradise-promo.mp4?v=3',
-  poster: 'home/collection-paradise-promo-poster.webp?v=2',
-  label: 'Collection Paradise introduction video: a two-minute tour with music and on-screen captions, showing Cultivate, Harvest, social tiles, exports and targets.',
+  src: 'home/collection-paradise-promo.mp4?v=4',
+  poster: 'home/collection-paradise-promo-poster.webp?v=3',
+  label: 'Collection Paradise introduction video: a two-and-a-half-minute tour with music and on-screen captions, showing Cultivate, Harvest, social tiles, exports, targets, analysis and acquisitions.',
 }
 
 const story = {
@@ -97,13 +97,31 @@ export function renderMainHome(container: HTMLElement, { base, mediaBase }: Main
       imageAlt: 'Social tile generator in Collection Paradise',
     },
     {
+      badge: 'Targets',
+      title: 'Collection Health at a Glance',
+      description: 'Set limits for worn, old and inactive items, and see straight away which libraries and collections are over target. Focus on the ones that need attention, adjust limits with a live preview, and save the unhealthy items as a list ready to work through.',
+      linkText: 'Learn about Targets',
+      linkHref: appPath('docs/analysis/targets-screen', base),
+      imageSrc: 'Targetssimple.png',
+      imageAlt: 'Targets screen in Collection Paradise, showing collection health against set limits',
+    },
+    {
       badge: 'Analyze',
-      title: 'Collection Analytics & Performance Targets',
-      description: 'View statistics for your collections, available in a variety of chart types and exportable as csv and html. Generate comparative bar, pie, and timeline charts to demonstrate community demand and usage patterns. View performance against configured targets over time.',
+      title: 'Collection Analytics',
+      description: 'View statistics for your collections, available in a variety of chart types and exportable as csv and html. Generate comparative bar, pie, and timeline charts to demonstrate community demand and usage patterns.',
       linkText: 'Learn about Analytics',
       linkHref: appPath('docs/analysis/analysis-screen', base),
       imageSrc: 'Analysissimple.png',
       imageAlt: 'Analysis and Survey screen in Collection Paradise',
+    },
+    {
+      badge: 'Acquisitions',
+      title: 'Buy Only What You Need',
+      description: 'Load a ready-made list, such as the ABC Top 100 Australian Books, or paste in your own. One search shows the copies your libraries already own and builds a purchase list for the rest, with an estimated cost that updates as you make changes.',
+      linkText: 'Learn about Acquisitions',
+      linkHref: appPath('docs/cultivation/acquisition', base),
+      imageSrc: 'Acquisitionssimple.png',
+      imageAlt: 'Acquisition screen in Collection Paradise, with copies already held beside the titles still to buy',
     },
 
   ]

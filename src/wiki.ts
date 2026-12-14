@@ -197,7 +197,9 @@ export function resolveRoute(wiki: Wiki, pathname: string, hash = '', base = '/'
   const section = parts[1] ? wiki.sections.find(section => section.slug === parts[1]) ?? wiki.sections.find(section => aliases(section, parts[1])) : undefined
   if (parts[1] && !section) return undefined
   const candidates = section ? wiki.entries.filter(entry => entry.section === section) : wiki.entries
+  // The last lookup keeps old links working when an article moves to another section.
   if (parts[2]) return candidates.find(entry => entry.article.slug === parts[2]) ?? candidates.find(entry => aliases(entry.article, parts[2]))
+    ?? wiki.entries.find(entry => entry.article.slug === parts[2])
   const anchor = slugify(decode(hash.replace(/^#/, '')))
   if (anchor) {
     const matched = candidates.find(entry => aliases(entry.article, anchor) || headings(entry.article).some(heading => heading.anchor === anchor))
