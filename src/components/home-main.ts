@@ -1,5 +1,5 @@
 import { ArrowRight } from 'lucide'
-import { appPath, embedVideoUrl, mediaUrl } from '../wiki'
+import { appPath, mediaUrl } from '../wiki'
 import { element, icon } from './ui'
 import { renderHeroCard } from './hero'
 
@@ -9,7 +9,12 @@ export interface MainHomeOptions {
 }
 
 // Independent copy of the /homenew story and feature sections; edit freely.
-const videoSource = 'https://vimeo.com/1214146223/f3193a6917?share=copy&fl=sv&fe=ci'
+// The video is a web-sized copy of PromotionalVideo/renders; raise ?v= whenever the file is replaced.
+const promo = {
+  src: 'home/collection-paradise-promo.mp4?v=3',
+  poster: 'home/collection-paradise-promo-poster.webp?v=2',
+  label: 'Collection Paradise introduction video: a two-minute tour with music and on-screen captions, showing Cultivate, Harvest, social tiles, exports and targets.',
+}
 
 const story = {
   //badge: 'Built for public libraries',
@@ -41,17 +46,14 @@ export function renderMainHome(container: HTMLElement, { base, mediaBase }: Main
   )
   const storyMedia = element('div', 'hm-story-media')
   const videoFrame = element('div', 'hm-video-frame')
-  const embedSrc = embedVideoUrl(videoSource)
-  if (embedSrc) {
-    const iframe = element('iframe')
-    iframe.setAttribute('title', 'Collection Paradise introduction video')
-    iframe.setAttribute('loading', 'lazy')
-    iframe.setAttribute('allow', 'fullscreen; picture-in-picture; clipboard-write')
-    iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin')
-    iframe.setAttribute('allowfullscreen', 'true')
-    iframe.setAttribute('src', embedSrc)
-    videoFrame.append(iframe)
-  }
+  const player = element('video')
+  player.controls = true
+  player.playsInline = true
+  player.preload = 'none'
+  player.poster = appPath(promo.poster, base)
+  player.src = appPath(promo.src, base)
+  player.setAttribute('aria-label', promo.label)
+  videoFrame.append(player)
   storyMedia.append(videoFrame)
   storyGrid.append(storyCopy, storyMedia)
   storySection.append(storyGrid)
