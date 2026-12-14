@@ -495,8 +495,7 @@ test('support navigation works on mobile, desktop, history and refresh', async (
         const brand = header.querySelector('.brand')!.getBoundingClientRect()
         return { navTop: nav.top, navLeft: nav.left, brandBottom: brand.bottom, brandRight: brand.right, height: header.getBoundingClientRect().height }
       })
-      if (width <= 768) expect(geometry.navTop).toBeGreaterThanOrEqual(geometry.brandBottom)
-      else expect(geometry.navLeft).toBeGreaterThanOrEqual(geometry.brandRight)
+      expect(geometry.navLeft).toBeGreaterThanOrEqual(geometry.brandRight)
       const layout = await page.locator('.support-page').evaluate(section => {
         const hint = section.querySelector('#support-email-hint')!.getBoundingClientRect()
         const input = section.querySelector('#support-email')!.getBoundingClientRect()
@@ -648,6 +647,28 @@ test('basic home introduces the app and navigates to documentation', async ({ pa
   await expect(page.locator('h1')).toHaveText('Smarter collection decisions, powered by evidence.')
   expect(errors).toEqual([])
   expect(authRequests).toEqual([])
+})
+
+test('mobile header keeps the logo, navigation and buttons on one row', async ({ page }) => {
+  for (const path of ['/', '/docs', '/demo']) {
+    await page.goto(path)
+    await page.evaluate(() => document.fonts.ready)
+    for (const width of [320, 350, 351, 375, 390, 420, 421, 498, 540, 541, 720, 721, 768]) {
+      await page.setViewportSize({ width, height: 800 })
+      const { height, boxes } = await page.locator('.site-header').evaluate(header => ({
+        height: header.getBoundingClientRect().height,
+        boxes: Array.from(header.querySelectorAll('.brand, .header-nav-link, .header-actions button'))
+          .map(node => node.getBoundingClientRect()).filter(box => box.width > 0)
+          .map(box => ({ left: box.left, right: box.right, middle: (box.top + box.bottom) / 2 }))
+          .sort((a, b) => a.left - b.left),
+      }))
+      expect(height, `${path} at ${width}px`).toBeLessThanOrEqual(62)
+      for (const [index, box] of boxes.entries()) {
+        expect(Math.abs(box.middle - boxes[0].middle), `${path} at ${width}px`).toBeLessThan(2)
+        if (index) expect(box.left, `${path} at ${width}px`).toBeGreaterThanOrEqual(boxes[index - 1].right)
+      }
+    }
+  }
 })
 
 test('Open app stays visible and in bounds on mobile routes', async ({ page }) => {

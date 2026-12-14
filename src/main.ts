@@ -40,12 +40,12 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
       <button id="collapse-toggle" class="icon-button desktop-only" type="button" aria-controls="sidebar"></button>
       <a class="brand" href="${appPath('', base)}" aria-label="Collection Paradise home">
         <img class="brand-mark" src="${appPath('logonew.png', base)}" alt="" width="44" height="44" />
-        <span>Collection Paradise<span class="brand-subtitle">Library Management</span></span>
+        <span class="brand-name">Collection Paradise<span class="brand-subtitle">Library Management</span></span>
       </a>
       <nav class="header-nav" aria-label="Main navigation">
         <a id="nav-home" class="header-nav-link" href="${appPath('', base)}">Home</a>
-        <a id="nav-demo" class="header-nav-link" href="${appPath('demo', base)}">Request a demo</a>
-        <a id="nav-docs" class="header-nav-link" href="${appPath('docs', base)}">Documentation</a>
+        <a id="nav-demo" class="header-nav-link" href="${appPath('demo', base)}"><span class="nav-label-long">Request a demo</span><span class="nav-label-short">Demo</span></a>
+        <a id="nav-docs" class="header-nav-link" href="${appPath('docs', base)}"><span class="nav-label-long">Documentation</span><span class="nav-label-short">Docs</span></a>
         ${bookClubsNavEnabled ? `<a id="nav-bookclubs" class="header-nav-link" href="${appPath('book-clubs', base)}">Book clubs</a>` : ''}
         ${supportEnabled ? `<a id="nav-support" class="header-nav-link" href="${appPath('support', base)}">Support</a>` : ''}
       </nav>
