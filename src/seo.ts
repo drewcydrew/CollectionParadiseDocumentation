@@ -91,8 +91,8 @@ export function pageMeta(route: PageRoute, base = '/'): PageMeta {
 
   switch (route.kind) {
     case 'home':
-      return page(appPath('', base), `${SITE_NAME} | Library Collection Management`,
-        'Collection management software for public libraries: analyse circulation and catalogue data to weed, transfer, promote and acquire titles with confidence.',
+      return page(appPath('', base), `${SITE_NAME} | Smarter Library Collection Management`,
+        "Make confident weeding, transfer and buying decisions with your library's own circulation data. Designed by librarians, on web and mobile. Request a demo.",
         {
           jsonLd: graph(organization(base), website(base), {
             '@type': 'SoftwareApplication',

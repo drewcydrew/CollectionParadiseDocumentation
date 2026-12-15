@@ -140,11 +140,11 @@ test('analytics identifies documentation sections on direct, section and missing
     documentation_article: harvesting.article.title,
   })
   await page.goto('/docs/harvesting')
+  await expect(page.locator('h1')).toHaveText(harvesting.section.title)
   await expect.poll(() => analyticsViews(page)).toHaveLength(1)
   expect((await analyticsViews(page))[0]).toMatchObject({
-    page_location: `${new URL(page.url()).origin}${harvest}`,
-    documentation_section: harvesting.section.title,
-    documentation_article: harvesting.article.title,
+    page_location: `${new URL(page.url()).origin}/docs/harvesting`,
+    content_group: 'documentation', documentation_section: '', documentation_article: '',
   })
   await page.goto('/docs/missing')
   await expect.poll(() => analyticsViews(page)).toHaveLength(1)
@@ -185,7 +185,7 @@ test('analytics does not count loading or successful retry as extra views', asyn
     return route.fulfill({ json: content })
   })
   await page.goto('/docs', { waitUntil: 'domcontentloaded' })
-  await expect(page.locator('#article-title')).toHaveText('Loading documentation')
+  await expect(page.locator('#article-title')).toHaveText('Documentation')
   expect(await analyticsViews(page)).toHaveLength(0)
   release()
   await expect(page.locator('#article-title')).toHaveText('Unable to load documentation')
@@ -195,7 +195,7 @@ test('analytics does not count loading or successful retry as extra views', asyn
     content_group: 'documentation', documentation_section: '', documentation_article: '',
   })
   await page.getByRole('button', { name: 'Retry loading' }).click()
-  await expect(page.locator('.article')).toBeVisible()
+  await expect(page.locator('.docs-index')).toBeVisible()
   expect(await analyticsViews(page)).toHaveLength(1)
 })
 
@@ -636,7 +636,7 @@ test('basic home introduces the app and navigates to documentation', async ({ pa
   await expect(page).toHaveURL(/\/docs$/)
   await expect(page.locator('#sidebar')).toBeVisible()
   await expect(page.locator('#nav-docs')).toHaveClass(/active/)
-  await expect(page.locator('h1')).toHaveText(content.sections[0].articles[0].title)
+  await expect(page.locator('h1')).toHaveText('Documentation')
   await page.locator('#nav-home').click()
   await expect(page.locator('#article-title')).toBeFocused()
   await page.goBack()
@@ -657,7 +657,7 @@ test('mobile header keeps the logo, navigation and buttons on one row', async ({
       await page.setViewportSize({ width, height: 800 })
       const { height, boxes } = await page.locator('.site-header').evaluate(header => ({
         height: header.getBoundingClientRect().height,
-        boxes: Array.from(header.querySelectorAll('.brand, .header-nav-link, .header-actions button'))
+        boxes: Array.from(header.querySelectorAll('.brand, .header-nav-link, .header-actions button, .header-actions a'))
           .map(node => node.getBoundingClientRect()).filter(box => box.width > 0)
           .map(box => ({ left: box.left, right: box.right, middle: (box.top + box.bottom) / 2 }))
           .sort((a, b) => a.left - b.left),
@@ -676,7 +676,7 @@ test('Open app stays visible and in bounds on mobile routes', async ({ page }) =
     await page.goto(path)
     for (const width of [320, 375, 768]) {
       await page.setViewportSize({ width, height: 800 })
-      const button = page.getByRole('button', { name: 'Open app' })
+      const button = page.getByRole('link', { name: 'Open app' })
       await expect(button).toBeVisible()
       expect(await button.evaluate(element => {
         const bounds = element.getBoundingClientRect()
@@ -744,7 +744,7 @@ test('navigates every article without auth requests or runtime errors', async ({
   await page.goto('/docs', { waitUntil: 'domcontentloaded' })
   const totalArticles = content.sections.reduce((count, s) => count + (s.articles?.length ?? 0), 0)
   await expect(page.locator('.article-link')).toHaveCount(totalArticles)
-  await expect(page.locator('h1')).toHaveText(content.sections[0].articles[0].title)
+  await expect(page.locator('h1')).toHaveText('Documentation')
   for (const section of content.sections) {
     for (const article of section.articles) {
       await page.locator(`.article-link[href="/docs/${section.id}/${article.id}"]`).click()
@@ -871,7 +871,7 @@ test('handles missing routes, missing media, unavailable and invalid content, an
   await page.goto('/docs/cultivation/does-not-exist')
   await expect(page.locator('h1')).toHaveText('Article not found')
   await page.getByRole('link', { name: 'Return to documentation' }).click()
-  await expect(page.locator('h1')).toHaveText(content.sections[0].articles[0].title)
+  await expect(page.locator('h1')).toHaveText('Documentation')
   await page.route('**/docs-images/**', route => route.fulfill({ status: 404 }))
   await page.goto(cultivate)
   await expect(page.locator('.media-unavailable').first()).toBeVisible()
