@@ -104,13 +104,19 @@ Videos preserve autoplay, mute, loop and inline preferences. Controls are always
 
 ## URLs and Deployment
 
-Run `npm run build` and publish `dist/` as a static site. The root opens Home, `/docs` opens the first populated article, and `/support` opens the anonymous support form, and `/demo` opens the "Request a demo" form (submitted through the same anonymous support endpoint to Teams; override with `VITE_DEMO_API_URL`). `/homenew` shows an unlisted alternate home page with the full feature showcase; it is not linked from navigation and sets `noindex, nofollow`, so it is shareable but not secured. Section URLs open the first article in that section. Articles use `/docs/<section-slug>/<article-slug>` and heading links append `#<heading-id>`. Older `/docs#<article-or-heading>` links are also recognized. Unknown articles display a not-found state.
+Run `npm run build` and publish `dist/` as a static site. The root opens Home, `/docs` opens the documentation landing page (every section and article with its summary), `/docs/<section-slug>` opens a section overview, and `/demo` opens the "Request a demo" form (submitted through the anonymous support endpoint to Teams; override with `VITE_DEMO_API_URL`). `/support` opens the anonymous support form only while `supportEnabled` is true in `src/components/shell.ts`. `/homenew` shows an unlisted alternate home page with the full feature showcase; it is not linked from navigation and sets `noindex, nofollow`, so it is shareable but not secured. Articles use `/docs/<section-slug>/<article-slug>` and heading links append `#<heading-id>`. Older `/docs#<article-or-heading>` links still open the matching article. Unknown addresses display a not-found state.
 
 Home currently shows a basic app introduction, the introduction video, the web/mobile device image, and documentation/demo/contact links. The fuller home design remains in `src/components/home.ts` and its styles for future work, but is not mounted. Home does not depend on the documentation request succeeding.
 
-Configure the host to internally rewrite `/docs`, `/docs/*`, `/support`, `/support/`, `/demo`, `/demo/`, `/homenew` and `/homenew/` to `/index.html` with a successful response, while retaining the requested browser URL. This is a **rewrite**, not a redirect. Serve real files such as `/documentation-content.json`, `/assets/*` and `/docs-images/*` normally. Do not rewrite missing JSON/media requests into HTML. The development and preview servers handle app routes automatically, but production hosting must be configured separately.
+### Pre-rendering and search engines
 
-For subdirectory hosting, build with an absolute Vite base, for example `npm run build -- --base=/wiki/`. Deploy under `/wiki/` and adapt rewrites to `/wiki/docs/*` -> `/wiki/index.html`. Content, media and internal documentation links respect this base. Do not use `--base=./` with clean history routes.
+`npm run build` runs `vite build` and then `scripts/prerender.mjs`. The script loads the real page components in jsdom and writes a complete HTML file for every public route: `index.html`, `docs/index.html`, `docs/<section>/index.html`, `docs/<section>/<article>/index.html`, `demo/index.html`, `homenew/index.html`, `book-clubs/index.html` and `404.html`. It also writes `robots.txt` and `sitemap.xml`. Each page carries its own title, description (the article `summary`), canonical URL, Open Graph/Twitter tags and JSON-LD structured data, defined in `src/seo.ts`. The browser app keeps the pre-rendered content on screen until the documentation JSON loads, then takes over navigation as before.
+
+Because each route is a real file, the host needs **no rewrites**. On the Render Static Site, remove the old `/*`, `/docs/*`, `/demo`, `/homenew` (and similar) rewrites to `/index.html`, so unknown addresses fall through to `404.html` with a 404 status, and add a **redirect** (301) from `/wiki/*` to `/docs/:splat`. After deploying, check that `/docs/<section>/<article>` returns 200 without redirecting and that a made-up address returns 404. If Render adds trailing slashes, change the canonical form in `src/seo.ts` to match.
+
+Adding or renaming articles in `public/documentation-content.json` updates the pre-rendered pages and sitemap on the next build. A new top-level route needs a `PageRoute` in `src/seo.ts` and an entry in `src/prerender.ts`.
+
+For subdirectory hosting, build with an absolute Vite base: `npx tsc && npx vite build --base=/wiki/ && node scripts/prerender.mjs` (the pre-renderer reads the base from the built `index.html`; `npm run build -- --base=...` would pass the flag to the wrong step). Deploy under `/wiki/`. Content, media and internal documentation links respect this base. Do not use `--base=./` with clean history routes.
 
 ## Google Analytics
 
@@ -178,8 +184,11 @@ Before launch, update the Static Site's endpoint override and rebuild, verify th
 
 ## Implementation
 
-- `src/main.ts`: application shell, rendering, events and preferences.
+- `src/main.ts`: client routing, rendering, events and preferences.
+- `src/components/shell.ts`: header, sidebar and footer markup, plus the Support/Book clubs feature flags.
 - `src/wiki.ts`: content validation, safe inline markup, routing, search and media helpers.
+- `src/seo.ts`: per-page titles, descriptions, canonical URLs, social tags, JSON-LD, sitemap and robots.txt.
+- `src/prerender.ts` and `scripts/prerender.mjs`: build-time static HTML for every public route.
 - `src/style.css`: responsive reader and light/dark themes.
 - `src/components/support.ts`: anonymous form, request states, cooldown and lifecycle cleanup.
 - `src/components/demo.ts`: request-a-demo form reusing the support submission flow.

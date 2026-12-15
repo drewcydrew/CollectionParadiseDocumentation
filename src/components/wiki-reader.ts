@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, ImageOff, Link } from 'lucide'
-import { adjacentEntry, articlePath, embedVideoUrl, headings, mediaUrl, mediaWidth } from '../wiki'
-import type { Block, Entry, Wiki } from '../wiki'
+import { adjacentEntry, appPath, articlePath, embedVideoUrl, headings, mediaUrl, mediaWidth } from '../wiki'
+import type { Block, Entry, Section, Wiki } from '../wiki'
+import { sectionPath } from '../seo'
 import { element, formatted, icon } from './ui'
 
 export interface WikiReaderOptions {
@@ -97,10 +98,85 @@ export function showState(
     state.append(button)
   } else if (wiki?.entries.length) {
     const link = element('a', 'text-link', 'Return to documentation')
-    link.href = articlePath(wiki.entries[0], base)
+    link.href = appPath('docs', base)
     state.append(link)
   }
   container.append(state)
+}
+
+function breadcrumbNav(base: string, trail: { label: string; href?: string }[]): HTMLElement {
+  const nav = element('nav', 'breadcrumb')
+  nav.setAttribute('aria-label', 'Breadcrumb')
+  const list = element('ol')
+  for (const item of trail) {
+    const li = element('li')
+    if (item.href) {
+      const link = element('a', '', item.label)
+      link.href = item.href.startsWith('/') ? item.href : appPath(item.href, base)
+      li.append(link)
+    } else {
+      li.append(element('span', '', item.label))
+      li.setAttribute('aria-current', 'page')
+    }
+    list.append(li)
+  }
+  nav.append(list)
+  return nav
+}
+
+function articleCards(entries: Entry[], base: string): HTMLElement {
+  const list = element('ul', 'docs-article-list')
+  for (const entry of entries) {
+    const item = element('li')
+    const link = element('a', 'docs-article-card')
+    link.href = articlePath(entry, base)
+    link.append(element('span', 'docs-article-title', entry.article.title))
+    if (entry.article.summary) link.append(element('span', 'docs-article-summary', entry.article.summary))
+    item.append(link)
+    list.append(item)
+  }
+  return list
+}
+
+/** Documentation landing page: every section with its articles and summaries. */
+export function renderDocsIndex(container: HTMLElement, wiki: Wiki, base: string): void {
+  container.replaceChildren()
+  const page = element('article', 'article docs-index')
+  const header = element('header', 'article-header')
+  const heading = element('h1', '', 'Documentation')
+  heading.id = 'article-title'
+  heading.tabIndex = -1
+  header.append(heading, element('p', 'article-summary',
+    'Guides for setting up and using Collection Paradise, from your first data import to cultivating, harvesting, analysing and promoting your collection.'))
+  page.append(header)
+  for (const section of wiki.sections) {
+    const entries = wiki.entries.filter(entry => entry.section === section)
+    if (!entries.length) continue
+    const group = element('section', 'docs-section')
+    const title = element('h2', 'docs-section-title')
+    const link = element('a', '', section.title)
+    link.href = sectionPath(section, base)
+    title.append(link)
+    group.append(title, articleCards(entries, base))
+    page.append(group)
+  }
+  container.append(page)
+}
+
+/** Overview of a single documentation section. */
+export function renderSectionPage(container: HTMLElement, section: Section, wiki: Wiki, base: string): void {
+  container.replaceChildren()
+  const page = element('article', 'article docs-index')
+  const header = element('header', 'article-header')
+  header.append(breadcrumbNav(base, [{ label: 'Documentation', href: appPath('docs', base) }, { label: section.title }]))
+  const heading = element('h1', '', section.title)
+  heading.id = 'article-title'
+  heading.tabIndex = -1
+  header.append(heading)
+  const entries = wiki.entries.filter(entry => entry.section === section)
+  header.append(element('p', 'article-summary', `${entries.length} ${entries.length === 1 ? 'guide' : 'guides'} in this section.`))
+  page.append(header, articleCards(entries, base))
+  container.append(page)
 }
 
 export function renderArticle(
@@ -113,7 +189,10 @@ export function renderArticle(
   container.replaceChildren()
   const article = element('article', 'article')
   const articleHeader = element('header', 'article-header')
-  articleHeader.append(element('div', 'breadcrumb', `Documentation / ${entry.section.title}`))
+  articleHeader.append(breadcrumbNav(base, [
+    { label: 'Documentation', href: appPath('docs', base) },
+    { label: entry.section.title, href: sectionPath(entry.section, base) },
+  ]))
   const heading = element('h1', '', entry.article.title)
   heading.id = 'article-title'
   heading.tabIndex = -1

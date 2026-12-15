@@ -903,3 +903,76 @@ test('works without storage and respects reduced-motion video preference', async
   await page.getByRole('button', { name: 'Switch to light mode' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
 })
+test.describe('pre-rendered pages without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('serve real content, titles, descriptions and canonical links', async ({ page }) => {
+    const entry = parseWiki(content).entries.find(entry => articlePath(entry) === cultivate)!
+    for (const [path, heading] of [['/', 'Smarter collection decisions, powered by evidence.'], ['/docs', 'Documentation'], [cultivate, entry.article.title]]) {
+      const response = await page.goto(path)
+      expect(response?.status(), path).toBe(200)
+      await expect(page.locator('h1')).toHaveText(heading)
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://collectionparadise.com.au${path}`)
+      await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1)
+    }
+    await expect(page).toHaveTitle(`${entry.article.title} | Collection Paradise`)
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /\S/)
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', `${entry.article.title} | Collection Paradise`)
+    await expect(page.locator('.breadcrumb a')).toHaveText(['Documentation', entry.section.title])
+    await expect(page.locator('#navigation .article-link[aria-current="page"]')).toHaveText(entry.article.title)
+    await expect(page.locator('#nav-docs')).toHaveClass(/active/)
+    await expect(page.getByRole('link', { name: 'Open app' })).toHaveAttribute('href', 'https://collectionparadise.app/')
+    await expect(page.locator('.page-footer')).toContainText('Convivial Technologies')
+    const sitemap = await page.request.get('/sitemap.xml')
+    expect(sitemap.headers()['content-type']).toMatch(/xml/)
+    expect(await sitemap.text()).toContain(`<loc>https://collectionparadise.com.au${cultivate}</loc>`)
+    expect(await (await page.request.get('/robots.txt')).text()).toContain('Sitemap: https://collectionparadise.com.au/sitemap.xml')
+  })
+})
+
+test('keeps pre-rendered documentation on screen while content loads', async ({ page }) => {
+  let release!: () => void
+  const gate = new Promise<void>(resolve => { release = resolve })
+  await page.route('**/documentation-content.json', async route => {
+    await gate
+    return route.fulfill({ json: content })
+  })
+  await page.goto(cultivate, { waitUntil: 'domcontentloaded' })
+  await expect(page.locator('h1')).toHaveText('Cultivate Screen')
+  await expect(page.locator('.article-link').first()).toBeVisible()
+  await expect(page.getByText('Loading documentation')).toHaveCount(0)
+  release()
+  await expect(page.locator('#search-status')).toHaveText(/articles/)
+  await expect(page.locator('h1')).toHaveText('Cultivate Screen')
+})
+
+test('docs landing, section pages and breadcrumbs navigate in place and update metadata', async ({ page }) => {
+  const wiki = parseWiki(content)
+  const entry = wiki.entries.find(entry => articlePath(entry) === cultivate)!
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto('/docs')
+  await expect(page.locator('h1')).toHaveText('Documentation')
+  await expect(page.locator('.docs-section')).toHaveCount(wiki.sections.filter(section => section.articles.length).length)
+  await expect(page.locator('.docs-article-card')).toHaveCount(wiki.entries.length)
+  await page.locator('.docs-section-title a', { hasText: entry.section.title }).click()
+  await expect(page).toHaveURL(new RegExp(`/docs/${entry.section.slug}$`))
+  await expect(page.locator('h1')).toHaveText(entry.section.title)
+  await expect(page).toHaveTitle(`${entry.section.title} | Collection Paradise Documentation`)
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://collectionparadise.com.au/docs/${entry.section.slug}`)
+  await page.locator('.docs-article-card', { hasText: entry.article.title }).click()
+  await expect(page.locator('h1')).toHaveText(entry.article.title)
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://collectionparadise.com.au${cultivate}`)
+  await expect(page.locator('meta[name="description"]')).toHaveCount(1)
+  await page.locator('.breadcrumb a', { hasText: 'Documentation' }).click()
+  await expect(page.locator('h1')).toHaveText('Documentation')
+  await page.goto('/homenew')
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow')
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(0)
+  await page.locator('#nav-docs').click()
+  await expect(page.locator('meta[name="robots"]')).toHaveCount(0)
+  await page.goto('/docs/cultivation/does-not-exist')
+  await expect(page.locator('h1')).toHaveText('Article not found')
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
+  expect(errors).toEqual([])
+})

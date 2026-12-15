@@ -6,6 +6,9 @@ import { renderDemoPage } from './components/demo'
 import { renderBookClubsPage } from './components/book-clubs'
 import { renderSupportPage, supportEndpoint } from './components/support'
 import { renderHomePage } from './components/home'
+import { docsView } from './wiki'
+import { applyHead, headHtml, indexableRoutes, pageMeta, robotsTxt, sitemapXml, SITE_URL } from './seo'
+import { prerenderSite } from './prerender'
 
 const wiki = parseWiki(content)
 
@@ -449,5 +452,123 @@ describe('book clubs page', () => {
     for (const img of container.querySelectorAll('img')) expect(img.alt).toBeTruthy()
     expect(container.querySelectorAll('.bc-video-toggle[aria-label]')).toHaveLength(4)
     dispose()
+  })
+})
+
+describe('search engine metadata', () => {
+  const routes = indexableRoutes(wiki)
+
+  it('gives every indexable page a unique title, description and canonical URL', () => {
+    const metas = routes.map(route => pageMeta(route))
+    for (const key of ['title', 'description', 'canonical'] as const) {
+      const values = metas.map(meta => meta[key])
+      expect(values.every(Boolean), key).toBe(true)
+      expect(new Set(values).size, key).toBe(values.length)
+    }
+    for (const meta of metas) {
+      expect(meta.canonical!.startsWith(`${SITE_URL}/`)).toBe(true)
+      if (meta.canonical !== `${SITE_URL}/`) expect(meta.canonical).not.toMatch(/\/$/)
+      expect(meta.description.length).toBeLessThanOrEqual(160)
+      if (meta.type === 'website') expect(meta.description, meta.title).not.toMatch(/…$/)
+      expect(meta.robots).toBeUndefined()
+    }
+    const article = pageMeta({ kind: 'article', entry: wiki.entries[0] })
+    expect(article.canonical).toBe(`${SITE_URL}${articlePath(wiki.entries[0])}`)
+    expect(article.title).toBe(`${wiki.entries[0].article.title} | Collection Paradise`)
+    expect(JSON.stringify(article.jsonLd)).toContain('"TechArticle"')
+    expect(JSON.stringify(article.jsonLd)).toContain('"BreadcrumbList"')
+    expect(JSON.stringify(pageMeta({ kind: 'home' }).jsonLd)).toContain('"SoftwareApplication"')
+  })
+
+  it('keeps unlisted and missing pages out of the index', () => {
+    for (const route of [{ kind: 'homenew' }, { kind: 'bookclubs', indexable: false }, { kind: 'not-found', documentation: true }, { kind: 'support' }] as const) {
+      const meta = pageMeta(route)
+      expect(meta.robots).toMatch(/noindex/)
+      expect(meta.canonical).toBeUndefined()
+    }
+    expect(pageMeta({ kind: 'homenew' }).robots).toBe('noindex, nofollow')
+  })
+
+  it('lists only indexable pages in the sitemap and points robots.txt at it', () => {
+    const xml = sitemapXml(wiki)
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1])
+    expect(locs).toContain(`${SITE_URL}/`)
+    expect(locs).toContain(`${SITE_URL}/docs`)
+    expect(locs).toContain(`${SITE_URL}/demo`)
+    for (const entry of wiki.entries) expect(locs).toContain(`${SITE_URL}${articlePath(entry)}`)
+    expect(locs.some(loc => /\.au\/(homenew|book-clubs|support)$/.test(loc))).toBe(false)
+    expect(new Set(locs).size).toBe(locs.length)
+    expect(robotsTxt()).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`)
+  })
+
+  it('escapes head markup and replaces managed tags in the live document', () => {
+    const meta = { ...pageMeta({ kind: 'docs' }), title: 'A <b>"quoted"</b> title' }
+    expect(headHtml(meta)).toContain('<title>A &lt;b&gt;&quot;quoted&quot;&lt;/b&gt; title</title>')
+    applyHead(pageMeta({ kind: 'homenew' }))
+    expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex, nofollow')
+    applyHead(pageMeta({ kind: 'article', entry: wiki.entries[1] }))
+    expect(document.title).toBe(`${wiki.entries[1].article.title} | Collection Paradise`)
+    expect(document.head.querySelectorAll('meta[name="robots"]')).toHaveLength(0)
+    expect(document.head.querySelectorAll('link[rel="canonical"]')).toHaveLength(1)
+    expect(document.head.querySelectorAll('meta[name="description"]')).toHaveLength(1)
+    expect(document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')!.href).toBe(`${SITE_URL}${articlePath(wiki.entries[1])}`)
+    expect(document.head.querySelectorAll('script[type="application/ld+json"]')).toHaveLength(1)
+  })
+})
+
+describe('documentation views', () => {
+  const entry = wiki.entries.find(entry => entry.section.articles.length > 1)!
+  const heading = headings(entry.article)[0]
+
+  it('distinguishes the landing page, sections, articles and missing pages', () => {
+    expect(docsView(wiki, '/')).toBeUndefined()
+    expect(docsView(wiki, '/demo')).toBeUndefined()
+    expect(docsView(wiki, '/docs')).toEqual({ kind: 'index' })
+    expect(docsView(wiki, '/docs/')).toEqual({ kind: 'index' })
+    expect(docsView(wiki, `/docs/${entry.section.slug}`)).toEqual({ kind: 'section', section: entry.section })
+    expect(docsView(wiki, articlePath(entry))).toEqual({ kind: 'article', entry })
+    expect(docsView(wiki, `/wiki/${entry.section.slug}/${entry.article.slug}`)).toEqual({ kind: 'article', entry })
+    expect(docsView(wiki, '/docs/not-a-section')).toEqual({ kind: 'missing' })
+    expect(docsView(wiki, `/docs/${entry.section.slug}/not-an-article-zzz`)).toEqual({ kind: 'missing' })
+    expect(docsView(wiki, '/docs/a/b/c/d')).toEqual({ kind: 'missing' })
+  })
+
+  it('opens articles from legacy hash links and ignores unknown hashes', () => {
+    expect(docsView(wiki, '/docs', `#${entry.article.slug}`)).toEqual({ kind: 'article', entry })
+    if (heading) expect(docsView(wiki, `/docs/${entry.section.slug}`, `#${heading.anchor}`)).toEqual({ kind: 'article', entry })
+    expect(docsView(wiki, '/docs', '#zzzz-not-anything')).toEqual({ kind: 'index' })
+  })
+})
+
+describe('pre-rendering', () => {
+  const template = `<!doctype html><html lang="en"><head><meta name="description" content="old" /><title>Old</title><script type="module" crossorigin src="/assets/index-abc.js"></script></head><body><noscript>JS</noscript><div id="app"></div></body></html>`
+  const pages = prerenderSite(template, content, { base: '/', mediaBase: '' })
+  const page = (file: string) => {
+    const found = pages.find(page => page.file === file)
+    expect(found, file).toBeDefined()
+    return found!.html
+  }
+
+  it('writes one complete HTML file per public route', () => {
+    const entry = wiki.entries[0]
+    const html = page(`${articlePath(entry).slice(1)}/index.html`)
+    expect(html).toContain(`<title>${entry.article.title} | Collection Paradise</title>`)
+    expect(html).toContain(`<link rel="canonical" href="${SITE_URL}${articlePath(entry)}"`)
+    expect(html).toContain(`data-prerendered="${articlePath(entry)}"`)
+    expect(html).toMatch(new RegExp(`<h1[^>]*>${entry.article.title}</h1>`))
+    expect(html).toContain('class="article-link"')
+    expect(html).not.toContain('content="old"')
+    expect(html).not.toContain('<noscript>')
+    expect(html).toContain('src="/assets/index-abc.js"')
+    for (const entry of wiki.entries) page(`${articlePath(entry).slice(1)}/index.html`)
+    expect(page('index.html')).toContain('<body class="page-home page-home-main">')
+    expect(page('index.html')).toContain('Smarter collection decisions')
+    expect(page('docs/index.html')).toMatch(/<h1[^>]*>Documentation<\/h1>/)
+    expect(page('demo/index.html')).toContain('Request a demo')
+    expect(page('homenew/index.html')).toContain('noindex, nofollow')
+    expect(page('404.html')).toContain('<meta name="robots" content="noindex"')
+    expect(page('404.html')).not.toContain('data-prerendered')
+    expect(page('sitemap.xml')).toContain('<urlset')
+    expect(page('robots.txt')).toContain('Sitemap:')
   })
 })

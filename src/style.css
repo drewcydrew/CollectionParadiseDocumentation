@@ -61,7 +61,7 @@ h1, h2, h3, h4, h5, h6 { color: var(--heading); line-height: 1.25; overflow-wrap
 .nav-label-short { display: none; }
 .header-actions { display: flex; align-items: center; gap: 8px; }
 .header-label { color: var(--muted); font-size: 12px; margin-right: 16px; }
-.header-action-button { padding: 8px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--heading); font-weight: 600; font-size: 12px; line-height: 1; }
+.header-action-button { display: inline-flex; align-items: center; text-decoration: none; white-space: nowrap; padding: 8px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--heading); font-weight: 600; font-size: 12px; line-height: 1; }
 .header-action-button:hover { background: var(--active); border-color: var(--accent); color: var(--accent); }
 .icon-button { width: 36px; height: 36px; flex: 0 0 36px; padding: 0; display: inline-grid; place-items: center; color: var(--muted); background: transparent; border: 1px solid transparent; border-radius: 5px; }
 .icon-button:hover { background: var(--active); color: var(--accent); }
@@ -91,7 +91,21 @@ h1, h2, h3, h4, h5, h6 { color: var(--heading); line-height: 1.25; overflow-wrap
 #main-content { min-width: 0; padding: 44px 42px 0; min-height: calc(100dvh - var(--header-height)); display: flex; flex-direction: column; }
 #reader { display: grid; grid-template-columns: minmax(0, 1fr) 155px; align-items: start; gap: 40px; justify-content: center; flex: 1; max-width: 1500px; width: 100%; margin: 0 auto; }
 .article { min-width: 0; max-width: 100%; animation: appear 180ms ease-out; }
-.breadcrumb { font-size: 11px; color: var(--accent); margin-bottom: 17px; }
+.breadcrumb { font-size: 12px; color: var(--muted); margin-bottom: 17px; }
+.breadcrumb ol { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.breadcrumb li + li::before { content: '›'; margin-right: 6px; color: var(--muted); }
+.breadcrumb a { color: var(--accent); text-decoration: none; }
+.breadcrumb a:hover { text-decoration: underline; }
+.docs-index { grid-column: 1 / -1; max-width: 1100px; }
+.docs-section { margin: 0 0 36px; }
+.docs-section-title { font-size: 19px; margin: 0 0 14px; }
+.docs-section-title a { color: var(--heading); text-decoration: none; }
+.docs-section-title a:hover { color: var(--accent); }
+.docs-article-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.docs-article-card { display: flex; flex-direction: column; gap: 6px; height: 100%; box-sizing: border-box; padding: 15px 17px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); text-decoration: none; transition: border-color 140ms ease, background 140ms ease; }
+.docs-article-card:hover { border-color: var(--accent); background: var(--active); }
+.docs-article-title { color: var(--accent); font-weight: 600; font-size: 14px; }
+.docs-article-summary { color: var(--muted); font-size: 13px; line-height: 1.55; }
 .article-header { border-bottom: 1px solid var(--border); padding-bottom: 26px; margin-bottom: 30px; }
 .article-header h1, .reader-state h1 { font-family: 'Source Serif 4', Georgia, serif; font-weight: 500; font-size: 36px; margin: 0 0 17px; line-height: 1.16; }
 .article-summary { color: var(--muted); font-size: 15px; line-height: 1.7; margin: 0; max-width: 70ch; }
@@ -140,7 +154,8 @@ h2:hover .heading-anchor, h3:hover .heading-anchor, .heading-anchor:focus-visibl
 .page-title { font-size: 13px; color: var(--accent); overflow-wrap: anywhere; }
 .page-link:hover .page-title { text-decoration: underline; }
 .page-link[aria-disabled] { opacity: .5; }
-.page-footer { display: flex; gap: 12px; justify-content: space-between; border-top: 1px solid var(--border); color: var(--muted); font-size: 10px; margin-top: 48px; padding: 19px 0; }
+.page-footer { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; margin-top: 48px; padding: 24px 0 28px; }
+.footer-brand { color: var(--heading); font-weight: 600; }
 .reader-state { grid-column: 1 / -1; padding: 36px 0; }
 .reader-state p { color: var(--muted); }
 .action-button { padding: 8px 15px; background: var(--accent); color: var(--background); border: 0; border-radius: 4px; }

@@ -1,0 +1,77 @@
+import { Menu, X, Search } from 'lucide'
+import { appPath } from '../wiki'
+import { COMPANY_NAME } from '../seo'
+import { icon } from './ui'
+
+// Set to true to restore the Support page, its nav link and route.
+export const supportEnabled = false
+// Set to true to show the Book clubs tab. While false, /book-clubs still works by direct link but is not
+// listed in the header and asks search engines not to index it.
+export const bookClubsNavEnabled = false
+export const appUrl = 'https://collectionparadise.app/'
+
+export type HeaderPage = 'home' | 'docs' | 'support' | 'demo' | 'bookclubs'
+
+/** Site header, documentation sidebar and footer. Shared by the browser app and the build-time pre-renderer. */
+export function shellHtml(base: string, year = new Date().getFullYear()): string {
+  return `
+  <a class="skip-link" href="#article-title">Skip to content</a>
+  <header class="site-header">
+    <div class="header-left">
+      <button id="collapse-toggle" class="icon-button desktop-only" type="button" aria-controls="sidebar"></button>
+      <a class="brand" href="${appPath('', base)}" aria-label="Collection Paradise home">
+        <img class="brand-mark" src="${appPath('logonew.png', base)}" alt="" width="44" height="44" />
+        <span class="brand-name">Collection Paradise<span class="brand-subtitle">Library Management</span></span>
+      </a>
+      <nav class="header-nav" aria-label="Main navigation">
+        <a id="nav-home" class="header-nav-link" href="${appPath('', base)}">Home</a>
+        <a id="nav-demo" class="header-nav-link" href="${appPath('demo', base)}"><span class="nav-label-long">Request a demo</span><span class="nav-label-short">Demo</span></a>
+        <a id="nav-docs" class="header-nav-link" href="${appPath('docs', base)}"><span class="nav-label-long">Documentation</span><span class="nav-label-short">Docs</span></a>
+        ${bookClubsNavEnabled ? `<a id="nav-bookclubs" class="header-nav-link" href="${appPath('book-clubs', base)}">Book clubs</a>` : ''}
+        ${supportEnabled ? `<a id="nav-support" class="header-nav-link" href="${appPath('support', base)}">Support</a>` : ''}
+      </nav>
+    </div>
+    <div class="header-actions">
+      <a id="open-app" class="header-action-button" href="${appUrl}" target="_blank" rel="noopener noreferrer">Open app</a>
+      <button id="theme-toggle" class="icon-button" type="button"></button>
+      <button id="menu-toggle" class="icon-button mobile-only" type="button" title="Open contents" aria-label="Open contents" aria-controls="sidebar" aria-expanded="false">${icon(Menu)}</button>
+    </div>
+  </header>
+  <div class="wiki-layout">
+    <aside id="sidebar" class="sidebar" aria-label="Documentation navigation">
+      <div class="sidebar-heading"><h2 id="contents-title">Contents</h2><button id="menu-close" class="icon-button mobile-only" type="button" title="Close contents" aria-label="Close contents">${icon(X)}</button></div>
+      <div class="search-field">${icon(Search)}<input id="wiki-search" type="search" placeholder="Search documentation" aria-label="Search documentation" maxlength="250"><button id="search-clear" type="button" class="icon-button" title="Clear search" aria-label="Clear search" hidden>${icon(X)}</button></div>
+      <p id="search-status" class="search-status" role="status"></p>
+      <nav id="navigation" aria-label="Articles"></nav>
+      <div class="sidebar-footer">Collection Paradise<span>Library collection management</span></div>
+    </aside>
+    <main id="main-content"><div id="reader"></div>
+      <footer class="page-footer">
+        <span class="footer-brand">Collection Paradise</span>
+        <span class="footer-copy">&copy; ${year} ${COMPANY_NAME}</span>
+      </footer>
+    </main>
+  </div>
+  <div id="backdrop" class="backdrop" hidden></div>
+`
+}
+
+/** Marks the current section in the header navigation. */
+export function setHeaderNav(root: ParentNode, page: HeaderPage): void {
+  for (const name of ['home', 'docs', 'support', 'demo', 'bookclubs'] as const) {
+    const link = root.querySelector<HTMLAnchorElement>(`#nav-${name}`)
+    if (!link) continue
+    link.classList.toggle('active', name === page)
+    if (name === page) link.setAttribute('aria-current', 'page')
+    else link.removeAttribute('aria-current')
+  }
+}
+
+/** Body classes that switch the layout between home, form and documentation pages. */
+export function setPageClasses(body: HTMLElement, page: { home?: boolean; homeMain?: boolean; support?: boolean; demo?: boolean; bookClubs?: boolean }): void {
+  body.classList.toggle('page-home', Boolean(page.home))
+  body.classList.toggle('page-home-main', Boolean(page.homeMain))
+  body.classList.toggle('page-support', Boolean(page.support))
+  body.classList.toggle('page-demo', Boolean(page.demo))
+  body.classList.toggle('page-bookclubs', Boolean(page.bookClubs))
+}

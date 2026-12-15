@@ -200,12 +200,43 @@ export function resolveRoute(wiki: Wiki, pathname: string, hash = '', base = '/'
   // The last lookup keeps old links working when an article moves to another section.
   if (parts[2]) return candidates.find(entry => entry.article.slug === parts[2]) ?? candidates.find(entry => aliases(entry.article, parts[2]))
     ?? wiki.entries.find(entry => entry.article.slug === parts[2])
+  return matchAnchor(candidates, hash) ?? candidates[0]
+}
+
+function matchAnchor(candidates: Entry[], hash: string): Entry | undefined {
   const anchor = slugify(decode(hash.replace(/^#/, '')))
-  if (anchor) {
-    const matched = candidates.find(entry => aliases(entry.article, anchor) || headings(entry.article).some(heading => heading.anchor === anchor))
-    if (matched) return matched
+  if (!anchor) return undefined
+  return candidates.find(entry => aliases(entry.article, anchor) || headings(entry.article).some(heading => heading.anchor === anchor))
+}
+
+export type DocsView =
+  | { kind: 'index' }
+  | { kind: 'section'; section: Section }
+  | { kind: 'article'; entry: Entry }
+  | { kind: 'missing' }
+
+/**
+ * Decides what a documentation URL shows: the landing page (/docs), a section overview (/docs/<section>),
+ * an article, or not found. Legacy /docs#<article-or-heading> and /docs/<section>#<heading> links still
+ * open the matching article. Returns undefined for paths outside /docs and /wiki.
+ */
+export function docsView(wiki: Wiki, pathname: string, hash = '', base = '/'): DocsView | undefined {
+  const prefix = appPath('', base)
+  if (!pathname.startsWith(prefix)) return undefined
+  const parts = pathname.slice(prefix.length).replace(/\/+$/, '').split('/').filter(Boolean).map(decode)
+  if (parts[0] !== 'docs' && parts[0] !== 'wiki') return undefined
+  if (parts.some(part => !part) || parts.length > 3) return { kind: 'missing' }
+  if (parts.length === 1) {
+    const entry = matchAnchor(wiki.entries, hash)
+    return entry ? { kind: 'article', entry } : { kind: 'index' }
   }
-  return candidates[0]
+  const section = wiki.sections.find(section => section.slug === parts[1]) ?? wiki.sections.find(section => aliases(section, parts[1]))
+  if (parts.length === 2 && section) {
+    const entry = matchAnchor(wiki.entries.filter(entry => entry.section === section), hash)
+    return entry ? { kind: 'article', entry } : { kind: 'section', section }
+  }
+  const entry = resolveRoute(wiki, pathname, hash, base)
+  return entry ? { kind: 'article', entry } : { kind: 'missing' }
 }
 
 export function adjacentEntry(wiki: Wiki, entry: Entry, direction: number): Entry | undefined {
