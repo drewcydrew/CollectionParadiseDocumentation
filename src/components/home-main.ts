@@ -11,7 +11,7 @@ export interface MainHomeOptions {
 // Independent copy of the /homenew story and feature sections; edit freely.
 // The video is a web-sized copy of PromotionalVideo/renders; raise ?v= whenever the file is replaced.
 const promo = {
-  src: 'home/collection-paradise-promo.mp4?v=6',
+  src: 'home/collection-paradise-promo.mp4?v=7',
   poster: 'home/collection-paradise-promo-poster.webp?v=3',
   label: 'Collection Paradise introduction video: a four-and-a-half-minute tour with music and on-screen captions, showing Cultivate, Harvest, social tiles, exports, targets, analysis and acquisitions.',
 }
