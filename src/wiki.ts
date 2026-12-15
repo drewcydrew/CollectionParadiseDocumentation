@@ -195,7 +195,8 @@ export function resolveRoute(wiki: Wiki, pathname: string, hash = '', base = '/'
   const parts = rawParts.map(decode)
   if (parts.length === 0 || parts.some(part => !part) || parts.length > 3 || (parts[0] !== 'docs' && parts[0] !== 'wiki')) return undefined
   const section = parts[1] ? wiki.sections.find(section => section.slug === parts[1]) ?? wiki.sections.find(section => aliases(section, parts[1])) : undefined
-  if (parts[1] && !section) return undefined
+  // An unknown section with an article still resolves below, so links into a removed section keep working.
+  if (parts[1] && !section && !parts[2]) return undefined
   const candidates = section ? wiki.entries.filter(entry => entry.section === section) : wiki.entries
   // The last lookup keeps old links working when an article moves to another section.
   if (parts[2]) return candidates.find(entry => entry.article.slug === parts[2]) ?? candidates.find(entry => aliases(entry.article, parts[2]))

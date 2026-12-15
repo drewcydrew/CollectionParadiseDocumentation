@@ -9,11 +9,10 @@ export interface MainHomeOptions {
 }
 
 // Independent copy of the /homenew story and feature sections; edit freely.
-// The video is a web-sized copy of PromotionalVideo/renders; raise ?v= whenever the file is replaced.
+// The video is hosted on Vimeo; to replace it, change src to the new video's player URL (including its h= key).
 const promo = {
-  src: 'home/collection-paradise-promo.mp4?v=10',
-  poster: 'home/collection-paradise-promo-poster.webp?v=3',
-  label: 'Collection Paradise introduction video: a five-minute tour with music and on-screen captions, showing Cultivate, Harvest, social tiles, exports, targets, analysis and acquisitions.',
+  src: 'https://player.vimeo.com/video/1255642951?h=a6fe6c057d&autopause=0',
+  title: 'Collection Paradise Demonstration',
 }
 
 const story = {
@@ -46,13 +45,13 @@ export function renderMainHome(container: HTMLElement, { base, mediaBase }: Main
   )
   const storyMedia = element('div', 'hm-story-media')
   const videoFrame = element('div', 'hm-video-frame')
-  const player = element('video')
-  player.controls = true
-  player.playsInline = true
-  player.preload = 'none'
-  player.poster = appPath(promo.poster, base)
-  player.src = appPath(promo.src, base)
-  player.setAttribute('aria-label', promo.label)
+  const player = element('iframe')
+  player.src = promo.src
+  player.title = promo.title
+  player.loading = 'lazy'
+  player.allow = 'autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share'
+  player.referrerPolicy = 'strict-origin-when-cross-origin'
+  player.allowFullscreen = true
   videoFrame.append(player)
   storyMedia.append(videoFrame)
   storyGrid.append(storyCopy, storyMedia)
