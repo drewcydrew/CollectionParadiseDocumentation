@@ -452,7 +452,10 @@ describe('book clubs page', () => {
     }
     for (const video of container.querySelectorAll('video')) expect(video.getAttribute('aria-label')).toBeTruthy()
     for (const img of container.querySelectorAll('img')) expect(img.alt).toBeTruthy()
-    expect(container.querySelectorAll('.bc-video-toggle[aria-label]')).toHaveLength(4)
+    const promo = container.querySelector<HTMLIFrameElement>('.bc-video-card iframe')
+    expect(promo?.getAttribute('src')).toBe('https://player.vimeo.com/video/1255738542?h=18be50d573&autopause=0')
+    expect(promo?.title).toBe('Book Club Paradise Promo')
+    expect(container.querySelectorAll('.bc-video-toggle[aria-label]')).toHaveLength(3)
     dispose()
   })
 })

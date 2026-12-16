@@ -3,7 +3,7 @@ import { appPath } from '../wiki'
 import { element, icon } from './ui'
 
 // A port of the Book Club Paradise About page (Book-Club-Kit-Management/src/components/about) into this site.
-// Screenshots are copied into public/book-clubs; the videos are large, so they stream from the app's own site.
+// Screenshots are copied into public/book-clubs; the feature videos are large, so they stream from the app's own site.
 export const bookClubAppUrl = 'https://bookclubparadise.app/'
 const videoBase = 'https://bookclubparadise.app/media/'
 
@@ -12,14 +12,15 @@ type Video = { webm: string; mp4: string }
 type Feature = { tag: string; title: string; text: string; shot: Shot; phone?: boolean; video?: Video }
 
 const shot = (file: string, width: number, height: number, alt: string): Shot => ({ src: `book-clubs/${file}`, width, height, alt })
-const video = (name: string, version = 1): Video => ({
-  webm: `${videoBase}${name}.webm?v=${version}`,
-  mp4: `${videoBase}${name}.mp4?v=${version}`,
+const video = (name: string): Video => ({
+  webm: `${videoBase}${name}.webm?v=1`,
+  mp4: `${videoBase}${name}.mp4?v=1`,
 })
 
+// The hero video is hosted on Vimeo; to replace it, change src to the new video's player URL (including its h= key).
 const promo = {
-  shot: shot('promo-hero-poster.webp', 1280, 720, 'A short silent video: quick glimpses of the app, then title cards and screen recordings showing members ranking books, staff comparing what every club wants to read, a schedule with a flagged kit clash and a book traced across clubs, kit loan calendars, and ready-to-send PDF schedules for several clubs, with captions on screen.'),
-  video: video('promo-hero', 4),
+  src: 'https://player.vimeo.com/video/1255738542?h=18be50d573&autopause=0',
+  title: 'Book Club Paradise Promo',
 }
 
 const benefits = [
@@ -199,7 +200,13 @@ export function renderBookClubsPage(container: HTMLElement): () => void {
   )
   const heroVisual = element('div', 'bc-hero-visual')
   const promoCard = element('div', 'bc-video-card')
-  promoCard.append(loopVideo(promo.shot, promo.video, reducedMotion, cleanups))
+  const player = element('iframe')
+  player.src = promo.src
+  player.title = promo.title
+  player.allow = 'autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share'
+  player.referrerPolicy = 'strict-origin-when-cross-origin'
+  player.allowFullscreen = true
+  promoCard.append(player)
   heroVisual.append(promoCard)
   hero.append(heroBody, heroVisual)
 
