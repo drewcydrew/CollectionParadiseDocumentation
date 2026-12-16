@@ -112,6 +112,7 @@ Book Clubs (`src/components/book-clubs.ts`, at `/book-clubs`) presents the siste
 
 - **New video:** change `promo.src`, then check each chapter's `start` against `PromotionalVideo/timeline.json`.
 - **New or changed loop:** edit the table in `scripts/home-media.mjs` and run `node scripts/home-media.mjs <name>`. It reads `../PromotionalVideo/source`, needs ffmpeg, and writes a video and a still to `public/home-media/`. Watch the result at full size for names, initials and email addresses, because the recordings show more than the video does.
+- **Book Clubs pictures and loops:** edit the tables in `scripts/book-club-media.mjs` and run `node scripts/book-club-media.mjs [name]`. It reads the Book Club Paradise promo's recordings from `../../Book-Club-Kit-Management/PromotionalVideo-story/source` (or `BOOK_CLUB_SOURCE`), needs ffmpeg, and writes to `public/book-clubs/`. The same full-size check applies.
 
 ### Pre-rendering and search engines
 

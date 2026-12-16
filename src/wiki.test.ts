@@ -478,7 +478,7 @@ describe('book clubs page', () => {
     const dispose = renderBookClubsPage(container)
     expect(container.querySelector('h1#article-title')?.textContent).toBe('Run book-club kits without the spreadsheets.')
     const names = [...container.querySelectorAll('.hm-feature-tag')].map(tag => tag.textContent)
-    expect(names).toEqual(['Gather', 'Compare', 'Schedule', 'Track', 'Share'])
+    expect(names).toEqual(['Gather', 'Compare', 'Generate', 'Kits', 'Share'])
     expect([...container.querySelectorAll('.hm-chapter span:first-child')].map(span => span.textContent)).toEqual(names)
     expect(container.querySelectorAll('.hm-feature-row .hm-device')).toHaveLength(5)
     expect(container.querySelectorAll('.hm-watch')).toHaveLength(5)

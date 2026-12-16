@@ -5,17 +5,18 @@ import type { LandingChapter } from './landing'
 import { loopVideo, shotImage, sized } from './loop-video'
 import type { Shot } from './loop-video'
 import { element, icon } from './ui'
+import { appPath } from '../wiki'
 
 // Book Club Paradise is Collection Paradise's sister app, so this page shares the home page's layout (landing.ts).
-// Pictures are in public/book-clubs; the feature videos are large, so they stream from the app's own site.
+// Pictures and silent loops are in public/book-clubs, cut from the promo video's recordings by
+// scripts/book-club-media.mjs, so they match the video.
 export const bookClubAppUrl = 'https://bookclubparadise.app/'
-const videoBase = 'https://bookclubparadise.app/media/'
 
 type Chapter = LandingChapter & {
-  device: 'phone' | 'desk'
-  /** The picture, or the still shown until the video plays. */
+  device: 'phone' | 'tablet' | 'desk'
+  /** The picture, or the still shown until the loop plays. */
   shot: Shot
-  /** A silent loop at <videoBase><loop>.webm and .mp4. */
+  /** A silent loop at public/book-clubs/<loop>.mp4; its still is shot. */
   loop?: string
 }
 
@@ -29,36 +30,37 @@ const promo = {
 }
 
 const heroShots = {
-  desk: shot('club-calendar.webp', 1280, 800, 'A club’s shareable schedule, with pickup, meeting and return dates marked on calendars beside each book’s cover.'),
-  phone: shot('member-ranking.webp', 780, 1688, 'A member’s ranked book choices on a phone.'),
+  desk: shot('schedule-grid.webp', 1280, 800, 'A year of book-club meetings on one screen: a row of book covers for each club, one for every month.'),
+  phone: shot('member-schedule.webp', 780, 1688, 'A member’s schedule on a phone, with the year’s first and next meetings and a calendar marking pickup, meeting and return dates.'),
 }
 
 // One section per part of the video, in the same order. This list makes both the chapter buttons and the sections.
+// Generate also covers the video's Clashes chapter, and Share its Publish chapter.
 const chapters: Chapter[] = [
   {
-    name: 'Gather', start: 15.6, title: 'Hear from every club', device: 'phone',
-    description: 'Members rank the titles they would like to read, with covers, genres and vibes to help them choose. Autosave keeps their choices safe, or they can draft changes and save when ready. Club leaders review the group’s ranking and finalise it.',
-    shot: shot('member-ranking.webp', 780, 1688, 'A member’s phone screen showing their ranked book choices as numbered covers.'),
+    name: 'Gather', start: 15.6, title: 'Every member gets a say', device: 'phone',
+    description: 'Members browse the library’s titles on their phone, read each book’s description and discussion notes, and add the ones they’d love to read. Moving a favourite up the list takes a tap. Choices save automatically, or members can draft changes and save when ready. Club leaders finalise the club’s ranking.',
+    shot: shot('member-ranking.webp', 780, 1688, 'A member’s ranked book choices on a phone, each cover numbered in order, with arrows to move a book up or down the list.'),
   },
   {
-    name: 'Compare', start: 33.2, title: 'See demand across all your clubs', device: 'desk', loop: 'preference-demo',
-    description: 'Compare every club’s ranking side by side. Spot the titles several clubs want, see what each club has been assigned, and sort or hide rows and columns. Export the comparison as CSV, PDF or an HTML snapshot to share.',
-    shot: shot('preference-demo-poster.webp', 1280, 800, 'A short silent video: a member ranks book covers in their choices, then staff sort the preference grid by one club’s ranking to compare demand across clubs.'),
+    name: 'Compare', start: 33.2, title: 'Know what every club wants to read', device: 'desk', loop: 'compare',
+    description: 'See every club’s ranking side by side, sort by any club, and find the crowd-pleasers in Title demand. Check who has voted, hide clubs or titles to focus, and export the comparison as CSV, PDF or HTML.',
+    shot: shot('compare.webp', 1280, 800, 'A short silent video: staff scroll a grid of every club’s ranking for each title, sort it by one club, open Title demand to see the titles most clubs want, then check each club’s voting progress.'),
   },
   {
-    name: 'Schedule', start: 48.5, title: 'Turn preferences into a draft schedule', device: 'desk', loop: 'schedule-highlight',
-    description: 'Set each club’s cadence, meeting day and pickup timing once, then generate a full year of meetings that respects reading history, kit availability, loan windows and turnaround. Prioritise clubs or kit utilisation, review each club’s fairness score, adjust any meeting, then publish when you are ready. If a loan looks tight, open it to see why and trace the title through every club’s schedule.',
-    shot: shot('schedule-highlight-poster.webp', 1280, 800, 'A short silent video: a flagged meeting is opened to show a turnaround warning, then its title is highlighted and a line traces that book through the schedules of five clubs.'),
+    name: 'Generate', start: 48.5, title: 'A year of meetings, filled for you', device: 'desk', loop: 'generate',
+    description: 'Choose whether to favour clubs or kit use, then generate a year of meetings, each with a kit. Schedules build on every club’s ranking and reading history, and respect kit availability, loan windows and turnaround. If a loan looks tight, the clash is flagged and explained. Trace the book across every club, pick a kit that’s free, and save the fix to your draft.',
+    shot: shot('generate.webp', 1280, 800, 'A short silent video: staff generate a schedule and an empty year fills with book covers, then a flagged kit clash is opened, explained, and its book traced across five clubs.'),
   },
   {
-    name: 'Track', start: 85, title: 'Know where every kit is', device: 'desk',
-    description: 'Manage titles, kits, copy counts, barcodes and genre and vibe labels. See each kit’s loans on a calendar, and record pickups, deliveries, returns and inspections so staff always know what is out and what is back.',
-    shot: shot('kit-calendar.webp', 1440, 900, 'A kit’s twelve-month calendar with coloured bars showing the days it is out on loan.'),
+    name: 'Kits', start: 85, title: 'Know where every kit is', device: 'tablet',
+    description: 'See each kit’s loans on a calendar, day by day. Hand a kit over in a tap with the due date set for you. When it’s back, check it in, noting the copies returned and any damage. Every step stays in the kit’s history, alongside titles, barcodes, and genre and vibe labels.',
+    shot: shot('kit-calendar.webp', 1280, 894, 'A kit’s loan calendar on a tablet, with a bar under each day it is out on loan.'),
   },
   {
-    name: 'Share', start: 100.3, title: 'Give members and clubs a clear view', device: 'desk', loop: 'club-share',
-    description: 'Every club gets a shareable schedule with calendars that mark pickup, meeting and return dates beside each book’s cover. Staff can also export schedules and one-page club handouts as PDF.',
-    shot: shot('club-calendar.webp', 1280, 800, 'A short silent video: staff copy a club’s shareable schedule link, scroll the overview calendars with each book cover, then export the compact PDF to send to the club.'),
+    name: 'Share', start: 100.3, title: 'Keep every club in the loop', device: 'desk', loop: 'share',
+    description: 'Changes stay in a draft until you check and publish them, so members only see a finished schedule. Then send each member a link to their own schedule, with pickup, meeting and return dates beside every cover. Or print a one-page schedule for each club.',
+    shot: shot('share.webp', 1280, 800, 'A short silent video: staff review the draft’s changes and publish them, view every meeting date on one calendar, then copy a member’s link to their own schedule.'),
   },
 ]
 
@@ -105,10 +107,7 @@ export function renderBookClubsPage(container: HTMLElement): () => void {
     chapters,
     chapterLink: () => appLink('hm-feature-link', 'Try it in the app'),
     chapterMedia: ({ device, shot: still, loop }, options) => deviceFrame(device, loop
-      ? loopVideo(still, [
-        { src: `${videoBase}${loop}.webm?v=1`, type: 'video/webm' },
-        { src: `${videoBase}${loop}.mp4?v=1`, type: 'video/mp4' },
-      ], options)
+      ? loopVideo(still, [{ src: appPath(`book-clubs/${loop}.mp4`, import.meta.env.BASE_URL), type: 'video/mp4' }], options)
       : picture(still)),
     closing: {
       title: 'Less juggling. More reading.',

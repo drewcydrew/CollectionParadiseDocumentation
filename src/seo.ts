@@ -145,7 +145,7 @@ export function pageMeta(route: PageRoute, base = '/'): PageMeta {
         'Request a demo of Collection Paradise, collection management software for public libraries. Tell us about your library and we will arrange a walkthrough.')
     case 'bookclubs':
       return route.indexable
-        ? page(appPath('book-clubs', base), `Book clubs | ${SITE_NAME}`, 'Run library book-club kits without the spreadsheets: schedules, kit calendars and member preferences in Collection Paradise.')
+        ? page(appPath('book-clubs', base), `Book clubs | ${SITE_NAME}`, 'Run library book-club kits without the spreadsheets: schedules, kit calendars and member preferences in Book Club Paradise.')
         : hidden(`Book clubs | ${SITE_NAME}`, 'Run library book-club kits without the spreadsheets.', 'noindex, nofollow')
     case 'homenew':
       return hidden(`${SITE_NAME} | Library Collection Management`, 'Collection management for public libraries.', 'noindex, nofollow')
