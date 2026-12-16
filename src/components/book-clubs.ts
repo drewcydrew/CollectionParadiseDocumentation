@@ -94,7 +94,7 @@ export function renderBookClubsPage(container: HTMLElement): () => void {
     video: promo,
     hero: watchVideo => heroLayout({
       eyebrow: 'Book club kit management',
-      title: 'Run book-club kits without the spreadsheets.',
+      title: 'Run book clubs without the spreadsheets.',
       lead: 'Book Club Paradise brings reading preferences, kit stock, meeting schedules and circulation into one place, so your team spends less time juggling lists and more time getting great books to readers.',
       actions: [appLink('hero-btn primary-pill-btn', 'Try app'), watchButton(watchVideo)],
       note: 'Made for library staff. Explore it now with fictional demo data.',
