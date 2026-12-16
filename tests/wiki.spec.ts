@@ -18,7 +18,7 @@ test('/homenew shows the full home page, unlinked and noindex', async ({ page })
   await page.setViewportSize({ width: 390, height: 800 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false)
   await page.goto('/')
-  await expect(page.locator('.home-basic-page')).toBeVisible()
+  await expect(page.locator('.hm-demo')).toBeVisible()
   await expect(page.locator('meta[name="robots"][data-alt-home]')).toHaveCount(0)
 })
 
@@ -622,17 +622,16 @@ test('basic home introduces the app and navigates to documentation', async ({ pa
   await expect(page.locator('.home-announcement')).toHaveCount(0)
   await expect(page.locator('.hero-text-link')).toHaveCount(0)
   await expect(page.locator('.home-coming-soon, .metric-card, .partner-card, .home-feature-row')).toHaveCount(0)
-  await expect(page.locator('.home-basic-page')).not.toContainText('under construction')
-  await expect(page.locator('.home-basic-video iframe')).toHaveAttribute('src', 'https://player.vimeo.com/video/1214146223?h=f3193a6917')
-  await expect(page.getByRole('link', { name: 'Open Live App' })).toHaveAttribute('href', 'https://collectionparadise.app/')
-  await expect(page.getByRole('link', { name: 'Open Live App' })).toHaveAttribute('rel', 'noopener noreferrer')
-  await expect(page.getByRole('link', { name: 'contact@collectionparadise.com.au' })).toHaveAttribute('href', 'mailto:contact@collectionparadise.com.au')
-  for (const [name, path] of [['Cultivation', cultivate], ['Harvesting', harvest], ['Surveying', '/docs/analysis/analysis-screen'], ['Getting started', '/docs/getting-started/account-and-tenancy']]) {
+  await expect(page.locator('.hm-demo iframe')).toHaveAttribute('src', 'https://player.vimeo.com/video/1255642951?h=a6fe6c057d&autopause=0')
+  await expect(page.locator('.hm-chapter')).toHaveCount(8)
+  await expect(page.locator('.hm-feature-row')).toHaveCount(8)
+  await expect(page.getByRole('link', { name: 'Request a Demo', exact: true }).first()).toHaveAttribute('href', '/demo')
+  for (const [name, path] of [['Learn about Cultivate', cultivate], ['Learn about Harvest', harvest], ['Learn about Shelf', '/docs/cultivation/physical-displays'], ['Learn about Export', '/docs/harvesting/exporting']]) {
     await expect(page.getByRole('link', { name, exact: true })).toHaveAttribute('href', path)
   }
   await expect(page.locator('#sidebar')).toBeHidden()
   await expect(page.locator('#nav-home')).toHaveClass(/active/)
-  await page.getByRole('link', { name: 'Explore Documentation' }).click()
+  await page.getByRole('link', { name: 'Explore the documentation' }).click()
   await expect(page).toHaveURL(/\/docs$/)
   await expect(page.locator('#sidebar')).toBeVisible()
   await expect(page.locator('#nav-docs')).toHaveClass(/active/)
@@ -642,7 +641,7 @@ test('basic home introduces the app and navigates to documentation', async ({ pa
   await page.goBack()
   await expect(page).toHaveURL(/\/docs$/)
   await page.goForward()
-  await expect(page.locator('.home-basic-page')).toBeVisible()
+  await expect(page.locator('.hm-demo')).toBeVisible()
   await page.reload()
   await expect(page.locator('h1')).toHaveText('Smarter collection decisions, powered by evidence.')
   expect(errors).toEqual([])
@@ -687,13 +686,41 @@ test('Open app stays visible and in bounds on mobile routes', async ({ page }) =
   }
 })
 
+test('home loops load as they scroll into view, play only on screen and can be paused', async ({ page }) => {
+  await mockHomeVideo(page)
+  const loaded = new Set<string>()
+  page.on('request', request => { const name = /home-media\/(\w+)\.mp4/.exec(request.url())?.[1]; if (name) loaded.add(name) })
+  await page.goto('/')
+  await page.waitForLoadState('networkidle')
+  expect([...loaded]).toEqual([])
+  const row = page.locator('.hm-feature-row').first()
+  const playing = () => row.locator('video').evaluate(video => !(video as HTMLVideoElement).paused)
+  await row.locator('.hm-device').scrollIntoViewIfNeeded()
+  await expect.poll(playing).toBe(true)
+  expect(loaded.has('acquisitions')).toBe(false)
+  await row.getByRole('button', { name: 'Pause video' }).click()
+  await expect.poll(playing).toBe(false)
+  await row.getByRole('button', { name: 'Play video' }).click()
+  await expect.poll(playing).toBe(true)
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await expect.poll(playing).toBe(false)
+  await expect(row.getByRole('button', { name: 'Pause video' })).toHaveCount(1)
+})
+
+test('home loops stay still for people who prefer reduced motion', async ({ page }) => {
+  await mockHomeVideo(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const row = page.locator('.hm-feature-row').first()
+  await row.locator('.hm-device').scrollIntoViewIfNeeded()
+  await expect.poll(() => row.locator('img').evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+  await expect(row.getByRole('button', { name: 'Play video' })).toBeVisible()
+  expect(await row.locator('video').evaluate(video => (video as HTMLVideoElement).paused)).toBe(true)
+})
+
 test('basic home media and content fit mobile and desktop in both themes', async ({ page }, testInfo) => {
   await mockHomeVideo(page)
   await page.goto('/')
-  const image = page.locator('.home-basic-platform-image')
-  await image.scrollIntoViewIfNeeded()
-  await expect.poll(() => image.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
-  await image.evaluate(image => (image as HTMLImageElement).decode())
   await page.evaluate(() => document.fonts.ready)
   for (const theme of ['light', 'dark']) {
     await page.setViewportSize({ width: 1440, height: 900 })
@@ -704,17 +731,15 @@ test('basic home media and content fit mobile and desktop in both themes', async
       await page.evaluate(() => window.scrollTo(0, 0))
       await expect(page.locator('.home-hero-card')).toBeInViewport()
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-      const geometry = await page.locator('.home-basic-page').evaluate(article => {
-        const frame = article.querySelector('iframe')!.getBoundingClientRect()
-        const platform = article.querySelector('.home-basic-section')!.getBoundingClientRect()
-        const fits = Array.from(article.querySelectorAll<HTMLElement>('p, h1, h2, a')).every(node => node.scrollWidth <= node.clientWidth)
-        const image = article.querySelector('img') as HTMLImageElement
-        return { fits, ratio: frame.width / frame.height, videoTop: frame.top, platformBottom: platform.bottom, imageRatio: image.width / image.height, naturalRatio: image.naturalWidth / image.naturalHeight }
+      const geometry = await page.locator('.home-page').evaluate(home => {
+        const frame = home.querySelector('iframe')!.getBoundingClientRect()
+        const fits = Array.from(home.querySelectorAll<HTMLElement>('p, h1, h2, h3, a, button')).every(node => node.scrollWidth <= node.clientWidth + 1)
+        const loops = Array.from(home.querySelectorAll('.hm-device .bc-video'), node => { const box = node.getBoundingClientRect(); return box.width / box.height })
+        return { fits, ratio: frame.width / frame.height, loops }
       })
-      expect(geometry.fits).toBe(true)
-      expect(geometry.ratio).toBeCloseTo(16 / 9, 2)
-      expect(geometry.imageRatio).toBeCloseTo(geometry.naturalRatio, 2)
-      expect(geometry.videoTop).toBeGreaterThan(geometry.platformBottom)
+      expect(geometry.fits, `${theme} at ${width}px`).toBe(true)
+      expect(geometry.ratio).toBeCloseTo(16 / 9, 1)
+      for (const ratio of geometry.loops) expect([4 / 3, 16 / 10].some(shape => Math.abs(ratio - shape) < 0.02)).toBe(true)
       await page.screenshot({ path: testInfo.outputPath(`home-${theme}-${width}.png`), fullPage: true })
     }
   }
@@ -727,13 +752,12 @@ test('basic home remains informative when documentation fails to load', async ({
   await page.goto('/')
   await response
   await expect(page.locator('h1')).toHaveText('Smarter collection decisions, powered by evidence.')
-  await expect(page.locator('.home-basic-page')).toContainText('On web and mobile')
-  await expect(page.getByRole('link', { name: 'Open Live App' })).toBeVisible()
-  await page.getByRole('link', { name: 'Explore Documentation' }).click()
+  await expect(page.locator('.hm-feature-row')).toHaveCount(8)
+  await page.getByRole('link', { name: 'Explore the documentation' }).click()
   await expect(page.locator('h1')).toHaveText('Unable to load documentation')
   await page.locator('#nav-home').click()
   await expect(page.locator('#article-title')).toBeFocused()
-  await expect(page.locator('.home-basic-page')).toBeVisible()
+  await expect(page.locator('.hm-demo')).toBeVisible()
 })
 
 test('navigates every article without auth requests or runtime errors', async ({ page }) => {

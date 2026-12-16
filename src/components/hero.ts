@@ -1,4 +1,4 @@
-import { ArrowRight, ExternalLink, Sparkles } from 'lucide'
+import { ArrowRight, ExternalLink, Play, Sparkles } from 'lucide'
 import { appPath, mediaUrl } from '../wiki'
 import { element, icon } from './ui'
 
@@ -6,6 +6,10 @@ export interface HeroOptions {
   base: string
   mediaBase?: string
   showFindSolution?: boolean
+  /** Replaces the standard introduction under the headline. */
+  lead?: string
+  /** Adds a "Watch the demo" button beside "Request a Demo". */
+  onWatchDemo?: () => void
 }
 
 export function renderAnnouncement({ base }: Pick<HeroOptions, 'base'>): HTMLElement {
@@ -20,7 +24,7 @@ export function renderAnnouncement({ base }: Pick<HeroOptions, 'base'>): HTMLEle
   return announcement
 }
 
-export function renderHeroCard({ base, mediaBase = '', showFindSolution = false }: HeroOptions): HTMLElement {
+export function renderHeroCard({ base, mediaBase = '', showFindSolution = false, lead: leadText, onWatchDemo }: HeroOptions): HTMLElement {
   const heroCard = element('section', 'home-hero-card')
 
   const body = element('div', 'hero-card-body')
@@ -34,7 +38,7 @@ export function renderHeroCard({ base, mediaBase = '', showFindSolution = false 
   const lead = element(
     'p',
     'home-hero-lead',
-    'Collection Paradise helps libraries  explore their circulation and catalogue data to come up with clear, practical recommendations to weed, transfer, and promote titles — so teams act with confidence, not guesswork.'
+    leadText ?? 'Collection Paradise helps libraries explore their circulation and catalogue data to come up with clear, practical recommendations to weed, transfer, and promote titles — so teams act with confidence, not guesswork.'
   )
 
   const actions = element('div', 'home-hero-actions')
@@ -51,6 +55,14 @@ export function renderHeroCard({ base, mediaBase = '', showFindSolution = false 
   appCta.rel = 'noopener noreferrer'
   appCta.insertAdjacentHTML('beforeend', ` ${icon(ExternalLink)}`)
   actions.append(demoCta)
+  if (onWatchDemo) {
+    demoCta.className = 'hero-btn primary-pill-btn'
+    const watch = element('button', 'hero-btn outline-pill-btn')
+    watch.type = 'button'
+    watch.innerHTML = `${icon(Play)} Watch the demo`
+    watch.addEventListener('click', onWatchDemo)
+    actions.append(watch)
+  }
 
   if (showFindSolution) {
     const quickJump = element('a', 'hero-text-link', 'Find your solution')

@@ -106,7 +106,10 @@ Videos preserve autoplay, mute, loop and inline preferences. Controls are always
 
 Run `npm run build` and publish `dist/` as a static site. The root opens Home, `/docs` opens the documentation landing page (every section and article with its summary), `/docs/<section-slug>` opens a section overview, and `/demo` opens the "Request a demo" form (submitted through the anonymous support endpoint to Teams; override with `VITE_DEMO_API_URL`). `/support` opens the anonymous support form only while `supportEnabled` is true in `src/components/shell.ts`. `/homenew` shows an unlisted alternate home page with the full feature showcase; it is not linked from navigation and sets `noindex, nofollow`, so it is shareable but not secured. Articles use `/docs/<section-slug>/<article-slug>` and heading links append `#<heading-id>`. Older `/docs#<article-or-heading>` links still open the matching article. Unknown addresses display a not-found state.
 
-Home currently shows a basic app introduction, the introduction video, the web/mobile device image, and documentation/demo/contact links. The fuller home design remains in `src/components/home.ts` and its styles for future work, but is not mounted. Home does not depend on the documentation request succeeding.
+Home (`src/components/home-main.ts`) follows the demo video: the player with a button for each chapter, then one section per chapter with a silent loop, a "Watch this part" button and a link to its article. The `chapters` list in that file makes both the buttons and the sections. Home does not depend on the documentation request succeeding.
+
+- **New video:** change `promo.src`, then check each chapter's `start` against `PromotionalVideo/timeline.json`.
+- **New or changed loop:** edit the table in `scripts/home-media.mjs` and run `node scripts/home-media.mjs <name>`. It reads `../PromotionalVideo/source`, needs ffmpeg, and writes a video and a still to `public/home-media/`. Watch the result at full size for names, initials and email addresses, because the recordings show more than the video does.
 
 ### Pre-rendering and search engines
 

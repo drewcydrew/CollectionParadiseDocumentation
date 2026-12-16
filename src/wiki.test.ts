@@ -132,10 +132,10 @@ describe('home introduction', () => {
     expect(container.querySelector<HTMLElement>('#article-title')?.tabIndex).toBe(-1)
     expect(container.querySelector('.home-hero-card #article-title')).not.toBeNull()
     expect(container.querySelector('.home-announcement')).toBeNull()
-    expect(container.querySelector('.hm-story-section iframe')).not.toBeNull()
+    expect(container.querySelector('.hm-demo iframe')).not.toBeNull()
     expect(container.querySelector('.hero-text-link')).toBeNull()
     expect(container.querySelectorAll('h2')).toHaveLength(2)
-    expect(container.querySelectorAll('.hm-feature-row')).toHaveLength(6)
+    expect(container.querySelectorAll('.hm-feature-row')).toHaveLength(8)
     expect(container.textContent).not.toContain('Using this guide')
     const player = container.querySelector('iframe')
     expect(player?.getAttribute('src')).toBe('https://player.vimeo.com/video/1255642951?h=a6fe6c057d&autopause=0')
@@ -148,14 +148,50 @@ describe('home introduction', () => {
       expect(link.rel).toBe('noopener noreferrer')
     }
     expect(container.querySelector('.hero-btn[href="/demo"]')?.textContent).toContain('Request a Demo')
-    expect(container.querySelector('.hero-btn[target="_blank"]')?.getAttribute('href')).toBe('https://collectionparadise.app/')
+  })
+  it('gives every video chapter a button, a section and a silent loop that loads on demand', () => {
+    const container = document.createElement('div')
+    const dispose = renderHomePage(container, { base: '/wiki/', mediaBase: '' })
+    const times = ['0:17', '1:03', '1:49', '2:24', '3:10', '3:35', '4:09', '4:55']
+    const rows = Array.from(container.querySelectorAll('.hm-feature-row'))
+    const names = rows.map(row => row.querySelector('.hm-feature-tag')!.textContent)
+    expect(Array.from(container.querySelectorAll('.hm-chapter'), button => button.textContent)).toEqual(names.map((name, index) => `${name} ${times[index]}`))
+    rows.forEach((row, index) => {
+      expect(row.querySelector('.hm-watch')?.textContent).toBe(`Watch this part · ${times[index]}`)
+      const still = row.querySelector('img')!
+      expect(still.getAttribute('src')).toMatch(/home-media\/[a-z]+\.webp$/)
+      expect(still.alt).not.toBe('')
+      expect(row.querySelector('video')?.muted).toBe(true)
+      expect(row.querySelector('video source')).toBeNull()
+    })
+    dispose()
+  })
+  it('jumps to a chapter once the player is ready, and ignores messages from anywhere else', () => {
+    const container = document.createElement('div')
+    document.body.append(container)
+    const dispose = renderHomePage(container, { base: '/', mediaBase: '' })
+    try {
+      const frame = container.querySelector('iframe')!
+      Element.prototype.scrollIntoView ??= () => {}
+      const sent: unknown[] = []
+      frame.contentWindow!.postMessage = ((message: string) => { sent.push(JSON.parse(message)) }) as Window['postMessage']
+      const ready = (origin: string) => window.dispatchEvent(new MessageEvent('message', { origin, source: frame.contentWindow, data: JSON.stringify({ event: 'ready' }) }))
+      container.querySelectorAll<HTMLButtonElement>('.hm-chapter')[1].click()
+      ready('https://evil.example')
+      expect(sent).toEqual([{ method: 'ping' }])
+      ready('https://player.vimeo.com')
+      expect(sent.slice(1)).toEqual([{ method: 'setCurrentTime', value: 63.4 }, { method: 'play' }])
+    } finally {
+      dispose()
+      container.remove()
+    }
   })
   it('preserves base-aware documentation links and media overrides', () => {
     const container = document.createElement('div')
     renderHomePage(container, { base: '/wiki/', mediaBase: 'https://cdn.example.com/media' })
     expect(container.querySelector('.hero-card-img')?.getAttribute('src')).toBe('https://cdn.example.com/media/crossplatformimageharvest.png')
     const links = Array.from(container.querySelectorAll<HTMLAnchorElement>('a[href^="/wiki/"]'), link => link.getAttribute('href'))
-    expect(links).toEqual(['/wiki/docs', '/wiki/demo', '/wiki/docs/cultivation/cultivate-screen', '/wiki/docs/harvesting/harvest-screen', '/wiki/docs/harvesting/social-tiles', '/wiki/docs/analysis/targets-screen', '/wiki/docs/analysis/analysis-screen', '/wiki/docs/cultivation/acquisition'])
+    expect(links).toEqual(['/wiki/demo', '/wiki/docs/cultivation/cultivate-screen', '/wiki/docs/harvesting/harvest-screen', '/wiki/docs/cultivation/physical-displays', '/wiki/docs/harvesting/social-tiles', '/wiki/docs/harvesting/exporting', '/wiki/docs/analysis/targets-screen', '/wiki/docs/analysis/analysis-screen', '/wiki/docs/cultivation/acquisition', '/wiki/demo', '/wiki/docs'])
     expect(container.querySelector('iframe')?.getAttribute('src')).toBe('https://player.vimeo.com/video/1255642951?h=a6fe6c057d&autopause=0')
     renderHomePage(container, { base: '/wiki/', mediaBase: '' })
     expect(container.querySelector('.hero-card-img')?.getAttribute('src')).toBe('/wiki/docs-images/crossplatformimageharvest.png')

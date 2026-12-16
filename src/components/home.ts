@@ -10,11 +10,8 @@ export interface HomeOptions {
   variant?: 'basic' | 'full'
 }
 
-export function renderHomePage(container: HTMLElement, { base, mediaBase, variant = 'basic' }: HomeOptions): void {
-  if (variant === 'basic') {
-    renderMainHome(container, { base, mediaBase })
-    return
-  }
+export function renderHomePage(container: HTMLElement, { base, mediaBase, variant = 'basic' }: HomeOptions): () => void {
+  if (variant === 'basic') return renderMainHome(container, { base, mediaBase })
   container.replaceChildren()
   const home = element('div', 'home-page')
 
@@ -221,4 +218,5 @@ export function renderHomePage(container: HTMLElement, { base, mediaBase, varian
 
   home.append(announcement, heroCard, introSection, partnersSection, metricsSection, features, bottomCta)
   container.append(home)
+  return () => {}
 }

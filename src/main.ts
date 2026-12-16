@@ -53,6 +53,8 @@ const backdrop = document.querySelector<HTMLElement>('#backdrop')!
 let disposeSupport: (() => void) | undefined
 let disposeDemo: (() => void) | undefined
 let disposeBookClubs: (() => void) | undefined
+let disposeHome: (() => void) | undefined
+let mountedHome: 'basic' | 'full' | undefined
 let wikiError: string | undefined
 let wiki: Wiki | undefined
 let selected: Entry | undefined
@@ -132,6 +134,12 @@ function syncRoute(focus = false) {
   const isBookClubs = isBookClubsRoute(path, base)
   const isDemo = isDemoRoute(path, base)
   setPageClasses(document.body, { home: isHome, homeMain: isHome && !isHomeNew, support: isSupport, demo: isDemo, bookClubs: isBookClubs })
+  const homeVariant = !isHome ? undefined : isHomeNew ? 'full' : 'basic'
+  if (homeVariant !== mountedHome && disposeHome) {
+    disposeHome()
+    disposeHome = undefined
+    mountedHome = undefined
+  }
   if (!isSupport && disposeSupport) {
     disposeSupport()
     disposeSupport = undefined
@@ -176,16 +184,22 @@ function syncRoute(focus = false) {
     else trackPageView(appPath('support', base), { group: 'support' })
     return
   }
-  if (isHome) {
+  if (homeVariant) {
     const fromPrerender = prerenderPending
     prerenderPending = false
     selected = undefined
     anchorPending = false
     applyHead(pageMeta({ kind: isHomeNew ? 'homenew' : 'home' }, base))
     setHeaderNav(document, 'home')
-    renderHomePage(reader, { base, mediaBase, variant: isHomeNew ? 'full' : 'basic' })
+    // Home does not depend on the documentation, so it stays mounted when that loads and its videos keep playing.
+    const mounted = mountedHome === homeVariant
+    if (!mounted) {
+      disposeHome = renderHomePage(reader, { base, mediaBase, variant: homeVariant })
+      mountedHome = homeVariant
+      reader.removeAttribute('aria-busy')
+    }
     if (focus) document.getElementById('article-title')?.focus({ preventScroll: true })
-    if (!fromPrerender) window.scrollTo({ top: 0, behavior: 'instant' })
+    if ((!mounted && !fromPrerender) || focus) window.scrollTo({ top: 0, behavior: 'instant' })
     trackPageView(appPath(isHomeNew ? 'homenew' : '', base), { group: isHomeNew ? 'homenew' : 'main' })
     return
   }

@@ -1,5 +1,6 @@
-import { ArrowRight, CalendarDays, ListOrdered, Package, Pause, Play, Share } from 'lucide'
-import { appPath } from '../wiki'
+import { ArrowRight, CalendarDays, ListOrdered, Package, Share } from 'lucide'
+import { loopVideo, prefersReducedMotion, shotImage, sized } from './loop-video'
+import type { Shot } from './loop-video'
 import { element, icon } from './ui'
 
 // A port of the Book Club Paradise About page (Book-Club-Kit-Management/src/components/about) into this site.
@@ -7,7 +8,6 @@ import { element, icon } from './ui'
 export const bookClubAppUrl = 'https://bookclubparadise.app/'
 const videoBase = 'https://bookclubparadise.app/media/'
 
-type Shot = { src: string; width: number; height: number; alt: string }
 type Video = { webm: string; mp4: string }
 type Feature = { tag: string; title: string; text: string; shot: Shot; phone?: boolean; video?: Video }
 
@@ -75,81 +75,19 @@ function appLink(className: string, label: string, arrow = false): HTMLAnchorEle
   return link
 }
 
-function sized(node: HTMLElement, { width, height }: Shot) {
-  node.style.aspectRatio = `${width} / ${height}`
-}
-
-function image(item: Shot): HTMLImageElement {
-  const img = element('img', 'bc-media-fill')
-  img.src = appPath(item.src, import.meta.env.BASE_URL)
-  img.alt = item.alt
-  img.width = item.width
-  img.height = item.height
-  img.loading = 'lazy'
-  img.decoding = 'async'
-  return img
-}
-
-// A silent looping demonstration. It plays only while on screen, never autoplays for people who prefer reduced
-// motion, and always has a visible pause control (WCAG 2.2.2). If the video fails it falls back to the poster.
-function loopVideo(item: Shot, source: Video, reducedMotion: MediaQueryList, cleanups: (() => void)[]): HTMLElement {
-  const frame = element('div', 'bc-video')
-  sized(frame, item)
-  const player = element('video', 'bc-media-fill')
-  player.muted = true
-  player.loop = true
-  player.playsInline = true
-  player.preload = 'metadata'
-  player.poster = appPath(item.src, import.meta.env.BASE_URL)
-  player.setAttribute('aria-label', item.alt)
-  player.disablePictureInPicture = true
-  for (const [src, type] of [[source.webm, 'video/webm'], [source.mp4, 'video/mp4']]) {
-    const node = element('source')
-    node.src = src
-    node.type = type
-    player.append(node)
-  }
-  const toggle = element('button', 'bc-video-toggle')
-  toggle.type = 'button'
-  let choice: boolean | undefined
-  let visible = false
-  const wantsPlay = () => choice ?? !reducedMotion.matches
-  const sync = () => {
-    const playing = wantsPlay()
-    toggle.innerHTML = icon(playing ? Pause : Play)
-    toggle.setAttribute('aria-label', playing ? 'Pause video' : 'Play video')
-    toggle.title = toggle.getAttribute('aria-label')!
-    if (playing && visible) void player.play()?.catch(() => { choice = false; sync() })
-    else player.pause()
-  }
-  toggle.addEventListener('click', () => { choice = !wantsPlay(); sync() })
-  player.addEventListener('click', () => { choice = !wantsPlay(); sync() })
-  player.addEventListener('error', () => frame.replaceChildren(image(item)), true)
-  reducedMotion.addEventListener('change', sync)
-  cleanups.push(() => reducedMotion.removeEventListener('change', sync))
-  if (typeof IntersectionObserver === 'undefined') visible = true
-  else {
-    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync() }, { threshold: 0.35 })
-    observer.observe(frame)
-    cleanups.push(() => observer.disconnect())
-  }
-  cleanups.push(() => player.pause())
-  sync()
-  frame.append(player, toggle)
-  return frame
-}
-
 function browserFrame(feature: Feature, reducedMotion: MediaQueryList, cleanups: (() => void)[]): HTMLElement {
   const frame = element('div', 'bc-browser')
   const bar = element('div', 'bc-browser-bar')
   bar.setAttribute('aria-hidden', 'true')
   bar.append(element('span'), element('span'), element('span'))
   let media: HTMLElement
-  if (feature.video) media = loopVideo(feature.shot, feature.video, reducedMotion, cleanups)
-  else {
+  if (feature.video) {
+    const { webm, mp4 } = feature.video
+    media = loopVideo(feature.shot, [{ src: webm, type: 'video/webm' }, { src: mp4, type: 'video/mp4' }], { reducedMotion, cleanups })
+  } else {
     media = element('div', 'bc-screen')
     sized(media, feature.shot)
-    media.append(image(feature.shot))
+    media.append(shotImage(feature.shot))
   }
   frame.append(bar, media)
   return frame
@@ -160,16 +98,14 @@ function phonePanel(item: Shot): HTMLElement {
   const phone = element('div', 'bc-phone')
   const screen = element('div', 'bc-phone-screen')
   sized(screen, item)
-  screen.append(image(item))
+  screen.append(shotImage(item))
   phone.append(screen)
   panel.append(phone)
   return panel
 }
 
 export function renderBookClubsPage(container: HTMLElement): () => void {
-  const reducedMotion = typeof matchMedia === 'function'
-    ? matchMedia('(prefers-reduced-motion: reduce)')
-    : ({ matches: true, addEventListener() {}, removeEventListener() {} } as unknown as MediaQueryList)
+  const reducedMotion = prefersReducedMotion()
   const cleanups: (() => void)[] = []
   const page = element('div', 'book-clubs-page')
 

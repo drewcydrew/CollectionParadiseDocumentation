@@ -1,156 +1,216 @@
-import { ArrowRight } from 'lucide'
-import { appPath, mediaUrl } from '../wiki'
+import { ArrowRight, Play } from 'lucide'
+import { appPath } from '../wiki'
 import { element, icon } from './ui'
 import { renderHeroCard } from './hero'
+import { loopVideo, prefersReducedMotion } from './loop-video'
+import { vimeoPlayer } from './vimeo-player'
 
 export interface MainHomeOptions {
   base: string
   mediaBase: string
 }
 
-// Independent copy of the /homenew story and feature sections; edit freely.
-// The video is hosted on Vimeo; to replace it, change src to the new video's player URL (including its h= key).
+// The video is hosted on Vimeo; to replace it, change src to the new video's player URL (including its h= key),
+// then check each chapter's start time below.
 const promo = {
   src: 'https://player.vimeo.com/video/1255642951?h=a6fe6c057d&autopause=0',
   title: 'Collection Paradise Demonstration',
 }
 
-const story = {
-  //badge: 'Built for public libraries',
-  title: 'Designed by librarians to make collection data visible, accessible and useful.',
-  paragraphs: [
-    'Designed by librarians to make collection data visible, accessible and useful to staff at every level of your library service, from the customer service desk to the library manager’s office.',
-    'Collection Paradise draws inspiration from the Paradise Gardens of ancient Persia, which sought to create beautiful, ordered microcosms of the world’s knowledge. These gardens served as curated spaces for reflection and discovery, just as public libraries do today.',
-  ],
+const heroLead = 'Collection Paradise turns your library’s circulation and catalogue data into clear next steps: what to weed, what to move, what to promote and what to buy.'
+
+const intro = {
+  title: 'Thousands of items.\nWhich ones need you today?',
+  lead: 'See how Collection Paradise answers that in under six minutes, or jump straight to the part you need.',
 }
 
-//const featuresHeader = {
-  //badge: 'Core Workflows',
-  //title: 'Designed for library staff at every level',
-  //lead: 'From frontline desk staff weeding physical stacks to collection managers planning multi-branch procurement.',
-//}
+type Chapter = {
+  name: string
+  /** Where the chapter's title card appears in the video, in seconds (PromotionalVideo/timeline.json). */
+  start: number
+  title: string
+  description: string
+  link: { text: string; path: string }
+  /** public/home-media/<media>.mp4 and .webp, made by scripts/home-media.mjs. */
+  media: string
+  device: 'tablet' | 'desk'
+  alt: string
+}
 
-export function renderMainHome(container: HTMLElement, { base, mediaBase }: MainHomeOptions): void {
-  container.replaceChildren()
+// One section per chapter of the video, in the same order. This list makes both the chapter buttons and the sections.
+const chapters: Chapter[] = [
+  {
+    name: 'Cultivate', start: 17.3,
+    title: 'Find what to weed or move, in a few taps',
+    description: 'Pick a library and its collections, then drag a slider. Every chart redraws as you go, so worn, old and idle stock stands out, ready to save as a list.',
+    link: { text: 'Learn about Cultivate', path: 'docs/cultivation/cultivate-screen' },
+    media: 'cultivate', device: 'tablet',
+    alt: 'The Cultivate screen: sliders for age, loans and last activity narrow 4,000 items to 1,106, and the charts redraw each time.',
+  },
+  {
+    name: 'Harvest', start: 63.4,
+    title: 'Take the list to the shelves',
+    description: 'Sort into shelf order, filter to what you need, and browse by cover. Tap any book for its availability by branch and its checkout history before you decide.',
+    link: { text: 'Learn about Harvest', path: 'docs/harvesting/harvest-screen' },
+    media: 'harvest', device: 'tablet',
+    alt: 'The Harvest screen: a gallery of book covers, then one book’s details with its availability and checkout history by branch.',
+  },
+  {
+    name: 'Shelf', start: 109.4,
+    title: 'Snap a shelf, get a list',
+    description: 'Photograph a display and its titles are read and matched to your catalogue. Close calls are flagged for you to check.',
+    link: { text: 'Learn about Shelf', path: 'docs/cultivation/physical-displays' },
+    media: 'shelf', device: 'tablet',
+    alt: 'The Shelf screen: a photo of a gardening display becomes a list of titles, with covers for the matches and flags on the ones to check.',
+  },
+  {
+    name: 'Social Tiles', start: 144,
+    title: 'Turn a list into a post',
+    description: 'Choose a format and a backdrop, arrange the covers, then add a headline, stickers or a doodle. Short on time? Tap Random.',
+    link: { text: 'Learn about Social Tiles', path: 'docs/harvesting/social-tiles' },
+    media: 'social', device: 'tablet',
+    alt: 'The Social Tile screen: book covers scattered over a leafy backdrop change from plain to neon, rounded and Polaroid frames.',
+  },
+  {
+    name: 'Export', start: 190.1,
+    title: 'One list, every format',
+    description: 'Send a spreadsheet to colleagues, print a worksheet for the floor, or put a cover gallery on your website.',
+    link: { text: 'Learn about Export', path: 'docs/harvesting/exporting' },
+    media: 'export', device: 'tablet',
+    alt: 'The Export screen: one list of books shown as a carousel, then as a scrolling wall of covers.',
+  },
+  {
+    name: 'Targets', start: 215,
+    title: 'See collection health at a glance',
+    description: 'Set limits for worn, old and inactive items, and see which libraries and collections are over target. Save the problem items as a list and get to work.',
+    link: { text: 'Learn about Targets', path: 'docs/analysis/targets-screen' },
+    media: 'targets', device: 'desk',
+    alt: 'The Targets screen: a library’s health chart and cards recount as unhealthy items are targeted and healthy ones hidden.',
+  },
+  {
+    name: 'Analysis', start: 249.6,
+    title: 'See which collections work hardest',
+    description: 'Compare collections, follow borrowing over time and find your top authors. Share any chart as an image, spreadsheet or web page.',
+    link: { text: 'Learn about Analysis', path: 'docs/analysis/analysis-screen' },
+    media: 'analysis', device: 'desk',
+    alt: 'The Analysis screen: a bubble chart of top authors by items and checkouts, then the same authors as a table.',
+  },
+  {
+    name: 'Acquisitions', start: 295.7,
+    title: 'Know what to buy next',
+    description: 'Start from a ready-made list or paste your own. See what your branches already hold and what the rest will cost, updated as you change it.',
+    link: { text: 'Learn about Acquisitions', path: 'docs/cultivation/acquisition' },
+    media: 'acquisitions', device: 'desk',
+    alt: 'The Acquisition screen: copies the library already holds, then the titles to buy, with the total cost rising as a copy is added.',
+  },
+]
+
+const closing = {
+  title: 'Managing collections, made delightful.',
+  text: 'See what Collection Paradise could do for your library.',
+}
+
+const sizes = { tablet: { width: 1200, height: 900 }, desk: { width: 1280, height: 800 } }
+
+function clock(seconds: number): string {
+  const whole = Math.floor(seconds)
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`
+}
+
+export function renderMainHome(container: HTMLElement, { base, mediaBase }: MainHomeOptions): () => void {
+  const reducedMotion = prefersReducedMotion()
+  const cleanups: (() => void)[] = []
   const home = element('div', 'home-page')
-  const heroCard = renderHeroCard({ base, mediaBase })
 
-  const storySection = element('section', 'hm-story-section')
-  const storyGrid = element('div', 'hm-story-grid')
-  const storyCopy = element('div', 'hm-story-copy')
-  storyCopy.append(
-    //element('span', 'hm-badge', story.badge),
-    element('h2', 'hm-story-title', story.title),
-    ...story.paragraphs.map(text => element('p', '', text))
-  )
-  const storyMedia = element('div', 'hm-story-media')
+  const frame = element('iframe')
+  frame.src = promo.src
+  frame.title = promo.title
+  frame.loading = 'lazy'
+  frame.allow = 'autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share'
+  frame.referrerPolicy = 'strict-origin-when-cross-origin'
+  frame.allowFullscreen = true
+  const player = vimeoPlayer(frame)
+  cleanups.push(() => player.dispose())
   const videoFrame = element('div', 'hm-video-frame')
-  const player = element('iframe')
-  player.src = promo.src
-  player.title = promo.title
-  player.loading = 'lazy'
-  player.allow = 'autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share'
-  player.referrerPolicy = 'strict-origin-when-cross-origin'
-  player.allowFullscreen = true
-  videoFrame.append(player)
-  storyMedia.append(videoFrame)
-  storyGrid.append(storyCopy, storyMedia)
-  storySection.append(storyGrid)
+  videoFrame.append(frame)
+  const watchFrom = (seconds: number) => {
+    player.playFrom(seconds)
+    videoFrame.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'center' })
+    frame.focus({ preventScroll: true })
+  }
 
+  const heroCard = renderHeroCard({ base, mediaBase, lead: heroLead, onWatchDemo: () => watchFrom(0) })
+
+  // The demo video and its chapters
+  const demo = element('section', 'hm-demo')
+  const demoHeader = element('div', 'hm-section-header')
+  demoHeader.append(element('h2', 'hm-section-title', intro.title), element('p', 'hm-section-lead', intro.lead))
+  const chapterList = element('ul', 'hm-chapters')
+  chapterList.setAttribute('aria-label', 'Video chapters')
+  for (const chapter of chapters) {
+    const item = element('li')
+    const button = element('button', 'hm-chapter')
+    button.type = 'button'
+    button.append(element('span', '', chapter.name), ' ', element('span', 'hm-chapter-time', clock(chapter.start)))
+    button.addEventListener('click', () => watchFrom(chapter.start))
+    item.append(button)
+    chapterList.append(item)
+  }
+  demo.append(demoHeader, videoFrame, chapterList)
+
+  // One section per chapter
   const features = element('section', 'hm-features')
   features.id = 'core-workflows'
-  const header = element('div', 'hm-section-header')
-  //header.append(
-    //element('span', 'hm-badge', featuresHeader.badge),
-    //element('h2', 'hm-section-title', featuresHeader.title),
-    //element('p', 'hm-section-lead', featuresHeader.lead)
-  //)
-  features.append(header)
-
-  const featureItems = [
-    {
-      badge: 'Cultivate',
-      title: 'Targeted Weeding & Transfer Queries',
-      description: 'Filter by library branch, collection, and usage thresholds. Interactive sliders make it fast and simple to identify high-circulating titles for weeding, or idle titles ready for transfer to other branches.',
-      linkText: 'Learn about Cultivate',
-      linkHref: appPath('docs/cultivation/cultivate-screen', base),
-      imageSrc: 'Cultivatingsimple.png',
-      imageAlt: 'Cultivate screen in Collection Paradise',
-    },
-    {
-      badge: 'Harvest',
-      title: 'Mobile Weeding and Floor Audits',
-      description: 'Take your cultivated lists straight onto the library floor. View rich cover thumbnails in gallery mode, verify real-time branch availability and checkout history, and safeguard final copies before weeding.',
-      linkText: 'Learn about Harvesting',
-      linkHref: appPath('docs/harvesting/harvest-screen', base),
-      imageSrc: 'Harvestingsimple.png',
-      imageAlt: 'Harvest screen in Collection Paradise',
-    },
-        {
-      badge: 'Export',
-      title: 'Display Promotion & Social Tiles',
-      description: 'Share your lists quickly, as spreadsheets or html for immediate promotion. Generate eye-catching social media announcement tiles and website embed widgets for your community reading lists.',
-      linkText: 'Learn about Social Tiles',
-      linkHref: appPath('docs/harvesting/social-tiles', base),
-      imageSrc: 'Promotionsimple.png',
-      imageAlt: 'Social tile generator in Collection Paradise',
-    },
-    {
-      badge: 'Targets',
-      title: 'Collection Health at a Glance',
-      description: 'Set limits for worn, old and inactive items, and see straight away which libraries and collections are over target. Focus on the ones that need attention, adjust limits with a live preview, and save the unhealthy items as a list ready to work through.',
-      linkText: 'Learn about Targets',
-      linkHref: appPath('docs/analysis/targets-screen', base),
-      imageSrc: 'Targetssimple.png',
-      imageAlt: 'Targets screen in Collection Paradise, showing collection health against set limits',
-    },
-    {
-      badge: 'Analyze',
-      title: 'Collection Analytics',
-      description: 'View statistics for your collections, available in a variety of chart types and exportable as csv and html. Generate comparative bar, pie, and timeline charts to demonstrate community demand and usage patterns.',
-      linkText: 'Learn about Analytics',
-      linkHref: appPath('docs/analysis/analysis-screen', base),
-      imageSrc: 'Analysissimple.png',
-      imageAlt: 'Analysis and Survey screen in Collection Paradise',
-    },
-    {
-      badge: 'Acquisitions',
-      title: 'Buy Only What You Need',
-      description: 'Load a ready-made list, such as the ABC Top 100 Australian Books, or paste in your own. One search shows the copies your libraries already own and builds a purchase list for the rest, with an estimated cost that updates as you make changes.',
-      linkText: 'Learn about Acquisitions',
-      linkHref: appPath('docs/cultivation/acquisition', base),
-      imageSrc: 'Acquisitionssimple.png',
-      imageAlt: 'Acquisition screen in Collection Paradise, with copies already held beside the titles still to buy',
-    },
-
-  ]
-
-  const list = element('div', 'hm-feature-list')
-  featureItems.forEach((item, index) => {
-    const row = element('article', `hm-feature-row ${index % 2 === 1 ? 'is-reversed' : ''}`)
+  chapters.forEach((chapter, index) => {
+    const row = element('article', `hm-feature-row${index % 2 === 1 ? ' is-reversed' : ''}`)
     const textCol = element('div', 'hm-feature-col text-col')
-    textCol.append(
-      element('span', 'hm-feature-tag', item.badge),
-      element('h3', 'hm-feature-heading', item.title),
-      element('p', 'hm-feature-desc', item.description)
-    )
-    const link = element('a', 'hm-feature-link', item.linkText)
-    link.href = item.linkHref
+    const actions = element('div', 'hm-feature-actions')
+    const watch = element('button', 'hm-watch')
+    watch.type = 'button'
+    watch.innerHTML = icon(Play)
+    watch.append(element('span', '', `Watch this part · ${clock(chapter.start)}`))
+    watch.setAttribute('aria-label', `Watch this part: ${chapter.name}, from ${clock(chapter.start)}`)
+    watch.addEventListener('click', () => watchFrom(chapter.start))
+    const link = element('a', 'hm-feature-link', chapter.link.text)
+    link.href = appPath(chapter.link.path, base)
     link.insertAdjacentHTML('beforeend', ` ${icon(ArrowRight)}`)
-    textCol.append(link)
+    actions.append(watch, link)
+    textCol.append(
+      element('span', 'hm-feature-tag', chapter.name),
+      element('h3', 'hm-feature-heading', chapter.title),
+      element('p', 'hm-feature-desc', chapter.description),
+      actions
+    )
 
     const visualCol = element('div', 'hm-feature-col visual-col')
-    const img = element('img', 'hm-feature-img')
-    img.src = mediaUrl(item.imageSrc, base, mediaBase)
-    img.alt = item.imageAlt
-    img.loading = 'lazy'
-    visualCol.append(img)
+    const device = element('div', `hm-device is-${chapter.device}`)
+    if (chapter.device === 'desk') {
+      const bar = element('div', 'hm-device-bar')
+      bar.setAttribute('aria-hidden', 'true')
+      bar.append(element('span'), element('span'), element('span'))
+      device.append(bar)
+    }
+    device.append(loopVideo(
+      { src: `home-media/${chapter.media}.webp`, ...sizes[chapter.device], alt: chapter.alt },
+      [{ src: appPath(`home-media/${chapter.media}.mp4`, base), type: 'video/mp4' }],
+      { reducedMotion, cleanups, lazy: true }
+    ))
+    visualCol.append(device)
 
     row.append(textCol, visualCol)
-    list.append(row)
+    features.append(row)
   })
-  features.append(list)
 
-  home.append(heroCard, storySection, features)
-  container.append(home)
+  const cta = element('section', 'hm-cta')
+  const ctaActions = element('div', 'hm-cta-actions')
+  const demoLink = element('a', 'hero-btn primary-pill-btn', 'Request a Demo')
+  demoLink.href = appPath('demo', base)
+  const docsLink = element('a', 'hero-btn outline-pill-btn', 'Explore the documentation')
+  docsLink.href = appPath('docs', base)
+  ctaActions.append(demoLink, docsLink)
+  cta.append(element('h2', 'hm-cta-title', closing.title), element('p', 'hm-cta-text', closing.text), ctaActions)
+
+  home.append(heroCard, demo, features, cta)
+  container.replaceChildren(home)
+  return () => cleanups.forEach(cleanup => cleanup())
 }

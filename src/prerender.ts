@@ -54,7 +54,7 @@ function renderPage(template: string, route: PageRoute, wiki: Wiki, base: string
     case 'homenew':
       nav = 'home'
       setPageClasses(document.body, { home: true, homeMain: route.kind === 'home' })
-      renderHomePage(reader, { base, mediaBase, variant: route.kind === 'home' ? 'basic' : 'full' })
+      dispose = renderHomePage(reader, { base, mediaBase, variant: route.kind === 'home' ? 'basic' : 'full' })
       break
     case 'demo':
       nav = 'demo'
