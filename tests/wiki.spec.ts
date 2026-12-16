@@ -649,7 +649,7 @@ test('basic home introduces the app and navigates to documentation', async ({ pa
 })
 
 test('mobile header keeps the logo, navigation and buttons on one row', async ({ page }) => {
-  for (const path of ['/', '/docs', '/demo']) {
+  for (const path of ['/', '/docs', '/demo', '/book-clubs']) {
     await page.goto(path)
     await page.evaluate(() => document.fonts.ready)
     for (const width of [320, 350, 351, 375, 390, 420, 421, 498, 540, 541, 720, 721, 768]) {
@@ -671,7 +671,7 @@ test('mobile header keeps the logo, navigation and buttons on one row', async ({
 })
 
 test('Open app stays visible and in bounds on mobile routes', async ({ page }) => {
-  for (const path of ['/', '/docs', '/demo']) {
+  for (const path of ['/', '/docs', '/demo', '/book-clubs']) {
     await page.goto(path)
     for (const width of [320, 375, 768]) {
       await page.setViewportSize({ width, height: 800 })

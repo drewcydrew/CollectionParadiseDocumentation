@@ -1,9 +1,10 @@
-import { ArrowRight, Play } from 'lucide'
+import { ArrowRight } from 'lucide'
 import { appPath } from '../wiki'
 import { element, icon } from './ui'
 import { renderHeroCard } from './hero'
-import { loopVideo, prefersReducedMotion } from './loop-video'
-import { vimeoPlayer } from './vimeo-player'
+import { deviceFrame, renderLanding } from './landing'
+import type { LandingChapter } from './landing'
+import { loopVideo } from './loop-video'
 
 export interface MainHomeOptions {
   base: string
@@ -24,12 +25,7 @@ const intro = {
   lead: 'See how Collection Paradise answers that in under six minutes, or jump straight to the part you need.',
 }
 
-type Chapter = {
-  name: string
-  /** Where the chapter's title card appears in the video, in seconds (PromotionalVideo/timeline.json). */
-  start: number
-  title: string
-  description: string
+type Chapter = LandingChapter & {
   link: { text: string; path: string }
   /** public/home-media/<media>.mp4 and .webp, made by scripts/home-media.mjs. */
   media: string
@@ -38,6 +34,7 @@ type Chapter = {
 }
 
 // One section per chapter of the video, in the same order. This list makes both the chapter buttons and the sections.
+// Start times come from PromotionalVideo/timeline.json.
 const chapters: Chapter[] = [
   {
     name: 'Cultivate', start: 17.3,
@@ -112,105 +109,35 @@ const closing = {
 
 const sizes = { tablet: { width: 1200, height: 900 }, desk: { width: 1280, height: 800 } }
 
-function clock(seconds: number): string {
-  const whole = Math.floor(seconds)
-  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`
+function pillLink(className: string, text: string, href: string): HTMLAnchorElement {
+  const link = element('a', `hero-btn ${className}`, text)
+  link.href = href
+  return link
 }
 
 export function renderMainHome(container: HTMLElement, { base, mediaBase }: MainHomeOptions): () => void {
-  const reducedMotion = prefersReducedMotion()
-  const cleanups: (() => void)[] = []
-  const home = element('div', 'home-page')
-
-  const frame = element('iframe')
-  frame.src = promo.src
-  frame.title = promo.title
-  frame.loading = 'lazy'
-  frame.allow = 'autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share'
-  frame.referrerPolicy = 'strict-origin-when-cross-origin'
-  frame.allowFullscreen = true
-  const player = vimeoPlayer(frame)
-  cleanups.push(() => player.dispose())
-  const videoFrame = element('div', 'hm-video-frame')
-  videoFrame.append(frame)
-  const watchFrom = (seconds: number) => {
-    player.playFrom(seconds)
-    videoFrame.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'center' })
-    frame.focus({ preventScroll: true })
-  }
-
-  const heroCard = renderHeroCard({ base, mediaBase, lead: heroLead, onWatchDemo: () => watchFrom(0) })
-
-  // The demo video and its chapters
-  const demo = element('section', 'hm-demo')
-  const demoHeader = element('div', 'hm-section-header')
-  demoHeader.append(element('h2', 'hm-section-title', intro.title), element('p', 'hm-section-lead', intro.lead))
-  const chapterList = element('ul', 'hm-chapters')
-  chapterList.setAttribute('aria-label', 'Video chapters')
-  for (const chapter of chapters) {
-    const item = element('li')
-    const button = element('button', 'hm-chapter')
-    button.type = 'button'
-    button.append(element('span', '', chapter.name), ' ', element('span', 'hm-chapter-time', clock(chapter.start)))
-    button.addEventListener('click', () => watchFrom(chapter.start))
-    item.append(button)
-    chapterList.append(item)
-  }
-  demo.append(demoHeader, videoFrame, chapterList)
-
-  // One section per chapter
-  const features = element('section', 'hm-features')
-  features.id = 'core-workflows'
-  chapters.forEach((chapter, index) => {
-    const row = element('article', `hm-feature-row${index % 2 === 1 ? ' is-reversed' : ''}`)
-    const textCol = element('div', 'hm-feature-col text-col')
-    const actions = element('div', 'hm-feature-actions')
-    const watch = element('button', 'hm-watch')
-    watch.type = 'button'
-    watch.innerHTML = icon(Play)
-    watch.append(element('span', '', `Watch this part · ${clock(chapter.start)}`))
-    watch.setAttribute('aria-label', `Watch this part: ${chapter.name}, from ${clock(chapter.start)}`)
-    watch.addEventListener('click', () => watchFrom(chapter.start))
-    const link = element('a', 'hm-feature-link', chapter.link.text)
-    link.href = appPath(chapter.link.path, base)
-    link.insertAdjacentHTML('beforeend', ` ${icon(ArrowRight)}`)
-    actions.append(watch, link)
-    textCol.append(
-      element('span', 'hm-feature-tag', chapter.name),
-      element('h3', 'hm-feature-heading', chapter.title),
-      element('p', 'hm-feature-desc', chapter.description),
-      actions
-    )
-
-    const visualCol = element('div', 'hm-feature-col visual-col')
-    const device = element('div', `hm-device is-${chapter.device}`)
-    if (chapter.device === 'desk') {
-      const bar = element('div', 'hm-device-bar')
-      bar.setAttribute('aria-hidden', 'true')
-      bar.append(element('span'), element('span'), element('span'))
-      device.append(bar)
-    }
-    device.append(loopVideo(
-      { src: `home-media/${chapter.media}.webp`, ...sizes[chapter.device], alt: chapter.alt },
-      [{ src: appPath(`home-media/${chapter.media}.mp4`, base), type: 'video/mp4' }],
-      { reducedMotion, cleanups, lazy: true }
-    ))
-    visualCol.append(device)
-
-    row.append(textCol, visualCol)
-    features.append(row)
+  return renderLanding(container, {
+    video: promo,
+    hero: onWatchDemo => renderHeroCard({ base, mediaBase, lead: heroLead, onWatchDemo }),
+    intro,
+    chapters,
+    chapterLink: ({ link: { text, path } }) => {
+      const link = element('a', 'hm-feature-link', text)
+      link.href = appPath(path, base)
+      link.insertAdjacentHTML('beforeend', ` ${icon(ArrowRight)}`)
+      return link
+    },
+    chapterMedia: ({ media, device, alt }, options) => deviceFrame(device, loopVideo(
+      { src: `home-media/${media}.webp`, ...sizes[device], alt },
+      [{ src: appPath(`home-media/${media}.mp4`, base), type: 'video/mp4' }],
+      options
+    )),
+    closing: {
+      ...closing,
+      actions: [
+        pillLink('primary-pill-btn', 'Request a Demo', appPath('demo', base)),
+        pillLink('outline-pill-btn', 'Explore the documentation', appPath('docs', base)),
+      ],
+    },
   })
-
-  const cta = element('section', 'hm-cta')
-  const ctaActions = element('div', 'hm-cta-actions')
-  const demoLink = element('a', 'hero-btn primary-pill-btn', 'Request a Demo')
-  demoLink.href = appPath('demo', base)
-  const docsLink = element('a', 'hero-btn outline-pill-btn', 'Explore the documentation')
-  docsLink.href = appPath('docs', base)
-  ctaActions.append(demoLink, docsLink)
-  cta.append(element('h2', 'hm-cta-title', closing.title), element('p', 'hm-cta-text', closing.text), ctaActions)
-
-  home.append(heroCard, demo, features, cta)
-  container.replaceChildren(home)
-  return () => cleanups.forEach(cleanup => cleanup())
 }

@@ -229,8 +229,8 @@ export function indexableRoutes(wiki: Wiki): PageRoute[] {
   ]
 }
 
-export function sitemapXml(wiki: Wiki, base = '/', lastmod?: string): string {
-  const urls = indexableRoutes(wiki).map(route => pageMeta(route, base).canonical).filter((url): url is string => Boolean(url))
+export function sitemapXml(routes: PageRoute[], base = '/', lastmod?: string): string {
+  const urls = routes.map(route => pageMeta(route, base).canonical).filter((url): url is string => Boolean(url))
   const entries = urls.map(url => `  <url><loc>${escapeHtml(url)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`)
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('\n')}\n</urlset>\n`
 }

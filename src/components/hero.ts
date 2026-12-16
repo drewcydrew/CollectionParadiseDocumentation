@@ -1,4 +1,4 @@
-import { ArrowRight, ExternalLink, Play, Sparkles } from 'lucide'
+import { Play, Sparkles } from 'lucide'
 import { appPath, mediaUrl } from '../wiki'
 import { element, icon } from './ui'
 
@@ -24,46 +24,48 @@ export function renderAnnouncement({ base }: Pick<HeroOptions, 'base'>): HTMLEle
   return announcement
 }
 
-export function renderHeroCard({ base, mediaBase = '', showFindSolution = false, lead: leadText, onWatchDemo }: HeroOptions): HTMLElement {
-  const heroCard = element('section', 'home-hero-card')
+export interface HeroLayout {
+  eyebrow: string
+  title: string
+  lead: string
+  actions: HTMLElement[]
+  /** Small print under the buttons. */
+  note?: string
+  visual: HTMLElement
+}
 
+/** The gradient banner at the top of the home page and Book Clubs. */
+export function heroLayout({ eyebrow: eyebrowText, title: titleText, lead, actions: buttons, note, visual: media }: HeroLayout): HTMLElement {
+  const heroCard = element('section', 'home-hero-card')
   const body = element('div', 'hero-card-body')
   const eyebrow = element('div', 'hero-eyebrow')
-  eyebrow.innerHTML = '<span class="eyebrow-dot"></span> Collection Management Platform'
-
-  const title = element('h1', 'home-hero-title', 'Smarter collection decisions, powered by evidence.')
+  eyebrow.append(element('span', 'eyebrow-dot'), ` ${eyebrowText}`)
+  const title = element('h1', 'home-hero-title', titleText)
   title.id = 'article-title'
   title.tabIndex = -1
-
-  const lead = element(
-    'p',
-    'home-hero-lead',
-    leadText ?? 'Collection Paradise helps libraries explore their circulation and catalogue data to come up with clear, practical recommendations to weed, transfer, and promote titles — so teams act with confidence, not guesswork.'
-  )
-
   const actions = element('div', 'home-hero-actions')
-  const docsCta = element('a', 'hero-btn primary-pill-btn', 'Explore Documentation')
-  docsCta.href = appPath('docs', base)
-  docsCta.insertAdjacentHTML('beforeend', ` ${icon(ArrowRight)}`)
+  actions.append(...buttons)
+  body.append(eyebrow, title, element('p', 'home-hero-lead', lead), actions)
+  if (note) body.append(element('p', 'hero-note', note))
+  const visual = element('div', 'hero-card-visual')
+  visual.append(media)
+  heroCard.append(body, visual)
+  return heroCard
+}
 
-  const demoCta = element('a', 'hero-btn outline-pill-btn', 'Request a Demo')
+export function watchButton(onClick: () => void): HTMLButtonElement {
+  const watch = element('button', 'hero-btn outline-pill-btn')
+  watch.type = 'button'
+  watch.innerHTML = `${icon(Play)} Watch the demo`
+  watch.addEventListener('click', onClick)
+  return watch
+}
+
+export function renderHeroCard({ base, mediaBase = '', showFindSolution = false, lead, onWatchDemo }: HeroOptions): HTMLElement {
+  const demoCta = element('a', `hero-btn ${onWatchDemo ? 'primary' : 'outline'}-pill-btn`, 'Request a Demo')
   demoCta.href = appPath('demo', base)
-
-  const appCta = element('a', 'hero-btn outline-pill-btn', 'Open Live App')
-  appCta.href = 'https://collectionparadise.app/'
-  appCta.target = '_blank'
-  appCta.rel = 'noopener noreferrer'
-  appCta.insertAdjacentHTML('beforeend', ` ${icon(ExternalLink)}`)
-  actions.append(demoCta)
-  if (onWatchDemo) {
-    demoCta.className = 'hero-btn primary-pill-btn'
-    const watch = element('button', 'hero-btn outline-pill-btn')
-    watch.type = 'button'
-    watch.innerHTML = `${icon(Play)} Watch the demo`
-    watch.addEventListener('click', onWatchDemo)
-    actions.append(watch)
-  }
-
+  const actions: HTMLElement[] = [demoCta]
+  if (onWatchDemo) actions.push(watchButton(onWatchDemo))
   if (showFindSolution) {
     const quickJump = element('a', 'hero-text-link', 'Find your solution')
     quickJump.href = '#core-workflows'
@@ -71,19 +73,21 @@ export function renderHeroCard({ base, mediaBase = '', showFindSolution = false,
       event.preventDefault()
       document.querySelector('#core-workflows')?.scrollIntoView({ behavior: 'smooth' })
     })
-    actions.append(quickJump)
+    actions.push(quickJump)
   }
 
-  body.append(eyebrow, title, lead, actions)
-  const visual = element('div', 'hero-card-visual')
   const image = element('img', 'hero-card-img')
   image.src = mediaUrl('/docs-images/crossplatformimageharvest.png', base, mediaBase)
   image.alt = 'Collection Paradise available on web, iOS, and Android devices'
   image.decoding = 'async'
   image.width = 1024
   image.height = 650
-  visual.append(image)
 
-  heroCard.append(body, visual)
-  return heroCard
+  return heroLayout({
+    eyebrow: 'Collection Management Platform',
+    title: 'Smarter collection decisions, powered by evidence.',
+    lead: lead ?? 'Collection Paradise helps libraries explore their circulation and catalogue data to come up with clear, practical recommendations to weed, transfer, and promote titles — so teams act with confidence, not guesswork.',
+    actions,
+    visual: image,
+  })
 }

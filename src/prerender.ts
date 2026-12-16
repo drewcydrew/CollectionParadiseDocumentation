@@ -129,7 +129,7 @@ export function prerenderSite(template: string, content: unknown, options: { bas
   }
   pages.push(
     { file: 'robots.txt', html: robotsTxt(base) },
-    { file: 'sitemap.xml', html: sitemapXml(wiki, base, lastmod) },
+    { file: 'sitemap.xml', html: sitemapXml(routes, base, lastmod) },
   )
   return pages
 }

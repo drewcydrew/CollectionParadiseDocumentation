@@ -5,9 +5,9 @@ import { icon } from './ui'
 
 // Set to true to restore the Support page, its nav link and route.
 export const supportEnabled = false
-// Set to true to show the Book clubs tab. While false, /book-clubs still works by direct link but is not
-// listed in the header and asks search engines not to index it.
-export const bookClubsNavEnabled = false
+// Set to false to hide the Book clubs tab. /book-clubs then still works by direct link, but it is left out of the
+// sitemap and asks search engines not to index it.
+export const bookClubsNavEnabled = true
 export const appUrl = 'https://collectionparadise.app/'
 
 export type HeaderPage = 'home' | 'docs' | 'support' | 'demo' | 'bookclubs'
@@ -27,7 +27,7 @@ export function shellHtml(base: string, year = new Date().getFullYear()): string
         <a id="nav-home" class="header-nav-link" href="${appPath('', base)}">Home</a>
         <a id="nav-demo" class="header-nav-link" href="${appPath('demo', base)}"><span class="nav-label-long">Request a demo</span><span class="nav-label-short">Demo</span></a>
         <a id="nav-docs" class="header-nav-link" href="${appPath('docs', base)}"><span class="nav-label-long">Documentation</span><span class="nav-label-short">Docs</span></a>
-        ${bookClubsNavEnabled ? `<a id="nav-bookclubs" class="header-nav-link" href="${appPath('book-clubs', base)}">Book clubs</a>` : ''}
+        ${bookClubsNavEnabled ? `<a id="nav-bookclubs" class="header-nav-link" href="${appPath('book-clubs', base)}"><span class="nav-label-long">Book clubs</span><span class="nav-label-short">Clubs</span></a>` : ''}
         ${supportEnabled ? `<a id="nav-support" class="header-nav-link" href="${appPath('support', base)}">Support</a>` : ''}
       </nav>
     </div>
@@ -71,6 +71,8 @@ export function setHeaderNav(root: ParentNode, page: HeaderPage): void {
 export function setPageClasses(body: HTMLElement, page: { home?: boolean; homeMain?: boolean; support?: boolean; demo?: boolean; bookClubs?: boolean }): void {
   body.classList.toggle('page-home', Boolean(page.home))
   body.classList.toggle('page-home-main', Boolean(page.homeMain))
+  // The look shared by the home page and Book Clubs.
+  body.classList.toggle('page-landing', Boolean(page.homeMain || page.bookClubs))
   body.classList.toggle('page-support', Boolean(page.support))
   body.classList.toggle('page-demo', Boolean(page.demo))
   body.classList.toggle('page-bookclubs', Boolean(page.bookClubs))

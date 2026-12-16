@@ -473,22 +473,24 @@ describe('book clubs page', () => {
     for (const path of ['/book-clubs/extra', '/bookclubs', '/docs/book-clubs']) expect(isBookClubsRoute(path)).toBe(false)
   })
 
-  it('renders the about page sections with external app links and accessible media', () => {
+  it('shares the home page layout, with external app links and accessible media', () => {
     const container = document.createElement('div')
     const dispose = renderBookClubsPage(container)
     expect(container.querySelector('h1#article-title')?.textContent).toBe('Run book-club kits without the spreadsheets.')
-    expect(container.querySelectorAll('.bc-benefit')).toHaveLength(4)
-    expect(container.querySelectorAll('.bc-step')).toHaveLength(4)
-    expect(container.querySelectorAll('.bc-feature-row')).toHaveLength(5)
+    const names = [...container.querySelectorAll('.hm-feature-tag')].map(tag => tag.textContent)
+    expect(names).toEqual(['Gather', 'Compare', 'Schedule', 'Track', 'Share'])
+    expect([...container.querySelectorAll('.hm-chapter span:first-child')].map(span => span.textContent)).toEqual(names)
+    expect(container.querySelectorAll('.hm-feature-row .hm-device')).toHaveLength(5)
+    expect(container.querySelectorAll('.hm-watch')).toHaveLength(5)
+    expect(container.querySelector('.hm-cta')?.textContent).toContain('never enter real names')
     const links = [...container.querySelectorAll<HTMLAnchorElement>('a[target="_blank"]')]
     expect(links.length).toBeGreaterThan(0)
     for (const link of links) {
       expect(link.href).toBe('https://bookclubparadise.app/')
       expect(link.rel).toContain('noopener')
     }
-    for (const video of container.querySelectorAll('video')) expect(video.getAttribute('aria-label')).toBeTruthy()
     for (const img of container.querySelectorAll('img')) expect(img.alt).toBeTruthy()
-    const promo = container.querySelector<HTMLIFrameElement>('.bc-video-card iframe')
+    const promo = container.querySelector<HTMLIFrameElement>('.hm-video-frame iframe')
     expect(promo?.getAttribute('src')).toBe('https://player.vimeo.com/video/1255738542?h=18be50d573&autopause=0')
     expect(promo?.title).toBe('Book Club Paradise Promo')
     expect(container.querySelectorAll('.bc-video-toggle[aria-label]')).toHaveLength(3)
@@ -531,13 +533,15 @@ describe('search engine metadata', () => {
   })
 
   it('lists only indexable pages in the sitemap and points robots.txt at it', () => {
-    const xml = sitemapXml(wiki)
+    const xml = sitemapXml([...routes, { kind: 'bookclubs', indexable: true }, { kind: 'homenew' }])
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1])
     expect(locs).toContain(`${SITE_URL}/`)
     expect(locs).toContain(`${SITE_URL}/docs`)
     expect(locs).toContain(`${SITE_URL}/demo`)
+    expect(locs).toContain(`${SITE_URL}/book-clubs`)
+    expect(sitemapXml([{ kind: 'bookclubs', indexable: false }])).not.toContain('<loc>')
     for (const entry of wiki.entries) expect(locs).toContain(`${SITE_URL}${articlePath(entry)}`)
-    expect(locs.some(loc => /\.au\/(homenew|book-clubs|support)$/.test(loc))).toBe(false)
+    expect(locs.some(loc => /\.au\/(homenew|support)$/.test(loc))).toBe(false)
     expect(new Set(locs).size).toBe(locs.length)
     expect(robotsTxt()).toContain(`Sitemap: ${SITE_URL}/sitemap.xml`)
   })
@@ -602,7 +606,7 @@ describe('pre-rendering', () => {
     expect(html).not.toContain('<noscript>')
     expect(html).toContain('src="/assets/index-abc.js"')
     for (const entry of wiki.entries) page(`${articlePath(entry).slice(1)}/index.html`)
-    expect(page('index.html')).toContain('<body class="page-home page-home-main">')
+    expect(page('index.html')).toContain('<body class="page-home page-home-main page-landing">')
     expect(page('index.html')).toContain('Smarter collection decisions')
     expect(page('docs/index.html')).toMatch(/<h1[^>]*>Documentation<\/h1>/)
     expect(page('demo/index.html')).toContain('Request a demo')

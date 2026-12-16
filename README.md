@@ -108,6 +108,8 @@ Run `npm run build` and publish `dist/` as a static site. The root opens Home, `
 
 Home (`src/components/home-main.ts`) follows the demo video: the player with a button for each chapter, then one section per chapter with a silent loop, a "Watch this part" button and a link to its article. The `chapters` list in that file makes both the buttons and the sections. Home does not depend on the documentation request succeeding.
 
+Book Clubs (`src/components/book-clubs.ts`, at `/book-clubs`) presents the sister app, Book Club Paradise, in the same layout. Both pages are built by `src/components/landing.ts` and share the `hm-` and `.page-landing` styles, so a layout change there applies to both. Each page keeps its own video, chapters, copy and media in its own file. Set `bookClubsNavEnabled` in `src/components/shell.ts` to `false` to hide the tab and keep the page out of search engines.
+
 - **New video:** change `promo.src`, then check each chapter's `start` against `PromotionalVideo/timeline.json`.
 - **New or changed loop:** edit the table in `scripts/home-media.mjs` and run `node scripts/home-media.mjs <name>`. It reads `../PromotionalVideo/source`, needs ffmpeg, and writes a video and a still to `public/home-media/`. Watch the result at full size for names, initials and email addresses, because the recordings show more than the video does.
 

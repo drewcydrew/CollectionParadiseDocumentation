@@ -1,218 +1,123 @@
-import { ArrowRight, CalendarDays, ListOrdered, Package, Share } from 'lucide'
-import { loopVideo, prefersReducedMotion, shotImage, sized } from './loop-video'
+import { ArrowRight } from 'lucide'
+import { heroLayout, watchButton } from './hero'
+import { deviceFrame, renderLanding } from './landing'
+import type { LandingChapter } from './landing'
+import { loopVideo, shotImage, sized } from './loop-video'
 import type { Shot } from './loop-video'
 import { element, icon } from './ui'
 
-// A port of the Book Club Paradise About page (Book-Club-Kit-Management/src/components/about) into this site.
-// Screenshots are copied into public/book-clubs; the feature videos are large, so they stream from the app's own site.
+// Book Club Paradise is Collection Paradise's sister app, so this page shares the home page's layout (landing.ts).
+// Pictures are in public/book-clubs; the feature videos are large, so they stream from the app's own site.
 export const bookClubAppUrl = 'https://bookclubparadise.app/'
 const videoBase = 'https://bookclubparadise.app/media/'
 
-type Video = { webm: string; mp4: string }
-type Feature = { tag: string; title: string; text: string; shot: Shot; phone?: boolean; video?: Video }
+type Chapter = LandingChapter & {
+  device: 'phone' | 'desk'
+  /** The picture, or the still shown until the video plays. */
+  shot: Shot
+  /** A silent loop at <videoBase><loop>.webm and .mp4. */
+  loop?: string
+}
 
 const shot = (file: string, width: number, height: number, alt: string): Shot => ({ src: `book-clubs/${file}`, width, height, alt })
-const video = (name: string): Video => ({
-  webm: `${videoBase}${name}.webm?v=1`,
-  mp4: `${videoBase}${name}.mp4?v=1`,
-})
 
-// The hero video is hosted on Vimeo; to replace it, change src to the new video's player URL (including its h= key).
+// The video is hosted on Vimeo; to replace it, change src to the new video's player URL (including its h= key),
+// then check each chapter's start time below.
 const promo = {
   src: 'https://player.vimeo.com/video/1255738542?h=18be50d573&autopause=0',
   title: 'Book Club Paradise Promo',
 }
 
-const benefits = [
-  { icon: ListOrdered, title: 'Ranked choices', text: 'Every club ranks the books it wants to read, so schedules start from real preferences.' },
-  { icon: Package, title: 'Kit availability', text: 'Schedules respect copies, loan dates and turnaround, so a kit is never double-booked.' },
-  { icon: CalendarDays, title: 'Meeting rules built in', text: 'Set each club’s cadence, meeting day and pickup timing once and reuse them every cycle.' },
-  { icon: Share, title: 'Exports and handouts', text: 'Share schedules as CSV or PDF, and print one-page handouts for each club.' },
-]
+const heroShots = {
+  desk: shot('club-calendar.webp', 1280, 800, 'A club’s shareable schedule, with pickup, meeting and return dates marked on calendars beside each book’s cover.'),
+  phone: shot('member-ranking.webp', 780, 1688, 'A member’s ranked book choices on a phone.'),
+}
 
-const steps = [
-  { title: 'Clubs rank their choices', text: 'Members rank titles from your catalogue, and club leaders finalise the group’s list.' },
-  { title: 'Compare demand', text: 'See which books several clubs want, side by side, before you commit any kits.' },
-  { title: 'Generate a schedule', text: 'Fill every meeting using preferences, reading history and kit availability, then adjust by hand.' },
-  { title: 'Publish and share', text: 'Clubs see their dates and covers, and staff track pickups, returns and inspections.' },
-]
-
-const features: Feature[] = [
+// One section per part of the video, in the same order. This list makes both the chapter buttons and the sections.
+const chapters: Chapter[] = [
   {
-    tag: 'Gather', title: 'Hear from every club.', phone: true,
+    name: 'Gather', start: 15.6, title: 'Hear from every club', device: 'phone',
+    description: 'Members rank the titles they would like to read, with covers, genres and vibes to help them choose. Autosave keeps their choices safe, or they can draft changes and save when ready. Club leaders review the group’s ranking and finalise it.',
     shot: shot('member-ranking.webp', 780, 1688, 'A member’s phone screen showing their ranked book choices as numbered covers.'),
-    text: 'Members rank the titles they would like to read, with covers, genres and vibes to help them choose. Autosave keeps their choices safe, or they can draft changes and save when ready. Club leaders review the group’s ranking and finalise it.',
   },
   {
-    tag: 'Compare', title: 'See demand across all your clubs.', video: video('preference-demo'),
+    name: 'Compare', start: 33.2, title: 'See demand across all your clubs', device: 'desk', loop: 'preference-demo',
+    description: 'Compare every club’s ranking side by side. Spot the titles several clubs want, see what each club has been assigned, and sort or hide rows and columns. Export the comparison as CSV, PDF or an HTML snapshot to share.',
     shot: shot('preference-demo-poster.webp', 1280, 800, 'A short silent video: a member ranks book covers in their choices, then staff sort the preference grid by one club’s ranking to compare demand across clubs.'),
-    text: 'Compare every club’s ranking side by side. Spot the titles several clubs want, see what each club has been assigned, and sort or hide rows and columns. Export the comparison as CSV, PDF or an HTML snapshot to share.',
   },
   {
-    tag: 'Schedule', title: 'Turn preferences into a draft schedule.', video: video('schedule-highlight'),
+    name: 'Schedule', start: 48.5, title: 'Turn preferences into a draft schedule', device: 'desk', loop: 'schedule-highlight',
+    description: 'Set each club’s cadence, meeting day and pickup timing once, then generate a full year of meetings that respects reading history, kit availability, loan windows and turnaround. Prioritise clubs or kit utilisation, review each club’s fairness score, adjust any meeting, then publish when you are ready. If a loan looks tight, open it to see why and trace the title through every club’s schedule.',
     shot: shot('schedule-highlight-poster.webp', 1280, 800, 'A short silent video: a flagged meeting is opened to show a turnaround warning, then its title is highlighted and a line traces that book through the schedules of five clubs.'),
-    text: 'Generate a full year of meetings that respects reading history, kit availability, loan windows and turnaround. Prioritise clubs or kit utilisation, review each club’s fairness score, adjust any meeting, then save a draft and publish when you are ready. If a loan looks tight, open it to see why, then highlight its title to trace it through every club’s schedule.',
   },
   {
-    tag: 'Track', title: 'Know where every kit is.',
+    name: 'Track', start: 85, title: 'Know where every kit is', device: 'desk',
+    description: 'Manage titles, kits, copy counts, barcodes and genre and vibe labels. See each kit’s loans on a calendar, and record pickups, deliveries, returns and inspections so staff always know what is out and what is back.',
     shot: shot('kit-calendar.webp', 1440, 900, 'A kit’s twelve-month calendar with coloured bars showing the days it is out on loan.'),
-    text: 'Manage titles, kits, copy counts, barcodes and genre and vibe labels. See each kit’s loans on a calendar, and record pickups, deliveries, returns and inspections so staff always know what is out and what is back.',
   },
   {
-    tag: 'Share', title: 'Give members and clubs a clear view.', video: video('club-share'),
+    name: 'Share', start: 100.3, title: 'Give members and clubs a clear view', device: 'desk', loop: 'club-share',
+    description: 'Every club gets a shareable schedule with calendars that mark pickup, meeting and return dates beside each book’s cover. Staff can also export schedules and one-page club handouts as PDF.',
     shot: shot('club-calendar.webp', 1280, 800, 'A short silent video: staff copy a club’s shareable schedule link, scroll the overview calendars with each book cover, then export the compact PDF to send to the club.'),
-    text: 'Every club gets a shareable schedule with calendars that mark pickup, meeting and return dates beside each book’s cover. Staff can also export schedules and one-page club handouts as PDF.',
   },
 ]
 
-function appLink(className: string, label: string, arrow = false): HTMLAnchorElement {
-  const link = element('a', className)
+function appLink(className: string, label: string): HTMLAnchorElement {
+  const link = element('a', className, label)
   link.href = bookClubAppUrl
   link.target = '_blank'
   link.rel = 'noopener noreferrer'
-  link.append(element('span', '', label))
-  if (arrow) link.insertAdjacentHTML('beforeend', icon(ArrowRight))
+  link.insertAdjacentHTML('beforeend', ` ${icon(ArrowRight)}`)
   return link
 }
 
-function browserFrame(feature: Feature, reducedMotion: MediaQueryList, cleanups: (() => void)[]): HTMLElement {
-  const frame = element('div', 'bc-browser')
-  const bar = element('div', 'bc-browser-bar')
-  bar.setAttribute('aria-hidden', 'true')
-  bar.append(element('span'), element('span'), element('span'))
-  let media: HTMLElement
-  if (feature.video) {
-    const { webm, mp4 } = feature.video
-    media = loopVideo(feature.shot, [{ src: webm, type: 'video/webm' }, { src: mp4, type: 'video/mp4' }], { reducedMotion, cleanups })
-  } else {
-    media = element('div', 'bc-screen')
-    sized(media, feature.shot)
-    media.append(shotImage(feature.shot))
-  }
-  frame.append(bar, media)
-  return frame
+function picture(item: Shot, eager = false): HTMLElement {
+  const screen = element('div', 'hm-screen')
+  sized(screen, item)
+  const img = shotImage(item)
+  if (eager) img.loading = 'eager'
+  screen.append(img)
+  return screen
 }
 
-function phonePanel(item: Shot): HTMLElement {
-  const panel = element('div', 'bc-phone-panel')
-  const phone = element('div', 'bc-phone')
-  const screen = element('div', 'bc-phone-screen')
-  sized(screen, item)
-  screen.append(shotImage(item))
-  phone.append(screen)
-  panel.append(phone)
-  return panel
+function heroDevices(): HTMLElement {
+  const devices = element('div', 'hm-hero-devices')
+  devices.append(deviceFrame('desk', picture(heroShots.desk, true)), deviceFrame('phone', picture(heroShots.phone, true)))
+  return devices
 }
 
 export function renderBookClubsPage(container: HTMLElement): () => void {
-  const reducedMotion = prefersReducedMotion()
-  const cleanups: (() => void)[] = []
-  const page = element('div', 'book-clubs-page')
-
-  // Hero
-  const hero = element('section', 'bc-hero')
-  const heroBody = element('div', 'bc-hero-body')
-  const eyebrow = element('p', 'bc-eyebrow')
-  eyebrow.append(element('span', 'bc-eyebrow-dot'), 'Book club kit management')
-  const title = element('h1', 'bc-hero-title', 'Run book-club kits without the spreadsheets.')
-  title.id = 'article-title'
-  title.tabIndex = -1
-  const actions = element('div', 'bc-hero-actions')
-  const explore = element('a', 'bc-pill bc-pill-outline', 'See how it works')
-  explore.href = '#bc-how-it-works'
-  explore.addEventListener('click', event => {
-    event.preventDefault()
-    const target = page.querySelector<HTMLElement>('#bc-how-it-works')!
-    target.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth', block: 'start' })
-    target.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true })
+  return renderLanding(container, {
+    className: 'book-clubs-page',
+    video: promo,
+    hero: watchVideo => heroLayout({
+      eyebrow: 'Book club kit management',
+      title: 'Run book-club kits without the spreadsheets.',
+      lead: 'Book Club Paradise brings reading preferences, kit stock, meeting schedules and circulation into one place, so your team spends less time juggling lists and more time getting great books to readers.',
+      actions: [appLink('hero-btn primary-pill-btn', 'Try app'), watchButton(watchVideo)],
+      note: 'Made for library staff. Explore it now with fictional demo data.',
+      visual: heroDevices(),
+    }),
+    intro: {
+      title: 'From reading choices to returned kits',
+      lead: 'One place to gather preferences, plan the year and keep every kit moving. Watch it in just over two minutes, or jump straight to the part you need.',
+    },
+    chapters,
+    chapterLink: () => appLink('hm-feature-link', 'Try it in the app'),
+    chapterMedia: ({ device, shot: still, loop }, options) => deviceFrame(device, loop
+      ? loopVideo(still, [
+        { src: `${videoBase}${loop}.webm?v=1`, type: 'video/webm' },
+        { src: `${videoBase}${loop}.mp4?v=1`, type: 'video/mp4' },
+      ], options)
+      : picture(still)),
+    closing: {
+      title: 'Less juggling. More reading.',
+      text: 'Open the app, choose a library service and explore as a fictional demo member. Staff management features need an administrator sign-in.',
+      actions: [appLink('hero-btn primary-pill-btn', 'Try app')],
+      notes: [
+        'A public prototype. Demo members are publicly selectable, so use fictional data only and never enter real names or sensitive information.',
+        'Screenshots show a demonstration library. Its clubs and members are fictional. Book titles and covers belong to their authors and publishers.',
+      ],
+    },
   })
-  actions.append(appLink('bc-pill bc-pill-white', 'Try app', true), explore)
-  heroBody.append(
-    eyebrow,
-    title,
-    element('p', 'bc-hero-lead', 'Book Club Paradise brings reading preferences, kit stock, meeting schedules and circulation into one place, so your team spends less time juggling lists and more time getting great books to readers.'),
-    actions,
-    element('p', 'bc-hero-note', 'Made for library staff. Explore it now with fictional demo data.'),
-  )
-  const heroVisual = element('div', 'bc-hero-visual')
-  const promoCard = element('div', 'bc-video-card')
-  const player = element('iframe')
-  player.src = promo.src
-  player.title = promo.title
-  player.allow = 'autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share'
-  player.referrerPolicy = 'strict-origin-when-cross-origin'
-  player.allowFullscreen = true
-  promoCard.append(player)
-  heroVisual.append(promoCard)
-  hero.append(heroBody, heroVisual)
-
-  // Benefits
-  const benefitList = element('ul', 'bc-benefits')
-  benefitList.setAttribute('aria-label', 'Highlights')
-  for (const item of benefits) {
-    const card = element('li', 'bc-benefit')
-    const tile = element('span', 'bc-icon-tile')
-    tile.innerHTML = icon(item.icon)
-    card.append(tile, element('p', 'bc-benefit-title', item.title), element('p', '', item.text))
-    benefitList.append(card)
-  }
-
-  // Story and steps
-  const story = element('section', 'bc-story')
-  const storyCopy = element('div', 'bc-story-copy')
-  storyCopy.append(
-    element('span', 'hm-badge', 'Why Book Club Paradise'),
-    element('h2', 'bc-story-title', 'Less juggling. More reading.'),
-    element('p', '', 'Running book-club kits usually means preferences in one place, stock in another and a calendar somewhere else. Keeping them in step is slow, and one change can ripple through a whole year of meetings.'),
-    element('p', '', 'Book Club Paradise keeps every club’s choices, every kit and every meeting together, so a schedule starts from what clubs actually want and what you can actually lend.'),
-  )
-  const stepList = element('ol', 'bc-steps')
-  steps.forEach((step, index) => {
-    const li = element('li', 'bc-step')
-    const number = element('span', 'bc-step-number', String(index + 1))
-    number.setAttribute('aria-hidden', 'true')
-    const body = element('div')
-    body.append(element('h3', '', step.title), element('p', '', step.text))
-    li.append(number, body)
-    stepList.append(li)
-  })
-  story.append(storyCopy, stepList)
-
-  // Feature rows
-  const featureSection = element('section', 'bc-features')
-  featureSection.id = 'bc-how-it-works'
-  const header = element('div', 'bc-section-header')
-  const featuresTitle = element('h2', 'bc-section-title', 'From reading choices to returned kits')
-  featuresTitle.tabIndex = -1
-  header.append(featuresTitle, element('p', 'bc-section-lead', 'One place to gather preferences, plan the year and keep every kit moving.'))
-  const rows = element('div', 'bc-feature-list')
-  features.forEach((feature, index) => {
-    const row = element('article', `bc-feature-row${index % 2 === 1 ? ' is-reversed' : ''}`)
-    const text = element('div', 'bc-feature-text')
-    text.append(
-      element('span', 'bc-feature-tag', feature.tag),
-      element('h3', 'bc-feature-title', feature.title),
-      element('p', 'bc-feature-desc', feature.text),
-      appLink('bc-arrow-link', 'Try it in the app', true),
-    )
-    const visual = element('div', 'bc-feature-visual')
-    visual.append(feature.phone ? phonePanel(feature.shot) : browserFrame(feature, reducedMotion, cleanups))
-    row.append(text, visual)
-    rows.append(row)
-  })
-  featureSection.append(header, rows)
-
-  // Closing call to action
-  const cta = element('section', 'bc-cta')
-  cta.append(
-    element('h2', 'bc-cta-title', 'Take a look around'),
-    element('p', 'bc-cta-text', 'Open the app, choose a library service and explore as a fictional demo member. Staff management features need an administrator sign-in.'),
-    appLink('bc-pill bc-pill-accent', 'Try app', true),
-    element('p', 'bc-cta-note', 'A public prototype. Demo members are publicly selectable, so use fictional data only and never enter real names or sensitive information.'),
-  )
-  const disclaimer = element('p', 'bc-disclaimer', 'Screenshots show a demonstration library. Its clubs and members are fictional. Book titles and covers belong to their authors and publishers.')
-
-  page.append(hero, benefitList, story, featureSection, cta, disclaimer)
-  container.replaceChildren(page)
-  return () => cleanups.forEach(cleanup => cleanup())
 }
