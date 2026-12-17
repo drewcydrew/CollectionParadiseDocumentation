@@ -30,7 +30,7 @@ const promo = {
   title: 'Book Club Paradise Promo',
   heading: 'Book Club Paradise overview',
   /** In seconds, for the "Watch the overview" button. */
-  length: 131,
+  length: 125,
 }
 
 const heroShots = {
@@ -40,31 +40,26 @@ const heroShots = {
 
 // One section per part of the video, in the same order. This list makes the sections, the links to them and the
 // video's chapter buttons.
-// Generate also covers the video's Clashes chapter, and Share its Publish chapter.
+// Schedule also covers the video's Clashes part, and Share its Calendars part.
 const chapters: Chapter[] = [
   {
-    name: 'Gather', start: 15.6, title: 'Every member gets a say', device: 'phone',
-    description: 'Members browse the library’s titles on their phone and rank the ones they’d love to read. Club leaders then finalise the club’s list.',
+    name: 'Gather', start: 19, title: 'Every member gets a say, from their phone', device: 'phone',
+    description: 'Members browse the library’s titles on their phone, read about each book and add the ones they’d like. They put a favourite first, and their choices save as they go.',
     shot: shot('member-ranking.webp', 780, 1688, 'A member’s ranked book choices on a phone, each cover numbered in order, with arrows to move a book up or down the list.'),
   },
   {
-    name: 'Compare', start: 33.2, title: 'Know what every club wants to read', device: 'desk', loop: 'compare',
-    description: 'See every club’s ranking side by side and find the titles most clubs want. Check who has voted, and export the comparison to share.',
+    name: 'Compare', start: 36, title: 'See what every club wants to read', device: 'desk', loop: 'compare',
+    description: 'See every club’s choices side by side, sort by any one club, and find the books several clubs want. Check who has voted before you plan.',
     shot: shot('compare.webp', 1280, 800, 'A short silent video: staff scroll a grid of every club’s ranking for each title, sort it by one club, open Title demand to see the titles most clubs want, then check each club’s voting progress.'),
   },
   {
-    name: 'Generate', start: 48.5, title: 'A year of meetings, filled for you', device: 'desk', loop: 'generate',
-    description: 'Generate a year of meetings that respects every club’s choices, reading history and kit availability. If a loan looks tight, the clash is flagged and explained, so you can fix it first.',
+    name: 'Schedule', start: 50, title: 'A year of meetings, from their votes', device: 'desk', loop: 'generate',
+    description: 'Prioritise your clubs and fill a year of meetings in one go, with fairness scores that show each club got its picks. If two clubs need the same kit, the app explains the clash and you can swap in another book the club ranked.',
     shot: shot('generate.webp', 1280, 800, 'A short silent video: staff generate a schedule and an empty year fills with book covers, then a flagged kit clash is opened, explained, and its book traced across five clubs.'),
   },
   {
-    name: 'Kits', start: 85, title: 'Know where every kit is', device: 'tablet',
-    description: 'See each kit’s loans on a calendar, and hand it over or check it back in with a tap. Every pickup, return and damage note stays in the kit’s history.',
-    shot: shot('kit-calendar.webp', 1280, 894, 'A kit’s loan calendar on a tablet, with a bar under each day it is out on loan.'),
-  },
-  {
-    name: 'Share', start: 100.3, title: 'Keep every club in the loop', device: 'desk', loop: 'share',
-    description: 'Changes stay in a draft until you publish them, so members only see a finished schedule. Then send each member a link to their own schedule, or print one page per club.',
+    name: 'Share', start: 84, title: 'A schedule every club can see', device: 'desk', loop: 'share',
+    description: 'Publish the schedule and send each club its link, so members can join on their phone. Print a handout for every club, and see each meeting and kit loan on a calendar.',
     shot: shot('share.webp', 1280, 800, 'A short silent video: staff review the draft’s changes and publish them, view every meeting date on one calendar, then copy a member’s link to their own schedule.'),
   },
 ]
