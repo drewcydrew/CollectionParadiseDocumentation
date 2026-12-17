@@ -3,6 +3,8 @@ const origin = 'https://player.vimeo.com'
 export interface VimeoPlayer {
   /** Plays from a time in seconds. A request made before the player has loaded runs as soon as it is ready. */
   playFrom(seconds: number): void
+  /** Pauses, and cancels a play request still waiting for the player to load. */
+  pause(): void
   dispose(): void
 }
 
@@ -32,6 +34,10 @@ export function vimeoPlayer(frame: HTMLIFrameElement): VimeoPlayer {
       pending = seconds
       frame.loading = 'eager'
       send('ping')
+    },
+    pause() {
+      pending = undefined
+      if (ready) send('pause')
     },
     dispose: () => window.removeEventListener('message', onMessage),
   }

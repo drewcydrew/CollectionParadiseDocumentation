@@ -9,6 +9,7 @@ import { renderHomePage } from './components/home'
 import { docsView } from './wiki'
 import { applyHead, headHtml, indexableRoutes, pageMeta, robotsTxt, sitemapXml, SITE_URL } from './seo'
 import { prerenderSite } from './prerender'
+import { shellHtml } from './components/shell'
 
 const wiki = parseWiki(content)
 
@@ -132,14 +133,24 @@ describe('home introduction', () => {
     expect(container.querySelector<HTMLElement>('#article-title')?.tabIndex).toBe(-1)
     expect(container.querySelector('.home-hero-card #article-title')).not.toBeNull()
     expect(container.querySelector('.home-announcement')).toBeNull()
-    expect(container.querySelector('.hm-demo iframe')).not.toBeNull()
     expect(container.querySelector('.hero-text-link')).toBeNull()
-    expect(container.querySelectorAll('h2')).toHaveLength(2)
+    // The intro, the closing call to action and the video pop-up's heading
+    expect(container.querySelectorAll('h2')).toHaveLength(3)
     expect(container.querySelectorAll('.hm-feature-row')).toHaveLength(8)
     expect(container.textContent).not.toContain('Using this guide')
-    const player = container.querySelector('iframe')
+    // The video only loads when it is asked for.
+    expect(container.querySelector('iframe')).toBeNull()
+    const watch = container.querySelector<HTMLButtonElement>('.home-hero-card button.hero-btn')!
+    expect(watch.textContent).toContain('Watch the demo · 5:44')
+    watch.click()
+    const dialog = container.querySelector<HTMLDialogElement>('dialog.hm-player')!
+    expect(dialog.open).toBe(true)
+    expect(dialog.querySelector('.hm-player-title')?.textContent).toBe('Collection Paradise demo')
+    const player = dialog.querySelector('iframe')
     expect(player?.getAttribute('src')).toBe('https://player.vimeo.com/video/1255642951?h=a6fe6c057d&autopause=0')
     expect(player?.title).toBe('Collection Paradise Demonstration')
+    dialog.querySelector<HTMLButtonElement>('.hm-player-close')!.click()
+    expect(dialog.open).toBe(false)
     expect(container.querySelector('.hero-card-img')?.getAttribute('src')).toBe('/docs-images/crossplatformimageharvest.png')
     expect(container.textContent).not.toContain('On web and mobile')
     expect(container.querySelector('.home-coming-soon, .home-trust-section, .home-metrics-section, .home-features, .home-bottom-cta, .home-story-section')).toBeNull()
@@ -147,15 +158,17 @@ describe('home introduction', () => {
     for (const link of container.querySelectorAll<HTMLAnchorElement>('a[target="_blank"]')) {
       expect(link.rel).toBe('noopener noreferrer')
     }
-    expect(container.querySelector('.hero-btn[href="/demo"]')?.textContent).toContain('Request a Demo')
+    expect(container.querySelector('.hero-btn[href="/demo"]')?.textContent).toContain('Request a demo')
   })
   it('gives every video chapter a button, a section and a silent loop that loads on demand', () => {
     const container = document.createElement('div')
     const dispose = renderHomePage(container, { base: '/wiki/', mediaBase: '' })
-    const times = ['0:17', '1:03', '1:49', '2:24', '3:10', '3:35', '4:09', '4:55']
+    const times = ['0:17', '1:03', '1:49', '2:24', '3:10', '3:37', '4:11', '4:57']
     const rows = Array.from(container.querySelectorAll('.hm-feature-row'))
     const names = rows.map(row => row.querySelector('.hm-feature-tag')!.textContent)
-    expect(Array.from(container.querySelectorAll('.hm-chapter'), button => button.textContent)).toEqual(names.map((name, index) => `${name} ${times[index]}`))
+    expect(Array.from(container.querySelectorAll('.hm-player .hm-chapter'), button => button.textContent)).toEqual(names.map((name, index) => `${name} ${times[index]}`))
+    expect(Array.from(container.querySelectorAll<HTMLAnchorElement>('.hm-toc-link'), link => [link.textContent, link.getAttribute('href')])).toEqual(rows.map(row => [row.querySelector('.hm-feature-tag')!.textContent, `#${row.id}`]))
+    expect(rows.map(row => row.id)).toEqual(['cultivate', 'harvest', 'shelf', 'social-tiles', 'export', 'targets', 'analysis', 'acquisitions'])
     rows.forEach((row, index) => {
       expect(row.querySelector('.hm-watch')?.textContent).toBe(`Watch this part · ${times[index]}`)
       const still = row.querySelector('img')!
@@ -166,21 +179,29 @@ describe('home introduction', () => {
     })
     dispose()
   })
-  it('jumps to a chapter once the player is ready, and ignores messages from anywhere else', () => {
+  it('opens the video at a chapter once the player is ready, ignores messages from anywhere else, and pauses on close', () => {
     const container = document.createElement('div')
     document.body.append(container)
     const dispose = renderHomePage(container, { base: '/', mediaBase: '' })
     try {
-      const frame = container.querySelector('iframe')!
-      Element.prototype.scrollIntoView ??= () => {}
+      const watch = container.querySelectorAll<HTMLButtonElement>('.hm-watch')[1]
+      watch.click()
+      const dialog = container.querySelector<HTMLDialogElement>('dialog.hm-player')!
+      expect(dialog.open).toBe(true)
+      const frame = dialog.querySelector('iframe')!
       const sent: unknown[] = []
       frame.contentWindow!.postMessage = ((message: string) => { sent.push(JSON.parse(message)) }) as Window['postMessage']
       const ready = (origin: string) => window.dispatchEvent(new MessageEvent('message', { origin, source: frame.contentWindow, data: JSON.stringify({ event: 'ready' }) }))
-      container.querySelectorAll<HTMLButtonElement>('.hm-chapter')[1].click()
       ready('https://evil.example')
-      expect(sent).toEqual([{ method: 'ping' }])
+      expect(sent).toEqual([])
       ready('https://player.vimeo.com')
-      expect(sent.slice(1)).toEqual([{ method: 'setCurrentTime', value: 63.4 }, { method: 'play' }])
+      expect(sent).toEqual([{ method: 'setCurrentTime', value: 63.4 }, { method: 'play' }])
+      dialog.querySelectorAll<HTMLButtonElement>('.hm-chapter')[2].click()
+      expect(sent.slice(2)).toEqual([{ method: 'setCurrentTime', value: 109.4 }, { method: 'play' }])
+      dialog.querySelector<HTMLButtonElement>('.hm-player-close')!.click()
+      expect(dialog.open).toBe(false)
+      expect(sent.at(-1)).toEqual({ method: 'pause' })
+      expect(document.activeElement).toBe(watch)
     } finally {
       dispose()
       container.remove()
@@ -192,7 +213,6 @@ describe('home introduction', () => {
     expect(container.querySelector('.hero-card-img')?.getAttribute('src')).toBe('https://cdn.example.com/media/crossplatformimageharvest.png')
     const links = Array.from(container.querySelectorAll<HTMLAnchorElement>('a[href^="/wiki/"]'), link => link.getAttribute('href'))
     expect(links).toEqual(['/wiki/demo', '/wiki/docs/cultivation/cultivate-screen', '/wiki/docs/harvesting/harvest-screen', '/wiki/docs/cultivation/physical-displays', '/wiki/docs/harvesting/social-tiles', '/wiki/docs/harvesting/exporting', '/wiki/docs/analysis/targets-screen', '/wiki/docs/analysis/analysis-screen', '/wiki/docs/cultivation/acquisition', '/wiki/demo', '/wiki/docs'])
-    expect(container.querySelector('iframe')?.getAttribute('src')).toBe('https://player.vimeo.com/video/1255642951?h=a6fe6c057d&autopause=0')
     renderHomePage(container, { base: '/wiki/', mediaBase: '' })
     expect(container.querySelector('.hero-card-img')?.getAttribute('src')).toBe('/wiki/docs-images/crossplatformimageharvest.png')
     expect(container.querySelectorAll('h1')).toHaveLength(1)
@@ -473,28 +493,51 @@ describe('book clubs page', () => {
     for (const path of ['/book-clubs/extra', '/bookclubs', '/docs/book-clubs']) expect(isBookClubsRoute(path)).toBe(false)
   })
 
-  it('shares the home page layout, with external app links and accessible media', () => {
+  it('presents a free sister app in the lighter layout, with only the Try app links leaving the site', () => {
     const container = document.createElement('div')
     const dispose = renderBookClubsPage(container)
-    expect(container.querySelector('h1#article-title')?.textContent).toBe('Run book-club kits without the spreadsheets.')
+    expect(container.querySelector('h1#article-title')?.textContent).toBe('Run book clubs without the spreadsheets.')
     const names = [...container.querySelectorAll('.hm-feature-tag')].map(tag => tag.textContent)
     expect(names).toEqual(['Gather', 'Compare', 'Generate', 'Kits', 'Share'])
     expect([...container.querySelectorAll('.hm-chapter span:first-child')].map(span => span.textContent)).toEqual(names)
     expect(container.querySelectorAll('.hm-feature-row .hm-device')).toHaveLength(5)
     expect(container.querySelectorAll('.hm-watch')).toHaveLength(5)
     expect(container.querySelector('.hm-cta')?.textContent).toContain('never enter real names')
+    expect(container.querySelector('.landing-light')).not.toBeNull()
+    expect(container.querySelector('.hero-badge')?.textContent).toBe('Free')
+    expect(container.querySelector('.hero-eyebrow')?.textContent).toContain('From the makers of Collection Paradise')
+    expect(container.querySelectorAll('.hm-feature-link')).toHaveLength(0)
     const links = [...container.querySelectorAll<HTMLAnchorElement>('a[target="_blank"]')]
-    expect(links.length).toBeGreaterThan(0)
+    expect(links.map(link => link.textContent?.trim())).toEqual(['Try app', 'Try app'])
     for (const link of links) {
       expect(link.href).toBe('https://bookclubparadise.app/')
       expect(link.rel).toContain('noopener')
     }
+    const partner = container.querySelector('.hm-cta-panel.is-partner')!
+    expect(Array.from(partner.querySelectorAll('a'), link => [link.textContent, link.getAttribute('href')])).toEqual([['Explore Collection Paradise', '/'], ['Request a demo', '/demo']])
     for (const img of container.querySelectorAll('img')) expect(img.alt).toBeTruthy()
-    const promo = container.querySelector<HTMLIFrameElement>('.hm-video-frame iframe')
+    expect(container.querySelector('iframe')).toBeNull()
+    const watch = container.querySelector<HTMLButtonElement>('.home-hero-card button.hero-btn')!
+    expect(watch.textContent).toContain('Watch the overview · 2:11')
+    watch.click()
+    const promo = container.querySelector<HTMLIFrameElement>('dialog.hm-player iframe')
     expect(promo?.getAttribute('src')).toBe('https://player.vimeo.com/video/1255738542?h=18be50d573&autopause=0')
     expect(promo?.title).toBe('Book Club Paradise Promo')
     expect(container.querySelectorAll('.bc-video-toggle[aria-label]')).toHaveLength(3)
     dispose()
+  })
+})
+
+describe('site footer', () => {
+  it('names Collection Paradise and links to its pages, the free sister app and the contact address', () => {
+    const shell = document.createElement('div')
+    shell.innerHTML = shellHtml('/wiki/', 2026)
+    const footer = shell.querySelector('.page-footer')!
+    expect(footer.querySelector('.footer-brand')?.textContent).toBe('Collection Paradise')
+    expect(Array.from(footer.querySelectorAll<HTMLAnchorElement>('.footer-links a'), link => link.getAttribute('href'))).toEqual(['/wiki/docs', '/wiki/demo', '/wiki/book-clubs'])
+    expect(footer.querySelector('.footer-links')?.textContent).toContain('Book Club Paradise Free')
+    expect(footer.querySelector('a[href^="mailto:"]')?.getAttribute('href')).toBe('mailto:contact@collectionparadise.com.au')
+    expect(footer.textContent).toContain('© 2026 Convivial Technologies')
   })
 })
 

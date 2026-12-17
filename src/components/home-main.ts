@@ -16,13 +16,16 @@ export interface MainHomeOptions {
 const promo = {
   src: 'https://player.vimeo.com/video/1255642951?h=a6fe6c057d&autopause=0',
   title: 'Collection Paradise Demonstration',
+  heading: 'Collection Paradise demo',
+  /** In seconds, for the "Watch the demo" button. */
+  length: 344,
 }
 
 const heroLead = 'Collection Paradise turns your library’s circulation and catalogue data into clear next steps: what to weed, what to move, what to promote and what to buy.'
 
 const intro = {
   title: 'Thousands of items.\nWhich ones need you today?',
-  lead: 'See how Collection Paradise answers that in under six minutes, or jump straight to the part you need.',
+  lead: 'Collection Paradise shows you, from what to weed this week to what to buy next.',
 }
 
 type Chapter = LandingChapter & {
@@ -33,7 +36,8 @@ type Chapter = LandingChapter & {
   alt: string
 }
 
-// One section per chapter of the video, in the same order. This list makes both the chapter buttons and the sections.
+// One section per chapter of the video, in the same order. This list makes the sections, the links to them and the
+// video's chapter buttons.
 // Start times come from PromotionalVideo/timeline.json.
 const chapters: Chapter[] = [
   {
@@ -74,10 +78,10 @@ const chapters: Chapter[] = [
     description: 'Send a spreadsheet to colleagues, print a worksheet for the floor, or put a cover gallery on your website.',
     link: { text: 'Learn about Export', path: 'docs/harvesting/exporting' },
     media: 'export', device: 'tablet',
-    alt: 'The Export screen: one list of books shown as a carousel, then as a scrolling wall of covers.',
+    alt: 'The Export screen: one list of baking books shown as a numbered list, then a carousel, then a gallery of covers.',
   },
   {
-    name: 'Targets', start: 215,
+    name: 'Targets', start: 217,
     title: 'See collection health at a glance',
     description: 'Set limits for worn, old and inactive items, and see which libraries and collections are over target. Save the problem items as a list and get to work.',
     link: { text: 'Learn about Targets', path: 'docs/analysis/targets-screen' },
@@ -85,7 +89,7 @@ const chapters: Chapter[] = [
     alt: 'The Targets screen: a library’s health chart and cards recount as unhealthy items are targeted and healthy ones hidden.',
   },
   {
-    name: 'Analysis', start: 249.6,
+    name: 'Analysis', start: 251.6,
     title: 'See which collections work hardest',
     description: 'Compare collections, follow borrowing over time and find your top authors. Share any chart as an image, spreadsheet or web page.',
     link: { text: 'Learn about Analysis', path: 'docs/analysis/analysis-screen' },
@@ -93,7 +97,7 @@ const chapters: Chapter[] = [
     alt: 'The Analysis screen: a bubble chart of top authors by items and checkouts, then the same authors as a table.',
   },
   {
-    name: 'Acquisitions', start: 295.7,
+    name: 'Acquisitions', start: 297.7,
     title: 'Know what to buy next',
     description: 'Start from a ready-made list or paste your own. See what your branches already hold and what the rest will cost, updated as you change it.',
     link: { text: 'Learn about Acquisitions', path: 'docs/cultivation/acquisition' },
@@ -118,7 +122,7 @@ function pillLink(className: string, text: string, href: string): HTMLAnchorElem
 export function renderMainHome(container: HTMLElement, { base, mediaBase }: MainHomeOptions): () => void {
   return renderLanding(container, {
     video: promo,
-    hero: onWatchDemo => renderHeroCard({ base, mediaBase, lead: heroLead, onWatchDemo }),
+    hero: (onWatchDemo, demoLength) => renderHeroCard({ base, mediaBase, lead: heroLead, onWatchDemo, demoLength }),
     intro,
     chapters,
     chapterLink: ({ link: { text, path } }) => {
@@ -135,7 +139,7 @@ export function renderMainHome(container: HTMLElement, { base, mediaBase }: Main
     closing: {
       ...closing,
       actions: [
-        pillLink('primary-pill-btn', 'Request a Demo', appPath('demo', base)),
+        pillLink('primary-pill-btn', 'Request a demo', appPath('demo', base)),
         pillLink('outline-pill-btn', 'Explore the documentation', appPath('docs', base)),
       ],
     },

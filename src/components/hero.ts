@@ -8,8 +8,10 @@ export interface HeroOptions {
   showFindSolution?: boolean
   /** Replaces the standard introduction under the headline. */
   lead?: string
-  /** Adds a "Watch the demo" button beside "Request a Demo". */
-  onWatchDemo?: () => void
+  /** Adds a "Watch the demo" button beside "Request a demo"; it is passed the button, to return focus to. */
+  onWatchDemo?: (opener: HTMLElement) => void
+  /** The demo's length, shown on that button, such as 5:44. */
+  demoLength?: string
 }
 
 export function renderAnnouncement({ base }: Pick<HeroOptions, 'base'>): HTMLElement {
@@ -25,6 +27,8 @@ export function renderAnnouncement({ base }: Pick<HeroOptions, 'base'>): HTMLEle
 }
 
 export interface HeroLayout {
+  /** A small label before the eyebrow, such as "Free". */
+  badge?: string
   eyebrow: string
   title: string
   lead: string
@@ -34,12 +38,13 @@ export interface HeroLayout {
   visual: HTMLElement
 }
 
-/** The gradient banner at the top of the home page and Book Clubs. */
-export function heroLayout({ eyebrow: eyebrowText, title: titleText, lead, actions: buttons, note, visual: media }: HeroLayout): HTMLElement {
+/** The banner at the top of the home page and Book Clubs. */
+export function heroLayout({ badge, eyebrow: eyebrowText, title: titleText, lead, actions: buttons, note, visual: media }: HeroLayout): HTMLElement {
   const heroCard = element('section', 'home-hero-card')
   const body = element('div', 'hero-card-body')
   const eyebrow = element('div', 'hero-eyebrow')
-  eyebrow.append(element('span', 'eyebrow-dot'), ` ${eyebrowText}`)
+  if (badge) eyebrow.append(element('span', 'hero-badge', badge), ` ${eyebrowText}`)
+  else eyebrow.append(element('span', 'eyebrow-dot'), ` ${eyebrowText}`)
   const title = element('h1', 'home-hero-title', titleText)
   title.id = 'article-title'
   title.tabIndex = -1
@@ -53,19 +58,22 @@ export function heroLayout({ eyebrow: eyebrowText, title: titleText, lead, actio
   return heroCard
 }
 
-export function watchButton(onClick: () => void): HTMLButtonElement {
+/** Opens the video pop-up. */
+export function watchButton(label: string, onClick: (opener: HTMLElement) => void): HTMLButtonElement {
   const watch = element('button', 'hero-btn outline-pill-btn')
   watch.type = 'button'
-  watch.innerHTML = `${icon(Play)} Watch the demo`
-  watch.addEventListener('click', onClick)
+  watch.innerHTML = icon(Play)
+  watch.append(` ${label}`)
+  watch.setAttribute('aria-haspopup', 'dialog')
+  watch.addEventListener('click', () => onClick(watch))
   return watch
 }
 
-export function renderHeroCard({ base, mediaBase = '', showFindSolution = false, lead, onWatchDemo }: HeroOptions): HTMLElement {
-  const demoCta = element('a', `hero-btn ${onWatchDemo ? 'primary' : 'outline'}-pill-btn`, 'Request a Demo')
+export function renderHeroCard({ base, mediaBase = '', showFindSolution = false, lead, onWatchDemo, demoLength }: HeroOptions): HTMLElement {
+  const demoCta = element('a', `hero-btn ${onWatchDemo ? 'primary' : 'outline'}-pill-btn`, 'Request a demo')
   demoCta.href = appPath('demo', base)
   const actions: HTMLElement[] = [demoCta]
-  if (onWatchDemo) actions.push(watchButton(onWatchDemo))
+  if (onWatchDemo) actions.push(watchButton(demoLength ? `Watch the demo · ${demoLength}` : 'Watch the demo', onWatchDemo))
   if (showFindSolution) {
     const quickJump = element('a', 'hero-text-link', 'Find your solution')
     quickJump.href = '#core-workflows'
@@ -84,7 +92,7 @@ export function renderHeroCard({ base, mediaBase = '', showFindSolution = false,
   image.height = 650
 
   return heroLayout({
-    eyebrow: 'Collection Management Platform',
+    eyebrow: 'Collection management platform',
     title: 'Smarter collection decisions, powered by evidence.',
     lead: lead ?? 'Collection Paradise helps libraries explore their circulation and catalogue data to come up with clear, practical recommendations to weed, transfer, and promote titles — so teams act with confidence, not guesswork.',
     actions,

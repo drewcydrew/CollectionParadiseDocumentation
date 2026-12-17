@@ -30,7 +30,7 @@ const loops = {
   harvest: { take: 'harvest-details', size: tablet, speed: 1.35, crop: [0, 0, 1032], parts: [[1.5, 6.2], [9.6, 14]], still: 0.3 },
   shelf: { take: 'shelf-scan', size: tablet, speed: 1.25, crop: [157, 64, 880], parts: [[10.6, 12.3], [33.9, 37.6], [39.6, 44.8]], still: 8.3, crf: 28 },
   social: { take: 'social-covers', size: tablet, speed: 1.5, crop: [62, 84, 944], parts: [[9.6, 11.5], [13, 16.1], [16.9, 24]], still: 7.8 },
-  export: { take: 'tablet-export', size: tablet, speed: 1, crop: [0, 0, 1080], parts: [[20.1, 22.8], [24.4, 25.3], [38.8, 42.9]], still: 4.2, crf: 34 },
+  export: { take: 'export-online', size: tablet, speed: 1.25, crop: [0, 0, 1000], parts: [[2.3, 6.8], [7.6, 13.4], [14.8, 17.1]], still: 0.8, crf: 28 },
   targets: { take: 'targets-focus', size: desk, speed: 1.3, crop: [180, 262, 1050], parts: [[1.5, 4.2], [12.6, 20.2]], still: 1.8 },
   analysis: { take: 'desk-charts', size: desk, speed: 1, crop: [160, 238, 1219], parts: [[28, 34.5]], still: 1.8 },
   acquisitions: {

@@ -9,6 +9,7 @@ export const supportEnabled = false
 // sitemap and asks search engines not to index it.
 export const bookClubsNavEnabled = true
 export const appUrl = 'https://collectionparadise.app/'
+export const CONTACT_EMAIL = 'contact@collectionparadise.com.au'
 
 export type HeaderPage = 'home' | 'docs' | 'support' | 'demo' | 'bookclubs'
 
@@ -47,8 +48,19 @@ export function shellHtml(base: string, year = new Date().getFullYear()): string
     </aside>
     <main id="main-content"><div id="reader"></div>
       <footer class="page-footer">
-        <span class="footer-brand">Collection Paradise</span>
-        <span class="footer-copy">&copy; ${year} ${COMPANY_NAME}</span>
+        <div class="footer-about">
+          <a class="footer-brand" href="${appPath('', base)}"><img class="footer-mark" src="${appPath('logonew.png', base)}" alt="" width="28" height="28" loading="lazy" />Collection Paradise</a>
+          <p class="footer-tagline">Collection management for public libraries.</p>
+        </div>
+        <nav class="footer-links" aria-label="Footer">
+          <a href="${appPath('docs', base)}">Documentation</a>
+          <a href="${appPath('demo', base)}">Request a demo</a>
+          ${bookClubsNavEnabled ? `<a href="${appPath('book-clubs', base)}">Book Club Paradise <span class="footer-tag">Free</span></a>` : ''}
+        </nav>
+        <div class="footer-meta">
+          <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>
+          <span class="footer-copy">&copy; ${year} ${COMPANY_NAME}</span>
+        </div>
       </footer>
     </main>
   </div>

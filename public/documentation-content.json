@@ -52,32 +52,55 @@
         {
           "id": "data-portal-and-tenancy-setup",
           "title": "Data Portal and Tenancy Setup",
-          "summary": "Set up your library tenancy and understand the data portal before using Collection Paradise.",
-          "keywords": ["data portal tenancy setup lms data collection paradise user access library service"],
+          "summary": "Set up your tenancy and learn how your LMS exports feed Collection Paradise.",
+          "keywords": ["data portal tenancy setup lms data collection paradise user access library service export scheduled csv columns barcode isbn subjects transactions patron"],
           "content": [
             { "type": "image", "src": "/docs-images/dataportal-screen.png", "alt": "Collection Paradise data portal showing the Library Book Data page",  "caption": "Use the data portal to check your LMS and app data", "layout": "aside", "align": "right", "width": "50%" },
             { "type": "paragraph", "text": "In order to use Collection Paradise with your own LMS data, you’ll need to get in touch to set up a tenancy for your library service. After this has been set up, you’ll be provisioned access to a data portal which can be used to control user access, and check the LMS data being used to drive Collection Paradise." },
             { "type": "paragraph", "text": "For the rest of this example we’ll proceed with the Demo dataset. After logging in, you’ll see an option to open the data portal for your library. This can be accessed using your Collection Paradise login details." },
             { "type": "paragraph", "text": "<a href=\"/DataSetupExample.xlsx\" download=\"DataSetupExample.xlsx\">Download example data</a>" },
-            { "type": "heading", "level": 3, "text": "LMS Book Data" },
-            { "type": "video", "src": "/docs-images/primarytable.mp4", "alt": "Book Data table in the Collection Paradise data portal", "caption": "The Book Data table, which holds the primary LMS data for each item.", "layout": "aside", "align": "right", "width": "50%", "controls": true, "playsinline": true, "preload": "metadata" },
-            { "type": "paragraph", "text": "The Book Data table provides the core item records and usage data from your LMS. Each item is identified by its barcode and includes details such as title, author, item type, collection, creation date, status, checkout counts and last activity." },
-            { "type": "paragraph", "text": "Some fields, including categories 1–5, depend on your LMS and may use different names or be unavailable. Optional fields can be left blank." },
-            { "type": "paragraph", "text": "Collection Paradise calculates additional information when Book Data is uploaded, including BISAC, geography and DEI classifications, and Library Qty, which records the number of copies of a title held across your service’s branches." },
-            { "type": "paragraph", "text": "You can download the table as a template or upload a local file using the Update Table Data button. Uploading new data updates the item records and runs the classification process. For ongoing updates, the recommended approach is to arrange regular LMS exports to <a href=\"mailto:data@collectionparadise.com.au\">data@collectionparadise.com.au</a>." },
-            { "type": "heading", "level": 3, "text": "Supplemental Tables" },
-            { "type": "video", "src": "/docs-images/supplementaltables.mp4", "alt": "Supplemental tables (ISBNs, subjects and transactions) in the Collection Paradise data portal", "caption": "Supplemental table data: ISBNs, subjects, and transactions provide extra metadata and usage context for each title.", "layout": "aside", "align": "right", "width": "50%", "controls": true, "playsinline": true, "preload": "metadata" },
+            { "type": "heading", "level": 3, "text": "How your data gets to Collection Paradise" },
+            { "type": "image", "src": "/docs-images/lms-data-flow.png", "alt": "Diagram: your LMS sends a scheduled CSV export by email to Collection Paradise, where Library Book Data holds one row per item and the ISBN, Subjects and Transactions tables join to it by barcode; library staff then use the data in the web and mobile app. No live connection to your LMS and no patron data.", "caption": "Scheduled LMS exports feed your tenancy. Library Book Data is the main table; the other three add detail by barcode.", "layout": "aside", "align": "right", "width": "50%" },
+            { "type": "paragraph", "text": "Collection Paradise works from scheduled exports of your LMS, not a live connection." },
             { "type": "list", "items": [
-              "ISBN Data: supplemental to the item details table, this records associated ISBNs for each barcode and is used for cover image and metadata lookup.",
-              "Subjects: supplemental to the item details table, this records associated subject keywords for each barcode and supports classification and discovery.",
-              "Transactions: supplemental to the item details table, this records checkout activity associated with each barcode and helps support usage analysis."
+              "Your LMS exports four tables as CSV files, daily or weekly.",
+              "Exports are emailed to <a href=\"mailto:data@collectionparadise.com.au\">data@collectionparadise.com.au</a> and loaded into your tenancy.",
+              "No API access, database credentials or network access to your LMS is needed.",
+              "No patron data: exports hold item and circulation records only. See <a href=\"/docs/privacy-policy/data-handling\">Data Handling and Security</a>.",
+              "Each table can also be downloaded or replaced from the LMS Data tab in the data portal, which is useful for testing or a one-off refresh."
             ] },
-            { "type": "paragraph", "text": "The tables might make more sense in context. Clicking on an item in the “Library Book” data display opens full information for that item. Scrolling through the page we can see data for the item from all four tables. This page also displays some additional derived data, like BISAC, geography, and DEI information, which is determined based on subject information." },
-            { "type": "heading", "level": 3, "text": "Scheduled Updates" },
-            { "type": "image", "src": "/docs-images/dataflow.png", "alt": "Diagram of the Collection Paradise data flow from your LMS, through scheduled exports and cloud hosting, to library users", "caption": "Scheduled exports from your LMS are emailed to Collection Paradise and hosted in the cloud for library users.", "layout": "aside", "align": "right", "width": "50%" },
-            { "type": "paragraph", "text": "These 4 LMS tables need to be set up to be exported from your LMS on a daily/weekly basis and sent to data@collectionparadise.com.au, where it’s ingested to your online portal and made accessible for querying. Each of the tables is accessible from the LMS tab, and can be downloaded for reference, or a new version uploaded manually. This is a manual version of the automated update process." },
+            { "type": "heading", "level": 3, "text": "LMS Book Data" },
+            { "type": "video", "src": "/docs-images/primarytable.mp4", "alt": "Book Data table in the Collection Paradise data portal", "caption": "The Library Book Data table, with one row per item.", "layout": "aside", "align": "right", "width": "50%", "controls": true, "playsinline": true, "preload": "metadata" },
+            { "type": "paragraph", "text": "This is the most important table. It holds one row per item, keyed by barcode, and every screen in the app works from it. The other three tables only add detail to these items." },
+            { "type": "paragraph", "text": "Columns:" },
+            { "type": "list", "items": [
+              "<code>Item_Barcode</code>: unique item ID, which links all four tables",
+              "<code>Item_Library_Code</code>: branch holding the item",
+              "<code>Item_Collection</code>",
+              "<code>Item_Call_Number</code>",
+              "<code>Item_Type</code>",
+              "<code>Item_Status</code>",
+              "<code>Catalog_Title</code>",
+              "<code>Catalog_Author</code>",
+              "<code>Item_Category1</code>–<code>Item_Category5</code>: local categories such as audience or language; leave blank if unused",
+              "<code>Item_Created_Date</code>",
+              "<code>Item_Last_Activity_Date</code>",
+              "<code>Item_Legacy_Total_Charges</code>: lifetime checkouts",
+              "<code>Item_Price</code>: optional, used for cost figures"
+            ] },
+            { "type": "paragraph", "text": "Map your LMS fields to these headers. Include every column except <code>Item_Price</code>; values can be blank where your LMS has no equivalent." },
+            { "type": "paragraph", "text": "Don’t export calculated fields. BISAC, geography and DEI classifications, Library Qty (copies of a title across branches) and annual turnover are worked out on upload." },
+            { "type": "heading", "level": 3, "text": "Supplemental tables" },
+            { "type": "video", "src": "/docs-images/supplementaltables.mp4", "alt": "Supplemental tables (ISBNs, subjects and transactions) in the Collection Paradise data portal", "caption": "The ISBN, Subjects and Transactions tables add metadata and usage detail to each item.", "layout": "aside", "align": "right", "width": "50%", "controls": true, "playsinline": true, "preload": "metadata" },
+            { "type": "paragraph", "text": "These add detail to Library Book Data. Each joins to it by <code>Item_Barcode</code>, and a barcode can have many rows." },
+            { "type": "list", "items": [
+              "ISBN: <code>Item_Barcode</code>, <code>Bib_MARC_ISBN</code>, <code>Catalog_Flex_ID</code> (optional). Used for covers and metadata lookup.",
+              "Subjects: <code>Item_Barcode</code>, <code>Subject</code>. One row per subject; drives the BISAC, geography and DEI classifications.",
+              "Transactions: <code>Item_Barcode</code>, <code>Trans_Stat_Desc</code>, <code>Trans_Stat_Date</code>, <code>Trans_Stat_Station_Library</code>. Used for usage history."
+            ] },
+            { "type": "paragraph", "text": "To see all four tables together, click an item in the Library Book Data table to open its full record." },
             { "type": "heading", "level": 3, "text": "Closing" },
-            { "type": "paragraph", "text": "Having created an account, and set up data exports from your LMS, you’re now ready to start using Collection Paradise at your library service. Read on in the next section to learn more about the basic processes you can achieve in Collection Paradise." }
+            { "type": "paragraph", "text": "With your account created and LMS exports set up, you’re ready to start using Collection Paradise. Read on in the next section to learn the main workflows." }
           ]
         }
       ]

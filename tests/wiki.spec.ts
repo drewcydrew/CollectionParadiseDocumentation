@@ -18,7 +18,7 @@ test('/homenew shows the full home page, unlinked and noindex', async ({ page })
   await page.setViewportSize({ width: 390, height: 800 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false)
   await page.goto('/')
-  await expect(page.locator('.hm-demo')).toBeVisible()
+  await expect(page.locator('.hm-intro')).toBeVisible()
   await expect(page.locator('meta[name="robots"][data-alt-home]')).toHaveCount(0)
 })
 
@@ -622,10 +622,24 @@ test('basic home introduces the app and navigates to documentation', async ({ pa
   await expect(page.locator('.home-announcement')).toHaveCount(0)
   await expect(page.locator('.hero-text-link')).toHaveCount(0)
   await expect(page.locator('.home-coming-soon, .metric-card, .partner-card, .home-feature-row')).toHaveCount(0)
-  await expect(page.locator('.hm-demo iframe')).toHaveAttribute('src', 'https://player.vimeo.com/video/1255642951?h=a6fe6c057d&autopause=0')
-  await expect(page.locator('.hm-chapter')).toHaveCount(8)
+  await expect(page.locator('iframe')).toHaveCount(0)
+  await expect(page.locator('.hm-toc-link')).toHaveCount(8)
   await expect(page.locator('.hm-feature-row')).toHaveCount(8)
-  await expect(page.getByRole('link', { name: 'Request a Demo', exact: true }).first()).toHaveAttribute('href', '/demo')
+  await expect(page.getByRole('link', { name: 'Request a demo', exact: true }).first()).toHaveAttribute('href', '/demo')
+  // The section links scroll the page without leaving it
+  await page.getByRole('link', { name: 'Targets', exact: true }).click()
+  await expect(page.locator('#targets')).toBeInViewport()
+  await expect(page).toHaveURL(/\/$/)
+  // The demo opens in a pop-up at the chapter asked for, and closing it returns focus
+  const watch = page.getByRole('button', { name: 'Watch this part: Targets, from 3:37' })
+  await watch.click()
+  const dialog = page.getByRole('dialog', { name: 'Collection Paradise demo' })
+  await expect(dialog).toBeVisible()
+  await expect(dialog.locator('iframe')).toHaveAttribute('src', 'https://player.vimeo.com/video/1255642951?h=a6fe6c057d&autopause=0')
+  await expect(dialog.locator('.hm-chapter')).toHaveCount(8)
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(watch).toBeFocused()
   for (const [name, path] of [['Learn about Cultivate', cultivate], ['Learn about Harvest', harvest], ['Learn about Shelf', '/docs/cultivation/physical-displays'], ['Learn about Export', '/docs/harvesting/exporting']]) {
     await expect(page.getByRole('link', { name, exact: true })).toHaveAttribute('href', path)
   }
@@ -641,7 +655,7 @@ test('basic home introduces the app and navigates to documentation', async ({ pa
   await page.goBack()
   await expect(page).toHaveURL(/\/docs$/)
   await page.goForward()
-  await expect(page.locator('.hm-demo')).toBeVisible()
+  await expect(page.locator('.hm-intro')).toBeVisible()
   await page.reload()
   await expect(page.locator('h1')).toHaveText('Smarter collection decisions, powered by evidence.')
   expect(errors).toEqual([])
@@ -732,15 +746,20 @@ test('basic home media and content fit mobile and desktop in both themes', async
       await expect(page.locator('.home-hero-card')).toBeInViewport()
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
       const geometry = await page.locator('.home-page').evaluate(home => {
-        const frame = home.querySelector('iframe')!.getBoundingClientRect()
-        const fits = Array.from(home.querySelectorAll<HTMLElement>('p, h1, h2, h3, a, button')).every(node => node.scrollWidth <= node.clientWidth + 1)
+        const fits = Array.from(home.querySelectorAll<HTMLElement>('p, h1, h2, h3, a, button')).every(node => node.closest('dialog') || node.scrollWidth <= node.clientWidth + 1)
         const loops = Array.from(home.querySelectorAll('.hm-device .bc-video'), node => { const box = node.getBoundingClientRect(); return box.width / box.height })
-        return { fits, ratio: frame.width / frame.height, loops }
+        return { fits, loops }
       })
       expect(geometry.fits, `${theme} at ${width}px`).toBe(true)
-      expect(geometry.ratio).toBeCloseTo(16 / 9, 1)
       for (const ratio of geometry.loops) expect([4 / 3, 16 / 10].some(shape => Math.abs(ratio - shape) < 0.02)).toBe(true)
       await page.screenshot({ path: testInfo.outputPath(`home-${theme}-${width}.png`), fullPage: true })
+      // The pop-up player stays 16:9 and on screen
+      await page.locator('.home-hero-card button.hero-btn').click()
+      const screen = await page.locator('.hm-player-screen').boundingBox()
+      expect(screen!.width / screen!.height).toBeCloseTo(16 / 9, 1)
+      expect(screen!.x).toBeGreaterThanOrEqual(0)
+      expect(screen!.x + screen!.width).toBeLessThanOrEqual(width)
+      await page.getByRole('button', { name: 'Close video' }).click()
     }
   }
 })
@@ -757,7 +776,7 @@ test('basic home remains informative when documentation fails to load', async ({
   await expect(page.locator('h1')).toHaveText('Unable to load documentation')
   await page.locator('#nav-home').click()
   await expect(page.locator('#article-title')).toBeFocused()
-  await expect(page.locator('.hm-demo')).toBeVisible()
+  await expect(page.locator('.hm-intro')).toBeVisible()
 })
 
 test('navigates every article without auth requests or runtime errors', async ({ page }) => {
