@@ -7,7 +7,7 @@ import type { Shot } from './loop-video'
 import { element, icon } from './ui'
 import { appPath } from '../wiki'
 
-// Book Club Paradise is a free, lightweight sister app to Collection Paradise (the paid product), so this page shares the
+// Book Club Paradise is a lightweight sister app to Collection Paradise, so this page shares the
 // home page's layout (landing.ts) in its lighter tone, and closes by pointing back to Collection Paradise.
 // Pictures and silent loops are in public/book-clubs, cut from the promo video's recordings by
 // scripts/book-club-media.mjs, so they match the video.
@@ -100,10 +100,9 @@ export function renderBookClubsPage(container: HTMLElement): () => void {
     tone: 'light',
     video: promo,
     hero: (watch, length) => heroLayout({
-      badge: 'Free',
       eyebrow: 'From the makers of Collection Paradise',
       title: 'Run book clubs without the spreadsheets.',
-      lead: 'Book Club Paradise is a free, lightweight app for library book clubs. Members rank what they’d like to read, and staff plan the year’s meetings and keep every kit moving.',
+      lead: 'Book Club Paradise is a lightweight app for library book clubs. Members rank what they’d like to read, and staff plan the year’s meetings and keep every kit moving.',
       actions: [appLink(), watchButton(`Watch the overview · ${length}`, watch)],
       note: 'Made for library staff. Explore it now with fictional demo data.',
       visual: heroDevices(),
@@ -117,7 +116,7 @@ export function renderBookClubsPage(container: HTMLElement): () => void {
       ? loopVideo(still, [{ src: appPath(`book-clubs/${loop}.mp4`, import.meta.env.BASE_URL), type: 'video/mp4' }], options)
       : picture(still)),
     closing: {
-      title: 'Free for book clubs. Ready when you are.',
+      title: 'Made for book clubs. Ready when you are.',
       text: 'Open the app, choose a library service and explore as a fictional demo member. Staff features need an administrator sign-in.',
       actions: [appLink()],
       partner: {

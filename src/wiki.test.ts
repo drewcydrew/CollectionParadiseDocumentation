@@ -493,7 +493,7 @@ describe('book clubs page', () => {
     for (const path of ['/book-clubs/extra', '/bookclubs', '/docs/book-clubs']) expect(isBookClubsRoute(path)).toBe(false)
   })
 
-  it('presents a free sister app in the lighter layout, with only the Try app links leaving the site', () => {
+  it('presents the sister app in the lighter layout, with only the Try app links leaving the site', () => {
     const container = document.createElement('div')
     const dispose = renderBookClubsPage(container)
     expect(container.querySelector('h1#article-title')?.textContent).toBe('Run book clubs without the spreadsheets.')
@@ -504,7 +504,8 @@ describe('book clubs page', () => {
     expect(container.querySelectorAll('.hm-watch')).toHaveLength(4)
     expect(container.querySelector('.hm-cta')?.textContent).toContain('never enter real names')
     expect(container.querySelector('.landing-light')).not.toBeNull()
-    expect(container.querySelector('.hero-badge')?.textContent).toBe('Free')
+    expect(container.querySelector('.hero-badge')).toBeNull()
+    expect(container.textContent).not.toMatch(/\bfree\b/i)
     expect(container.querySelector('.hero-eyebrow')?.textContent).toContain('From the makers of Collection Paradise')
     expect(container.querySelectorAll('.hm-feature-link')).toHaveLength(0)
     const links = [...container.querySelectorAll<HTMLAnchorElement>('a[target="_blank"]')]
@@ -529,13 +530,14 @@ describe('book clubs page', () => {
 })
 
 describe('site footer', () => {
-  it('names Collection Paradise and links to its pages, the free sister app and the contact address', () => {
+  it('names Collection Paradise and links to its pages, the sister app and the contact address', () => {
     const shell = document.createElement('div')
     shell.innerHTML = shellHtml('/wiki/', 2026)
     const footer = shell.querySelector('.page-footer')!
     expect(footer.querySelector('.footer-brand')?.textContent).toBe('Collection Paradise')
     expect(Array.from(footer.querySelectorAll<HTMLAnchorElement>('.footer-links a'), link => link.getAttribute('href'))).toEqual(['/wiki/docs', '/wiki/demo', '/wiki/book-clubs'])
-    expect(footer.querySelector('.footer-links')?.textContent).toContain('Book Club Paradise Free')
+    expect(footer.querySelector('.footer-links')?.textContent).toContain('Book Club Paradise')
+    expect(footer.textContent).not.toMatch(/\bfree\b/i)
     expect(footer.querySelector('a[href^="mailto:"]')?.getAttribute('href')).toBe('mailto:contact@collectionparadise.com.au')
     expect(footer.textContent).toContain('© 2026 Convivial Technologies')
   })

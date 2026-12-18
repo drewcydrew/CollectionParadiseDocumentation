@@ -9,7 +9,7 @@ import { clock, videoDialog } from './video-dialog'
 // pop-up (video-dialog.ts) from the hero and from each section, so watching it never moves the page.
 //
 // tone 'brand' is Collection Paradise: the full gradient hero and closing banner. tone 'light' is for the smaller,
-// free sister app: a pale hero and a closing panel that points back to Collection Paradise.
+// sister app: a pale hero and a closing panel that points back to Collection Paradise.
 
 export type LandingChapter = {
   name: string

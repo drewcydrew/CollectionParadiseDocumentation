@@ -27,7 +27,7 @@ export function renderAnnouncement({ base }: Pick<HeroOptions, 'base'>): HTMLEle
 }
 
 export interface HeroLayout {
-  /** A small label before the eyebrow, such as "Free". */
+  /** A small label before the eyebrow, such as "New". */
   badge?: string
   eyebrow: string
   title: string

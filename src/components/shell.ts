@@ -55,7 +55,7 @@ export function shellHtml(base: string, year = new Date().getFullYear()): string
         <nav class="footer-links" aria-label="Footer">
           <a href="${appPath('docs', base)}">Documentation</a>
           <a href="${appPath('demo', base)}">Request a demo</a>
-          ${bookClubsNavEnabled ? `<a href="${appPath('book-clubs', base)}">Book Club Paradise <span class="footer-tag">Free</span></a>` : ''}
+          ${bookClubsNavEnabled ? `<a href="${appPath('book-clubs', base)}">Book Club Paradise</a>` : ''}
         </nav>
         <div class="footer-meta">
           <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>
