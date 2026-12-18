@@ -1,18 +1,83 @@
 import { Send } from 'lucide'
 import { element, icon } from './ui'
 import { supportEndpoint } from './support'
+import { appUrl, bookClubAppUrl, CONTACT_EMAIL } from './shell'
 
 const defaultEndpoint = 'https://collection-paradise-dev-server.onrender.com/api/support-tickets/anonymous'
-const appUrl = 'https://collectionparadise.app/'
 let cooldownUntil = 0
+
+/** The app a request is for. /demo?app=book-clubs picks Book Club Paradise; anything else is Collection Paradise. */
+export type DemoApp = 'collection-paradise' | 'book-clubs'
+
+export function demoAppFromSearch(search: string): DemoApp {
+  return new URLSearchParams(search).get('app') === 'book-clubs' ? 'book-clubs' : 'collection-paradise'
+}
+
+// Book Club Paradise is free to try once we have someone's details. After a request goes through, this browser
+// remembers it, so the book clubs page's Try app buttons then open the app directly.
+const bookClubAccessKey = 'bcp-access'
+
+export function hasBookClubAccess(): boolean {
+  try { return localStorage.getItem(bookClubAccessKey) === '1' } catch { return false }
+}
+
+function rememberBookClubAccess() {
+  try { localStorage.setItem(bookClubAccessKey, '1') } catch { /* storage unavailable: they see the form next time */ }
+}
+
+type AppCopy = {
+  name: string
+  /** One line on its card. */
+  summary: string
+  heading: string
+  intro: string
+  /** Starts the request's subject, before the organization. */
+  subject: string
+  messageLabel: string
+  messageRequired: boolean
+  /** Introduces the message in the request we receive. */
+  messageHeading: string
+  thanksTitle: string
+  thanks: string
+  link: { text: string; href: string }
+  /** Also shows the app's address as text, to copy. */
+  showAddress: boolean
+}
+
+const apps: Record<DemoApp, AppCopy> = {
+  'collection-paradise': {
+    name: 'Collection Paradise',
+    summary: 'Collection management for public libraries. We’ll arrange a demo.',
+    heading: 'Request a demo',
+    intro: 'Please complete the form below and a member of our team will reach out to you shortly to schedule a demo.',
+    subject: 'Demo request',
+    messageLabel: 'How can we help your library?',
+    messageRequired: true,
+    messageHeading: 'How can we help their library?',
+    thanksTitle: 'Thank you!',
+    thanks: 'Someone will be in touch with you shortly. If you\'ve been given an access code then feel free to try out the web app in the meantime.',
+    link: { text: 'Try the web app', href: appUrl },
+    showAddress: false,
+  },
+  'book-clubs': {
+    name: 'Book Club Paradise',
+    summary: 'Book clubs for libraries. Get the app’s link straight away.',
+    heading: 'Try Book Club Paradise',
+    intro: 'Tell us a little about your library and you’ll get the app’s link straight away.',
+    subject: 'Book Club Paradise access',
+    messageLabel: 'Anything you’d like us to know?',
+    messageRequired: false,
+    messageHeading: 'Anything they’d like us to know?',
+    thanksTitle: 'Thanks for your interest!',
+    thanks: 'You can start exploring Book Club Paradise straight away: open it below and look around as a fictional demo member. Someone from our team will also be in touch to talk further.',
+    link: { text: 'Open Book Club Paradise', href: bookClubAppUrl },
+    showAddress: true,
+  },
+}
 
 const jobFunctions = [
   'Librarian', 'Library manager / director', 'Collection development', 'Acquisitions',
   'Cataloguing / metadata', 'IT / systems', 'Administration', 'Other',
-]
-const countries = [
-  'Australia', 'Canada', 'Ireland', 'New Zealand', 'Singapore', 'South Africa',
-  'United Kingdom', 'United States', 'Other',
 ]
 
 type FieldConfig = { name: string; label: string; limit: number; kind: 'input' | 'select' | 'textarea'; type?: string; options?: string[] }
@@ -23,24 +88,59 @@ const fieldConfigs: FieldConfig[] = [
   { name: 'email', label: 'Email', limit: 254, kind: 'input', type: 'email' },
   { name: 'organization', label: 'Organization', limit: 120, kind: 'input' },
   { name: 'jobFunction', label: 'Job function', limit: 80, kind: 'select', options: jobFunctions },
-  { name: 'country', label: 'Country', limit: 80, kind: 'select', options: countries },
   { name: 'message', label: 'How can we help your library?', limit: 1500, kind: 'textarea' },
 ]
 
-export function renderDemoPage(
-  container: HTMLElement,
-  endpointValue = import.meta.env.VITE_DEMO_API_URL ?? import.meta.env.VITE_SUPPORT_API_URL ?? defaultEndpoint
-): () => void {
+export interface DemoPageOptions {
+  /** The app chosen when the page opens. */
+  app?: DemoApp
+  endpoint?: string
+  /** Called when the visitor picks the other app, after the address has been updated to match. */
+  onAppChange?: (app: DemoApp) => void
+}
+
+export function renderDemoPage(container: HTMLElement, {
+  app: initialApp = 'collection-paradise',
+  endpoint: endpointValue = import.meta.env.VITE_DEMO_API_URL ?? import.meta.env.VITE_SUPPORT_API_URL ?? defaultEndpoint,
+  onAppChange,
+}: DemoPageOptions = {}): () => void {
   const endpoint = supportEndpoint(endpointValue)
+  let app = initialApp
   const section = element('section', 'support-page demo-page')
-  const heading = element('h1', '', 'Request a demo')
+  const heading = element('h1')
   heading.id = 'article-title'
   heading.tabIndex = -1
-  const intro = element('p', 'article-summary', 'Please complete the form below and a member of our team will reach out to you shortly to schedule a demo.')
+  const intro = element('p', 'article-summary')
   const form = element('form', 'support-form demo-form')
   form.noValidate = true
   form.autocomplete = 'off'
-  form.setAttribute('aria-label', 'Request a demo')
+
+  const choice = element('fieldset', 'demo-app-choice')
+  choice.setAttribute('aria-label', 'Which app?')
+  const options = element('div', 'demo-app-options')
+  const radios = (Object.keys(apps) as DemoApp[]).map(value => {
+    const option = element('label', 'demo-app-option')
+    const radio = element('input')
+    radio.type = 'radio'
+    radio.name = 'app'
+    radio.value = value
+    radio.checked = value === app
+    radio.addEventListener('change', () => {
+      if (!radio.checked) return
+      app = value
+      const url = new URL(location.href)
+      if (value === 'book-clubs') url.searchParams.set('app', value)
+      else url.searchParams.delete('app')
+      history.replaceState(history.state, '', url)
+      applyApp()
+      onAppChange?.(value)
+    })
+    option.append(radio, element('span', 'demo-app-name', apps[value].name), element('span', 'demo-app-summary', apps[value].summary))
+    options.append(option)
+    return radio
+  })
+  choice.append(options)
+  form.append(choice)
 
   const fields = fieldConfigs.map(config => {
     const field = element('div', 'support-field')
@@ -48,7 +148,8 @@ export function renderDemoPage(
     label.htmlFor = `demo-${config.name}`
     const star = element('span', 'demo-required', '*')
     star.setAttribute('aria-hidden', 'true')
-    label.append(star, config.label)
+    const text = element('span', '', config.label)
+    label.append(star, text)
     let input: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
     if (config.kind === 'select') {
       const select = element('select')
@@ -82,10 +183,11 @@ export function renderDemoPage(
     input.addEventListener('change', clear)
     field.append(label, input, error)
     form.append(field)
-    return { input, error, config }
+    return { input, error, config, star, text, clear }
   })
+  const message = fields.find(field => field.config.name === 'message')!
 
- const submit = element('button', 'action-button support-submit demo-submit')
+  const submit = element('button', 'action-button support-submit demo-submit')
   submit.type = 'submit'
   submit.innerHTML = `${icon(Send)} <span>Submit</span>`
   const status = element('p', 'support-status')
@@ -94,12 +196,25 @@ export function renderDemoPage(
   status.tabIndex = -1
   const countdown = element('p', 'support-cooldown')
   const fallback = element('p', 'support-fallback', 'Prefer email? Contact ')
-  const email = element('a', '', 'contact@collectionparadise.com.au')
-  email.href = 'mailto:contact@collectionparadise.com.au'
+  const email = element('a', '', CONTACT_EMAIL)
+  email.href = `mailto:${CONTACT_EMAIL}`
   fallback.append(email, '.')
   form.append(submit, status, countdown)
   section.append(heading, intro, form, fallback)
   container.replaceChildren(section)
+
+  /** Shows the chosen app's wording. What has been typed is kept. */
+  function applyApp() {
+    const copy = apps[app]
+    heading.textContent = copy.heading
+    intro.textContent = copy.intro
+    form.setAttribute('aria-label', copy.heading)
+    message.text.textContent = copy.messageLabel
+    message.input.required = copy.messageRequired
+    message.star.hidden = !copy.messageRequired
+    if (!copy.messageRequired) message.clear()
+  }
+  applyApp()
 
   let disposed = false
   let pending = false
@@ -120,22 +235,27 @@ export function renderDemoPage(
     cooldownUntil = Date.now() + 60000
     report('Delivery could not be confirmed. Your request may have been received; sending it again could create a duplicate.', 'unknown')
   }
-  const showThanks = () => {
+  const showThanks = (copy: AppCopy) => {
     const thanks = element('div', 'demo-thanks')
     thanks.setAttribute('role', 'status')
     thanks.tabIndex = -1
-    const title = element('h2', 'support-form-title', 'Thank you!')
-    const body = element('p', 'article-summary', 'Someone will be in touch with you shortly. If you\'ve been given an access code then feel free to try out the web app in the meantime.')
-    const link = element('a', 'action-button demo-app-link', 'Try the web app')
-    link.href = appUrl
+    const title = element('h2', 'support-form-title', copy.thanksTitle)
+    const body = element('p', 'article-summary', copy.thanks)
+    const link = element('a', 'action-button demo-app-link', copy.link.text)
+    link.href = copy.link.href
     link.target = '_blank'
     link.rel = 'noopener noreferrer'
     thanks.append(title, body, link)
+    if (copy.showAddress) {
+      const address = element('p', 'demo-app-address', 'The app’s address is ')
+      address.append(element('strong', '', copy.link.href), '.')
+      thanks.append(address)
+    }
     form.replaceWith(thanks)
     fallback.remove()
     thanks.focus({ preventScroll: true })
   }
-  if (!endpoint) status.textContent = 'Demo requests are currently unavailable. Please contact us by email.'
+  if (!endpoint) status.textContent = 'Requests are currently unavailable. Please contact us by email.'
   const timer = setInterval(refresh, 1000)
   refresh()
 
@@ -144,11 +264,14 @@ export function renderDemoPage(
     if (!endpoint || pending || cooldownUntil > Date.now()) return
     for (const { input, error, config } of fields) {
       const value = input.value.trim()
-      const invalid = !value || value.length > config.limit || (config.name === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
+      const invalid = (input.required && !value) || value.length > config.limit
+        || (config.name === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
       if (invalid) {
+        const label = config.name === 'message' ? apps[app].messageLabel : config.label
         error.textContent = config.name === 'email'
           ? 'Enter a valid email address of at most 254 characters.'
-          : config.kind === 'select' ? `Select a value for ${config.label}.` : `${config.label} is required (up to ${config.limit} characters).`
+          : config.kind === 'select' ? `Select a value for ${label}.`
+            : input.required ? `${label} is required (up to ${config.limit} characters).` : `${label} can be up to ${config.limit} characters.`
         input.setCustomValidity(error.textContent)
         input.setAttribute('aria-invalid', 'true')
         input.reportValidity()
@@ -156,20 +279,20 @@ export function renderDemoPage(
         return
       }
     }
+    const copy = apps[app]
     const v = Object.fromEntries(fields.map(({ input, config }) => [config.name, input.value.trim()]))
-    const subject = `Demo request: ${v.organization}`.slice(0, 160)
+    const subject = `${copy.subject}: ${v.organization}`.slice(0, 160)
     const description = [
+      `App: ${copy.name}`,
       `Name: ${v.firstName} ${v.lastName}`,
       `Email: ${v.email}`,
       `Organization: ${v.organization}`,
       `Job function: ${v.jobFunction}`,
-      `Country: ${v.country}`,
-      '',
-      'How can we help their library?',
-      v.message,
+      ...(v.message ? ['', copy.messageHeading, v.message] : []),
     ].join('\n')
+    const controls = [...fields.map(({ input }) => input), ...radios]
     pending = true
-    fields.forEach(({ input }) => { input.disabled = true })
+    controls.forEach(control => { control.disabled = true })
     form.setAttribute('aria-busy', 'true')
     status.textContent = 'Sending your request...'
     status.dataset.state = 'pending'
@@ -191,7 +314,8 @@ export function renderDemoPage(
         ? data as Record<string, unknown> : undefined
       if (response.status === 202 && result?.success === true && result.deliveryStatus === 'accepted') {
         cooldownUntil = Date.now() + 60000
-        showThanks()
+        if (copy === apps['book-clubs']) rememberBookClubAccess()
+        showThanks(copy)
       } else if (response.status === 429) {
         const retry = result?.retryAfter ?? response.headers.get('Retry-After')
         const seconds = typeof retry === 'number' || typeof retry === 'string' ? Number(retry) : NaN
@@ -209,7 +333,7 @@ export function renderDemoPage(
       clearTimeout(timeout)
       if (!disposed) {
         pending = false
-        fields.forEach(({ input }) => { input.disabled = false })
+        controls.forEach(control => { control.disabled = false })
         form.removeAttribute('aria-busy')
         refresh()
       }

@@ -8,7 +8,8 @@ import { renderHomePage } from './components/home'
 import { renderArticle, renderDocsIndex, renderSectionPage, showState } from './components/wiki-reader'
 import { renderSidebar } from './components/sidebar'
 import { renderSupportPage } from './components/support'
-import { renderDemoPage } from './components/demo'
+import { demoAppFromSearch, renderDemoPage } from './components/demo'
+import type { DemoApp } from './components/demo'
 import { renderBookClubsPage } from './components/book-clubs'
 import { bookClubsNavEnabled, setHeaderNav, setPageClasses, shellHtml, supportEnabled } from './components/shell'
 import { icon } from './components/ui'
@@ -52,6 +53,8 @@ const menuToggle = document.querySelector<HTMLButtonElement>('#menu-toggle')!
 const backdrop = document.querySelector<HTMLElement>('#backdrop')!
 let disposeSupport: (() => void) | undefined
 let disposeDemo: (() => void) | undefined
+/** The app the mounted demo page has chosen, kept in step with its radio cards. */
+let demoApp: DemoApp | undefined
 let disposeBookClubs: (() => void) | undefined
 let disposeHome: (() => void) | undefined
 let mountedHome: 'basic' | 'full' | undefined
@@ -163,8 +166,17 @@ function syncRoute(focus = false) {
     if (isDemo) {
       applyHead(pageMeta({ kind: 'demo' }, base))
       setHeaderNav(document, 'demo')
+      // A link to the demo page for the other app opens it afresh, with that app chosen.
+      const app = demoAppFromSearch(location.search)
+      if (disposeDemo && app !== demoApp) {
+        disposeDemo()
+        disposeDemo = undefined
+      }
       mounted = Boolean(disposeDemo)
-      if (!disposeDemo) disposeDemo = renderDemoPage(reader)
+      if (!disposeDemo) {
+        demoApp = app
+        disposeDemo = renderDemoPage(reader, { app, onAppChange: next => { demoApp = next } })
+      }
     } else if (isBookClubs) {
       applyHead(pageMeta({ kind: 'bookclubs', indexable: bookClubsNavEnabled }, base))
       setHeaderNav(document, 'bookclubs')

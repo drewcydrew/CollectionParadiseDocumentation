@@ -142,7 +142,7 @@ export function pageMeta(route: PageRoute, base = '/'): PageMeta {
     }
     case 'demo':
       return page(appPath('demo', base), `Request a demo | ${SITE_NAME}`,
-        'Request a demo of Collection Paradise, collection management software for public libraries. Tell us about your library and we will arrange a walkthrough.')
+        'Request a demo of Collection Paradise, collection management software for public libraries, or try Book Club Paradise, our app for library book clubs.')
     case 'bookclubs':
       return route.indexable
         ? page(appPath('book-clubs', base), `Book clubs | ${SITE_NAME}`, 'Book Club Paradise is an app for library book clubs from the makers of Collection Paradise: member preferences, meeting schedules and kit calendars.')

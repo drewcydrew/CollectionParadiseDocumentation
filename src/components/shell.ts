@@ -9,6 +9,7 @@ export const supportEnabled = false
 // sitemap and asks search engines not to index it.
 export const bookClubsNavEnabled = true
 export const appUrl = 'https://collectionparadise.app/'
+export const bookClubAppUrl = 'https://bookclubparadise.app/'
 export const CONTACT_EMAIL = 'contact@collectionparadise.com.au'
 
 export type HeaderPage = 'home' | 'docs' | 'support' | 'demo' | 'bookclubs'

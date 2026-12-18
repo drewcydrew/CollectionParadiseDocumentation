@@ -6,12 +6,13 @@ import { loopVideo, shotImage, sized } from './loop-video'
 import type { Shot } from './loop-video'
 import { element, icon } from './ui'
 import { appPath } from '../wiki'
+import { hasBookClubAccess } from './demo'
+import { bookClubAppUrl } from './shell'
 
 // Book Club Paradise is a lightweight sister app to Collection Paradise, so this page shares the
 // home page's layout (landing.ts) in its lighter tone, and closes by pointing back to Collection Paradise.
 // Pictures and silent loops are in public/book-clubs, cut from the promo video's recordings by
 // scripts/book-club-media.mjs, so they match the video.
-export const bookClubAppUrl = 'https://bookclubparadise.app/'
 
 type Chapter = LandingChapter & {
   device: 'phone' | 'tablet' | 'desk'
@@ -64,11 +65,16 @@ const chapters: Chapter[] = [
   },
 ]
 
+// Try app asks for the visitor's details first, on the demo page; once they have sent them, it opens the app.
 function appLink(): HTMLAnchorElement {
   const link = element('a', 'hero-btn primary-pill-btn', 'Try app')
-  link.href = bookClubAppUrl
-  link.target = '_blank'
-  link.rel = 'noopener noreferrer'
+  if (hasBookClubAccess()) {
+    link.href = bookClubAppUrl
+    link.target = '_blank'
+    link.rel = 'noopener noreferrer'
+  } else {
+    link.href = `${appPath('demo', import.meta.env.BASE_URL)}?app=book-clubs`
+  }
   link.insertAdjacentHTML('beforeend', ` ${icon(ArrowRight)}`)
   return link
 }
@@ -117,7 +123,7 @@ export function renderBookClubsPage(container: HTMLElement): () => void {
       : picture(still)),
     closing: {
       title: 'Made for book clubs. Ready when you are.',
-      text: 'Open the app, choose a library service and explore as a fictional demo member. Staff features need an administrator sign-in.',
+      text: 'Leave your details and you’ll get the app’s link straight away. Explore it as a fictional demo member; staff features need an administrator sign-in.',
       actions: [appLink()],
       partner: {
         eyebrow: 'Collection Paradise',

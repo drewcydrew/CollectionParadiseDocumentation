@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import content from '../public/documentation-content.json'
 import { adjacentEntry, articlePath, embedVideoUrl, headings, isBookClubsRoute, isDemoRoute, isHomeNewRoute, isHomeRoute, isSupportRoute, mediaUrl, mediaWidth, parseWiki, resolveRoute, richText, searchableText, searchSnippet } from './wiki'
 import { formatted } from './components/ui'
-import { renderDemoPage } from './components/demo'
+import { demoAppFromSearch, hasBookClubAccess, renderDemoPage } from './components/demo'
 import { renderBookClubsPage } from './components/book-clubs'
 import { renderSupportPage, supportEndpoint } from './components/support'
 import { renderHomePage } from './components/home'
@@ -306,11 +306,27 @@ describe('alternate full home page', () => {
 })
 
 describe('request a demo page', () => {
+  const endpoint = 'https://example.com/api/support-tickets/anonymous'
   const fill = (container: HTMLElement, name: string, value: string) => {
     const input = container.querySelector<HTMLInputElement>(`#demo-${name}`)!
     input.value = value
     input.dispatchEvent(new Event('input'))
   }
+  const fillDetails = (container: HTMLElement) => {
+    fill(container, 'firstName', 'Ada')
+    fill(container, 'lastName', 'Lovelace')
+    fill(container, 'email', 'ada@example.org')
+    fill(container, 'organization', 'Example Library')
+    fill(container, 'jobFunction', 'Librarian')
+  }
+  afterEach(() => {
+    localStorage.clear()
+    history.replaceState(null, '', '/')
+  })
+  it('reads the chosen app from the address', () => {
+    expect(demoAppFromSearch('?app=book-clubs')).toBe('book-clubs')
+    for (const search of ['', '?app=collection-paradise', '?app=other']) expect(demoAppFromSearch(search)).toBe('collection-paradise')
+  })
   it('recognizes only exact base-aware demo routes', () => {
     expect(isDemoRoute('/demo')).toBe(true)
     expect(isDemoRoute('/demo/')).toBe(true)
@@ -322,10 +338,13 @@ describe('request a demo page', () => {
     document.body.append(container)
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
-    const dispose = renderDemoPage(container, 'https://example.com/api/support-tickets/anonymous')
+    const dispose = renderDemoPage(container, { endpoint })
     try {
       expect(container.querySelector('h1')?.textContent).toBe('Request a demo')
-      for (const name of ['firstName', 'lastName', 'email', 'organization', 'jobFunction', 'country', 'message']) {
+      expect(container.querySelector<HTMLInputElement>('input[name="app"][value="collection-paradise"]')?.checked).toBe(true)
+      expect(container.querySelector('#demo-country')).toBeNull()
+      expect(container.querySelector('.demo-app-choice')?.getAttribute('aria-label')).toBe('Which app?')
+      for (const name of ['firstName', 'lastName', 'email', 'organization', 'jobFunction', 'message']) {
         expect(container.querySelector<HTMLInputElement>(`#demo-${name}`)?.required).toBe(true)
       }
       container.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
@@ -343,14 +362,9 @@ describe('request a demo page', () => {
     document.body.append(container)
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ success: true, deliveryStatus: 'accepted' }), { status: 202 }))
     vi.stubGlobal('fetch', fetchMock)
-    const dispose = renderDemoPage(container, 'https://example.com/api/support-tickets/anonymous')
+    const dispose = renderDemoPage(container, { endpoint })
     try {
-      fill(container, 'firstName', 'Ada')
-      fill(container, 'lastName', 'Lovelace')
-      fill(container, 'email', 'ada@example.org')
-      fill(container, 'organization', 'Example Library')
-      fill(container, 'jobFunction', 'Librarian')
-      fill(container, 'country', 'Australia')
+      fillDetails(container)
       fill(container, 'message', 'We would like to see the app.')
       container.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
       await vi.waitFor(() => expect(container.querySelector('.demo-thanks')).not.toBeNull())
@@ -358,13 +372,78 @@ describe('request a demo page', () => {
       expect(body.subject).toBe('Demo request: Example Library')
       expect(body.email).toBe('ada@example.org')
       expect(body.includeContactDetails).toBe(true)
+      expect(body.description).toContain('App: Collection Paradise')
       expect(body.description).toContain('Name: Ada Lovelace')
-      expect(body.description).toContain('Country: Australia')
+      expect(body.description).not.toContain('Country')
       expect(container.querySelector('.demo-thanks')?.textContent).toContain('Someone will be in touch with you shortly')
       expect(container.querySelector<HTMLAnchorElement>('.demo-app-link')?.href).toBe('https://collectionparadise.app/')
+      expect(hasBookClubAccess()).toBe(false)
     } finally {
       dispose()
       vi.unstubAllGlobals()
+      container.remove()
+    }
+  })
+  it('gives the Book Club Paradise link once the details are sent, with the message optional', async () => {
+    const container = document.createElement('div')
+    document.body.append(container)
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ success: true, deliveryStatus: 'accepted' }), { status: 202 }))
+    vi.stubGlobal('fetch', fetchMock)
+    // The request in the previous test starts a one-minute wait before another can be sent.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(Date.now() + 120000)
+    const dispose = renderDemoPage(container, { app: 'book-clubs', endpoint })
+    try {
+      expect(container.querySelector('h1')?.textContent).toBe('Try Book Club Paradise')
+      expect(container.querySelector<HTMLInputElement>('input[name="app"][value="book-clubs"]')?.checked).toBe(true)
+      expect(container.querySelector<HTMLTextAreaElement>('#demo-message')?.required).toBe(false)
+      fillDetails(container)
+      container.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
+      await vi.waitFor(() => expect(container.querySelector('.demo-thanks')).not.toBeNull())
+      const body = JSON.parse(fetchMock.mock.calls[0][1].body)
+      expect(body.subject).toBe('Book Club Paradise access: Example Library')
+      expect(body.description).toContain('App: Book Club Paradise')
+      expect(body.description).not.toContain('like us to know')
+      const link = container.querySelector<HTMLAnchorElement>('.demo-app-link')!
+      expect(container.querySelector('.demo-thanks')?.textContent).toContain('start exploring Book Club Paradise straight away')
+      expect(container.querySelector('.demo-thanks')?.textContent).toContain('will also be in touch')
+      expect(link.textContent).toBe('Open Book Club Paradise')
+      expect(link.href).toBe('https://bookclubparadise.app/')
+      expect(link.target).toBe('_blank')
+      expect(container.querySelector('.demo-app-address')?.textContent).toContain('https://bookclubparadise.app/')
+      expect(hasBookClubAccess()).toBe(true)
+    } finally {
+      dispose()
+      vi.useRealTimers()
+      vi.unstubAllGlobals()
+      container.remove()
+    }
+  })
+  it('switches app from the cards, keeping what was typed and updating the address', () => {
+    const container = document.createElement('div')
+    document.body.append(container)
+    const changes: string[] = []
+    const dispose = renderDemoPage(container, { endpoint, onAppChange: app => changes.push(app) })
+    try {
+      fill(container, 'firstName', 'Ada')
+      const pick = (value: string) => {
+        const radio = container.querySelector<HTMLInputElement>(`input[name="app"][value="${value}"]`)!
+        radio.checked = true
+        radio.dispatchEvent(new Event('change'))
+      }
+      pick('book-clubs')
+      expect(container.querySelector('h1')?.textContent).toBe('Try Book Club Paradise')
+      expect(container.querySelector<HTMLTextAreaElement>('#demo-message')?.required).toBe(false)
+      expect(container.querySelector('label[for="demo-message"]')?.textContent).toContain('Anything you’d like us to know?')
+      expect(location.search).toBe('?app=book-clubs')
+      pick('collection-paradise')
+      expect(container.querySelector('h1')?.textContent).toBe('Request a demo')
+      expect(container.querySelector<HTMLTextAreaElement>('#demo-message')?.required).toBe(true)
+      expect(location.search).toBe('')
+      expect(container.querySelector<HTMLInputElement>('#demo-firstName')?.value).toBe('Ada')
+      expect(changes).toEqual(['book-clubs', 'collection-paradise'])
+    } finally {
+      dispose()
       container.remove()
     }
   })
@@ -493,7 +572,8 @@ describe('book clubs page', () => {
     for (const path of ['/book-clubs/extra', '/bookclubs', '/docs/book-clubs']) expect(isBookClubsRoute(path)).toBe(false)
   })
 
-  it('presents the sister app in the lighter layout, with only the Try app links leaving the site', () => {
+  it('presents the sister app in the lighter layout, with Try app asking for details first', () => {
+    localStorage.clear()
     const container = document.createElement('div')
     const dispose = renderBookClubsPage(container)
     expect(container.querySelector('h1#article-title')?.textContent).toBe('Run book clubs without the spreadsheets.')
@@ -508,12 +588,9 @@ describe('book clubs page', () => {
     expect(container.textContent).not.toMatch(/\bfree\b/i)
     expect(container.querySelector('.hero-eyebrow')?.textContent).toContain('From the makers of Collection Paradise')
     expect(container.querySelectorAll('.hm-feature-link')).toHaveLength(0)
-    const links = [...container.querySelectorAll<HTMLAnchorElement>('a[target="_blank"]')]
-    expect(links.map(link => link.textContent?.trim())).toEqual(['Try app', 'Try app'])
-    for (const link of links) {
-      expect(link.href).toBe('https://bookclubparadise.app/')
-      expect(link.rel).toContain('noopener')
-    }
+    const tryLinks = [...container.querySelectorAll<HTMLAnchorElement>('a')].filter(link => link.textContent?.trim() === 'Try app')
+    expect(tryLinks.map(link => link.getAttribute('href'))).toEqual(['/demo?app=book-clubs', '/demo?app=book-clubs'])
+    expect(container.querySelectorAll('a[target="_blank"]')).toHaveLength(0)
     const partner = container.querySelector('.hm-cta-panel.is-partner')!
     expect(Array.from(partner.querySelectorAll('a'), link => [link.textContent, link.getAttribute('href')])).toEqual([['Explore Collection Paradise', '/'], ['Request a demo', '/demo']])
     for (const img of container.querySelectorAll('img')) expect(img.alt).toBeTruthy()
@@ -526,6 +603,23 @@ describe('book clubs page', () => {
     expect(promo?.title).toBe('Book Club Paradise Promo')
     expect(container.querySelectorAll('.bc-video-toggle[aria-label]')).toHaveLength(3)
     dispose()
+  })
+
+  it('opens the app directly from Try app once this browser has sent its details', () => {
+    localStorage.setItem('bcp-access', '1')
+    const container = document.createElement('div')
+    const dispose = renderBookClubsPage(container)
+    try {
+      const links = [...container.querySelectorAll<HTMLAnchorElement>('a[target="_blank"]')]
+      expect(links.map(link => link.textContent?.trim())).toEqual(['Try app', 'Try app'])
+      for (const link of links) {
+        expect(link.href).toBe('https://bookclubparadise.app/')
+        expect(link.rel).toContain('noopener')
+      }
+    } finally {
+      dispose()
+      localStorage.clear()
+    }
   })
 })
 
