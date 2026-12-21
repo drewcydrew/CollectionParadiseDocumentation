@@ -617,7 +617,7 @@ test('basic home introduces the app and navigates to documentation', async ({ pa
   page.on('pageerror', error => errors.push(error.message))
   page.on('request', request => { if (request.url().includes('/api/auth')) authRequests.push(request.url()) })
   await page.goto('/')
-  await expect(page.locator('h1')).toHaveText('Smarter collection decisions, powered by evidence.')
+  await expect(page.locator('h1')).toHaveText('Know what to weed, move, promote and buy')
   await expect(page.locator('.home-hero-card')).toBeVisible()
   await expect(page.locator('.home-announcement')).toHaveCount(0)
   await expect(page.locator('.hero-text-link')).toHaveCount(0)
@@ -657,7 +657,7 @@ test('basic home introduces the app and navigates to documentation', async ({ pa
   await page.goForward()
   await expect(page.locator('.hm-intro')).toBeVisible()
   await page.reload()
-  await expect(page.locator('h1')).toHaveText('Smarter collection decisions, powered by evidence.')
+  await expect(page.locator('h1')).toHaveText('Know what to weed, move, promote and buy')
   expect(errors).toEqual([])
   expect(authRequests).toEqual([])
 })
@@ -770,7 +770,7 @@ test('basic home remains informative when documentation fails to load', async ({
   const response = page.waitForResponse('**/documentation-content.json')
   await page.goto('/')
   await response
-  await expect(page.locator('h1')).toHaveText('Smarter collection decisions, powered by evidence.')
+  await expect(page.locator('h1')).toHaveText('Know what to weed, move, promote and buy')
   await expect(page.locator('.hm-feature-row')).toHaveCount(8)
   await page.getByRole('link', { name: 'Explore the documentation' }).click()
   await expect(page.locator('h1')).toHaveText('Unable to load documentation')
@@ -951,7 +951,7 @@ test.describe('pre-rendered pages without JavaScript', () => {
 
   test('serve real content, titles, descriptions and canonical links', async ({ page }) => {
     const entry = parseWiki(content).entries.find(entry => articlePath(entry) === cultivate)!
-    for (const [path, heading] of [['/', 'Smarter collection decisions, powered by evidence.'], ['/docs', 'Documentation'], [cultivate, entry.article.title]]) {
+    for (const [path, heading] of [['/', 'Know what to weed, move, promote and buy'], ['/docs', 'Documentation'], [cultivate, entry.article.title]]) {
       const response = await page.goto(path)
       expect(response?.status(), path).toBe(200)
       await expect(page.locator('h1')).toHaveText(heading)

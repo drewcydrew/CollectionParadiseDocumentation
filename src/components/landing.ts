@@ -44,12 +44,6 @@ export interface LandingOptions<Chapter extends LandingChapter> {
 /** A tablet, a phone, or the web app in a browser window. */
 export function deviceFrame(device: 'tablet' | 'phone' | 'desk', media: HTMLElement): HTMLElement {
   const frame = element('div', `hm-device is-${device}`)
-  if (device === 'desk') {
-    const bar = element('div', 'hm-device-bar')
-    bar.setAttribute('aria-hidden', 'true')
-    bar.append(element('span'), element('span'), element('span'))
-    frame.append(bar)
-  }
   frame.append(media)
   return frame
 }

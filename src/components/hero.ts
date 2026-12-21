@@ -1,4 +1,4 @@
-import { Play, Sparkles } from 'lucide'
+import { Play } from 'lucide'
 import { appPath, mediaUrl } from '../wiki'
 import { element, icon } from './ui'
 
@@ -19,7 +19,7 @@ export function renderAnnouncement({ base }: Pick<HeroOptions, 'base'>): HTMLEle
   announcement.href = appPath('docs/harvesting/harvest-screen', base)
   announcement.setAttribute('aria-label', 'New feature announcement: Mobile floor harvesting')
   announcement.innerHTML = `
-    <span class="announcement-badge">${icon(Sparkles)} New</span>
+    <span class="announcement-badge">New</span>
     <span class="announcement-text">On the floor and at the shelf — mobile barcode scanning & audits are live.</span>
     <span class="announcement-link">See what it can do <span aria-hidden="true">&rarr;</span></span>
   `
@@ -44,7 +44,7 @@ export function heroLayout({ badge, eyebrow: eyebrowText, title: titleText, lead
   const body = element('div', 'hero-card-body')
   const eyebrow = element('div', 'hero-eyebrow')
   if (badge) eyebrow.append(element('span', 'hero-badge', badge), ` ${eyebrowText}`)
-  else eyebrow.append(element('span', 'eyebrow-dot'), ` ${eyebrowText}`)
+  else eyebrow.append(eyebrowText)
   const title = element('h1', 'home-hero-title', titleText)
   title.id = 'article-title'
   title.tabIndex = -1
@@ -92,8 +92,8 @@ export function renderHeroCard({ base, mediaBase = '', showFindSolution = false,
   image.height = 650
 
   return heroLayout({
-    eyebrow: 'Collection management platform',
-    title: 'Smarter collection decisions, powered by evidence.',
+    eyebrow: 'Designed by librarians',
+    title: 'Know what to weed, move, promote and buy',
     lead: lead ?? 'Collection Paradise helps libraries explore their circulation and catalogue data to come up with clear, practical recommendations to weed, transfer, and promote titles — so teams act with confidence, not guesswork.',
     actions,
     visual: image,

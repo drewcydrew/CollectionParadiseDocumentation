@@ -21,10 +21,10 @@ const promo = {
   length: 344,
 }
 
-const heroLead = 'Collection Paradise turns your library’s circulation and catalogue data into clear next steps: what to weed, what to move, what to promote and what to buy.'
+const heroLead = 'Collection Paradise reads your circulation and catalogue data and turns it into lists you can act on, on the web and on your phone.'
 
 const intro = {
-  title: 'Thousands of items.\nWhich ones need you today?',
+  title: 'From the weeding list to the order list',
   lead: 'Collection Paradise shows you, from what to weed this week to what to buy next.',
 }
 
@@ -42,7 +42,7 @@ type Chapter = LandingChapter & {
 const chapters: Chapter[] = [
   {
     name: 'Cultivate', start: 17.3,
-    title: 'Find what to weed or move, in a few taps',
+    title: 'Build a weeding or transfer list with a slider',
     description: 'Pick a library and its collections, then drag a slider. Every chart redraws as you go, so worn, old and idle stock stands out, ready to save as a list.',
     link: { text: 'Learn about Cultivate', path: 'docs/cultivation/cultivate-screen' },
     media: 'cultivate', device: 'tablet',
@@ -74,7 +74,7 @@ const chapters: Chapter[] = [
   },
   {
     name: 'Export', start: 190.1,
-    title: 'One list, every format',
+    title: 'Send a list as a spreadsheet, worksheet or web gallery',
     description: 'Send a spreadsheet to colleagues, print a worksheet for the floor, or put a cover gallery on your website.',
     link: { text: 'Learn about Export', path: 'docs/harvesting/exporting' },
     media: 'export', device: 'tablet',
@@ -82,7 +82,7 @@ const chapters: Chapter[] = [
   },
   {
     name: 'Targets', start: 217,
-    title: 'See collection health at a glance',
+    title: 'See which collections are over their weeding targets',
     description: 'Set limits for worn, old and inactive items, and see which libraries and collections are over target. Save the problem items as a list and get to work.',
     link: { text: 'Learn about Targets', path: 'docs/analysis/targets-screen' },
     media: 'targets', device: 'desk',
@@ -98,7 +98,7 @@ const chapters: Chapter[] = [
   },
   {
     name: 'Acquisitions', start: 297.7,
-    title: 'Know what to buy next',
+    title: 'Check holdings and cost before you order',
     description: 'Start from a ready-made list or paste your own. See what your branches already hold and what the rest will cost, updated as you change it.',
     link: { text: 'Learn about Acquisitions', path: 'docs/cultivation/acquisition' },
     media: 'acquisitions', device: 'desk',
@@ -107,7 +107,7 @@ const chapters: Chapter[] = [
 ]
 
 const closing = {
-  title: 'Managing collections, made delightful.',
+  title: 'Book a demo for your library team',
   text: 'See what Collection Paradise could do for your library.',
 }
 
