@@ -1,4 +1,4 @@
-﻿@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&display=swap');
+﻿@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700;800&family=Schibsted+Grotesk:wght@600;700&display=swap');
 
 /* Brand colours, from the Collection Paradise logo: teal and yellow lead; purple and red support. */
 :root {
@@ -10,7 +10,7 @@
   --font-body: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
   --radius: 4px;
   --radius-card: 8px;
-  --font-display: var(--font-body);
+  --font-display: 'Schibsted Grotesk', var(--font-body);
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.6;
@@ -60,7 +60,7 @@ button, a { touch-action: manipulation; }
 button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 [hidden] { display: none !important; }
 svg { flex: 0 0 auto; vertical-align: middle; }
-h1, h2, h3, h4, h5, h6 { color: var(--heading); line-height: 1.25; overflow-wrap: anywhere; }
+h1, h2, h3, h4, h5, h6 { font-family: var(--font-display); color: var(--heading); line-height: 1.25; overflow-wrap: anywhere; }
 .site-header { min-height: var(--header-height); position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 32px; border-bottom: 1px solid var(--border); background: var(--background); }
 .header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .brand { display: flex; align-items: center; gap: 12px; color: var(--heading); text-decoration: none; font-weight: 700; line-height: 1.25; font-size: 18px; }
