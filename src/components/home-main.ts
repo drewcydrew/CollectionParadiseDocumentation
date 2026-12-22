@@ -5,14 +5,23 @@ import { renderHeroCard } from './hero'
 import { deviceFrame, renderLanding } from './landing'
 import type { LandingChapter } from './landing'
 import { loopVideo } from './loop-video'
+import { inlineVideo } from './inline-video'
 
 export interface MainHomeOptions {
   base: string
   mediaBase: string
 }
 
-// The video is hosted on Vimeo; to replace it, change src to the new video's player URL (including its h= key),
-// then check each chapter's start time below.
+// Two videos, both on Vimeo. The short overview is embedded in the hero, showing its Vimeo cover; the full demo opens
+// in a pop-up, from the hero's "Watch the full demo" and from each section at its chapter. To replace the overview,
+// change src (including its h= key).
+const overview = {
+  src: 'https://player.vimeo.com/video/1256906062?h=1bfa8ddb02&autopause=0',
+  title: 'Collection Paradise overview',
+}
+
+// To replace the full demo, change src to the new video's player URL (including its h= key), then check each
+// chapter's start time below.
 const promo = {
   src: 'https://player.vimeo.com/video/1255642951?h=a6fe6c057d&autopause=0',
   title: 'Collection Paradise Demonstration',
@@ -120,9 +129,10 @@ function pillLink(className: string, text: string, href: string): HTMLAnchorElem
 }
 
 export function renderMainHome(container: HTMLElement, { base, mediaBase }: MainHomeOptions): () => void {
-  return renderLanding(container, {
+  const heroVideo = inlineVideo(overview)
+  const dispose = renderLanding(container, {
     video: promo,
-    hero: (onWatchDemo, demoLength) => renderHeroCard({ base, mediaBase, lead: heroLead, onWatchDemo, demoLength }),
+    hero: (onWatchDemo, demoLength) => renderHeroCard({ base, mediaBase, lead: heroLead, onWatchDemo, demoLength, visual: heroVideo.element }),
     intro,
     chapters,
     chapterLink: ({ link: { text, path } }) => {
@@ -144,4 +154,8 @@ export function renderMainHome(container: HTMLElement, { base, mediaBase }: Main
       ],
     },
   })
+  return () => {
+    heroVideo.dispose()
+    dispose()
+  }
 }

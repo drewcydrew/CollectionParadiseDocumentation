@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide'
-import { heroLayout, watchButton } from './hero'
+import { heroLayout } from './hero'
+import { inlineVideo } from './inline-video'
 import { deviceFrame, renderLanding } from './landing'
 import type { LandingChapter } from './landing'
 import { loopVideo, shotImage, sized } from './loop-video'
@@ -24,19 +25,15 @@ type Chapter = LandingChapter & {
 
 const shot = (file: string, width: number, height: number, alt: string): Shot => ({ src: `book-clubs/${file}`, width, height, alt })
 
-// The video is hosted on Vimeo; to replace it, change src to the new video's player URL (including its h= key),
-// then check each chapter's start time below.
+// The one video, hosted on Vimeo. It is embedded in the hero, showing its Vimeo cover, and each section's "Watch this
+// part" opens it in a pop-up at that part. To replace it, change src (including its h= key) and length, then check
+// each chapter's start time below.
 const promo = {
   src: 'https://player.vimeo.com/video/1255738542?h=18be50d573&autopause=0',
   title: 'Book Club Paradise Promo',
   heading: 'Book Club Paradise overview',
-  /** In seconds, for the "Watch the overview" button. */
-  length: 125,
-}
-
-const heroShots = {
-  desk: shot('schedule-grid.webp', 1280, 800, 'A year of book-club meetings on one screen: a row of book covers for each club, one for every month.'),
-  phone: shot('member-schedule.webp', 780, 1688, 'A member’s schedule on a phone, with the year’s first and next meetings and a calendar marking pickup, meeting and return dates.'),
+  /** In seconds, as Vimeo gives it. */
+  length: 119,
 }
 
 // One section per part of the video, in the same order. This list makes the sections, the links to them and the
@@ -85,33 +82,26 @@ function siteLink(className: string, text: string, path: string): HTMLAnchorElem
   return link
 }
 
-function picture(item: Shot, eager = false): HTMLElement {
+function picture(item: Shot): HTMLElement {
   const screen = element('div', 'hm-screen')
   sized(screen, item)
-  const img = shotImage(item)
-  if (eager) img.loading = 'eager'
-  screen.append(img)
+  screen.append(shotImage(item))
   return screen
 }
 
-function heroDevices(): HTMLElement {
-  const devices = element('div', 'hm-hero-devices')
-  devices.append(deviceFrame('desk', picture(heroShots.desk, true)), deviceFrame('phone', picture(heroShots.phone, true)))
-  return devices
-}
-
 export function renderBookClubsPage(container: HTMLElement): () => void {
-  return renderLanding(container, {
+  const heroVideo = inlineVideo(promo)
+  const dispose = renderLanding(container, {
     className: 'book-clubs-page',
     tone: 'light',
     video: promo,
-    hero: (watch, length) => heroLayout({
+    hero: () => heroLayout({
       eyebrow: 'From the makers of Collection Paradise',
       title: 'Run book clubs without the spreadsheets.',
       lead: 'Book Club Paradise is a lightweight app for library book clubs. Members rank what they’d like to read, and staff plan the year’s meetings and keep every kit moving.',
-      actions: [appLink(), watchButton(`Watch the overview · ${length}`, watch)],
+      actions: [appLink()],
       note: 'Made for library staff. Explore it now with fictional demo data.',
-      visual: heroDevices(),
+      visual: heroVideo.element,
     }),
     intro: {
       title: 'From reading choices to returned kits',
@@ -140,4 +130,8 @@ export function renderBookClubsPage(container: HTMLElement): () => void {
       ],
     },
   })
+  return () => {
+    heroVideo.dispose()
+    dispose()
+  }
 }

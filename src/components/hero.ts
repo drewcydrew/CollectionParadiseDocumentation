@@ -12,6 +12,8 @@ export interface HeroOptions {
   onWatchDemo?: (opener: HTMLElement) => void
   /** The demo's length, shown on that button, such as 5:44. */
   demoLength?: string
+  /** Replaces the picture of the app on every device. */
+  visual?: HTMLElement
 }
 
 export function renderAnnouncement({ base }: Pick<HeroOptions, 'base'>): HTMLElement {
@@ -69,11 +71,11 @@ export function watchButton(label: string, onClick: (opener: HTMLElement) => voi
   return watch
 }
 
-export function renderHeroCard({ base, mediaBase = '', showFindSolution = false, lead, onWatchDemo, demoLength }: HeroOptions): HTMLElement {
+export function renderHeroCard({ base, mediaBase = '', showFindSolution = false, lead, onWatchDemo, demoLength, visual }: HeroOptions): HTMLElement {
   const demoCta = element('a', `hero-btn ${onWatchDemo ? 'primary' : 'outline'}-pill-btn`, 'Request a demo')
   demoCta.href = appPath('demo', base)
   const actions: HTMLElement[] = [demoCta]
-  if (onWatchDemo) actions.push(watchButton(demoLength ? `Watch the demo · ${demoLength}` : 'Watch the demo', onWatchDemo))
+  if (onWatchDemo) actions.push(watchButton(demoLength ? `Watch the full demo · ${demoLength}` : 'Watch the full demo', onWatchDemo))
   if (showFindSolution) {
     const quickJump = element('a', 'hero-text-link', 'Find your solution')
     quickJump.href = '#core-workflows'
@@ -84,18 +86,21 @@ export function renderHeroCard({ base, mediaBase = '', showFindSolution = false,
     actions.push(quickJump)
   }
 
+  return heroLayout({
+    eyebrow: 'Designed by librarians',
+    title: 'Know what to weed, move, promote and buy',
+    lead: lead ?? 'Collection Paradise helps libraries explore their circulation and catalogue data to come up with clear, practical recommendations to weed, transfer, and promote titles — so teams act with confidence, not guesswork.',
+    actions,
+    visual: visual ?? devicesImage(base, mediaBase),
+  })
+}
+
+function devicesImage(base: string, mediaBase: string): HTMLImageElement {
   const image = element('img', 'hero-card-img')
   image.src = mediaUrl('/docs-images/crossplatformimageharvest.png', base, mediaBase)
   image.alt = 'Collection Paradise available on web, iOS, and Android devices'
   image.decoding = 'async'
   image.width = 1024
   image.height = 650
-
-  return heroLayout({
-    eyebrow: 'Designed by librarians',
-    title: 'Know what to weed, move, promote and buy',
-    lead: lead ?? 'Collection Paradise helps libraries explore their circulation and catalogue data to come up with clear, practical recommendations to weed, transfer, and promote titles — so teams act with confidence, not guesswork.',
-    actions,
-    visual: image,
-  })
+  return image
 }

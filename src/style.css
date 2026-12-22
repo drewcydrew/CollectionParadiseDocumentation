@@ -279,6 +279,9 @@ h2:hover .heading-anchor, h3:hover .heading-anchor, .heading-anchor:focus-visibl
 .hero-card-body { position: relative; z-index: 2; padding: 52px 0 52px 48px; color: #ffffff; }
 .hero-card-visual { position: relative; z-index: 1; padding: 28px 32px 28px 0; }
 .hero-card-img { display: block; width: 100%; height: auto; }
+/* A Vimeo video embedded in place, such as the home page's overview. */
+.inline-video { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius-card); background: #0a4d52; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22), 0 18px 48px rgba(4, 20, 24, 0.38); }
+.inline-video iframe { display: block; width: 100%; height: 100%; border: 0; }
 .hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--brand-yellow); margin-bottom: 16px; }
 .home-hero-card .home-hero-title { font-family: var(--font-display); letter-spacing: -0.01em; font-weight: 700; font-size: 42px; line-height: 1.14; margin: 0 0 18px; color: #ffffff; }
 .home-hero-card .home-hero-lead { font-size: 16px; line-height: 1.7; color: #eaf3f3; margin: 0 0 32px; max-width: 58ch; }
@@ -518,10 +521,6 @@ html.has-video-dialog { overflow: hidden; }
 .hm-device.is-phone .hm-screen { border-radius: 27px; }
 :root[data-theme='dark'] .hm-device.is-phone { box-shadow: 0 0 0 1px #485457; }
 .hm-screen { width: 100%; overflow: hidden; background: var(--surface); }
-/* A browser window with a phone in front of its corner, for the hero. */
-.hm-hero-devices { position: relative; width: 100%; max-width: 760px; margin: 0 0 0 auto; padding: 0 5% 7% 0; box-sizing: border-box; }
-.hm-hero-devices .is-phone { position: absolute; right: 0; bottom: 0; width: 24%; padding: 4px; border-radius: clamp(14px, 1.7vw, 24px); }
-.hm-hero-devices .is-phone .hm-screen { border-radius: clamp(10px, 1.45vw, 20px); }
 .hm-cta { display: grid; justify-items: center; gap: 14px; padding: var(--space-band) 0; text-align: center; }
 .hm-cta-panels { display: grid; justify-items: center; gap: 20px; width: 100%; }
 .hm-cta-panel { display: grid; justify-items: center; align-content: start; gap: 14px; }
@@ -567,7 +566,7 @@ html.has-video-dialog { overflow: hidden; }
 }
 .landing-light .hero-card-body { padding: 44px 0; }
 .landing-light .hero-card-visual { padding: 28px 0; }
-.landing-light .hm-hero-devices { max-width: 600px; }
+.landing-light .inline-video { box-shadow: 0 0 0 1px var(--border), 0 14px 36px rgba(4, 20, 24, 0.18); }
 .landing-light .hero-eyebrow { color: var(--accent); }
 .landing-light .home-hero-card .home-hero-title { color: var(--heading); font-size: clamp(30px, 3vw, 40px); }
 .landing-light .home-hero-card .home-hero-lead, .landing-light .hero-note { color: var(--muted); }

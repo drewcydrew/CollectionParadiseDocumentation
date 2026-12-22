@@ -8,6 +8,9 @@ export interface VimeoPlayer {
   dispose(): void
 }
 
+/** Every player on the page, so that starting one pauses the others. */
+const players = new Set<VimeoPlayer>()
+
 // Vimeo's postMessage API, which is all that jumping to a chapter needs. Call before the iframe is added to the page.
 export function vimeoPlayer(frame: HTMLIFrameElement): VimeoPlayer {
   let ready = false
@@ -28,8 +31,11 @@ export function vimeoPlayer(frame: HTMLIFrameElement): VimeoPlayer {
     pending = undefined
   }
   window.addEventListener('message', onMessage)
-  return {
+  // So a player started from Vimeo's own controls can still be paused from here.
+  frame.addEventListener('load', () => { if (!ready) send('ping') })
+  const player: VimeoPlayer = {
     playFrom(seconds) {
+      for (const other of players) if (other !== player) other.pause()
       if (ready) return play(seconds)
       pending = seconds
       frame.loading = 'eager'
@@ -39,6 +45,11 @@ export function vimeoPlayer(frame: HTMLIFrameElement): VimeoPlayer {
       pending = undefined
       if (ready) send('pause')
     },
-    dispose: () => window.removeEventListener('message', onMessage),
+    dispose() {
+      players.delete(player)
+      window.removeEventListener('message', onMessage)
+    },
   }
+  players.add(player)
+  return player
 }
