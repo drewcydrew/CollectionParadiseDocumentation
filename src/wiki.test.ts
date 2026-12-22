@@ -138,10 +138,10 @@ describe('home introduction', () => {
     expect(container.querySelectorAll('h2')).toHaveLength(3)
     expect(container.querySelectorAll('.hm-feature-row')).toHaveLength(8)
     expect(container.textContent).not.toContain('Using this guide')
-    // The full demo only loads when it is asked for.
-    expect(container.querySelector('dialog.hm-player iframe')).toBeNull()
+    // The video only loads when it is asked for.
+    expect(container.querySelector('iframe')).toBeNull()
     const watch = container.querySelector<HTMLButtonElement>('.home-hero-card button.hero-btn')!
-    expect(watch.textContent).toContain('Watch the full demo · 5:44')
+    expect(watch.textContent).toContain('Watch the demo · 5:44')
     watch.click()
     const dialog = container.querySelector<HTMLDialogElement>('dialog.hm-player')!
     expect(dialog.open).toBe(true)
@@ -151,8 +151,7 @@ describe('home introduction', () => {
     expect(player?.title).toBe('Collection Paradise Demonstration')
     dialog.querySelector<HTMLButtonElement>('.hm-player-close')!.click()
     expect(dialog.open).toBe(false)
-    // The hero embeds the overview video, not the picture of the app on every device.
-    expect(container.querySelector('.hero-card-img')).toBeNull()
+    expect(container.querySelector('.hero-card-img')?.getAttribute('src')).toBe('/docs-images/crossplatformimageharvest.png')
     expect(container.textContent).not.toContain('On web and mobile')
     expect(container.querySelector('.home-coming-soon, .home-trust-section, .home-metrics-section, .home-features, .home-bottom-cta, .home-story-section')).toBeNull()
     expect(container.textContent).not.toContain('under construction')
@@ -208,30 +207,14 @@ describe('home introduction', () => {
       container.remove()
     }
   })
-  it('embeds the overview in the hero, and pauses it when the full demo starts', () => {
-    const container = document.createElement('div')
-    document.body.append(container)
-    const dispose = renderHomePage(container, { base: '/', mediaBase: '' })
-    try {
-      const frame = container.querySelector<HTMLIFrameElement>('.home-hero-card .inline-video iframe')!
-      expect(frame.getAttribute('src')).toBe('https://player.vimeo.com/video/1256906062?h=1bfa8ddb02&autopause=0')
-      expect(frame.title).toBe('Collection Paradise overview')
-      const sent: unknown[] = []
-      frame.contentWindow!.postMessage = ((message: string) => { sent.push(JSON.parse(message)) }) as Window['postMessage']
-      window.dispatchEvent(new MessageEvent('message', { origin: 'https://player.vimeo.com', source: frame.contentWindow, data: JSON.stringify({ event: 'ready' }) }))
-      container.querySelector<HTMLButtonElement>('.home-hero-card button.hero-btn')!.click()
-      expect(sent).toEqual([{ method: 'pause' }])
-    } finally {
-      dispose()
-      container.remove()
-    }
-  })
   it('preserves base-aware documentation links and media overrides', () => {
     const container = document.createElement('div')
     renderHomePage(container, { base: '/wiki/', mediaBase: 'https://cdn.example.com/media' })
+    expect(container.querySelector('.hero-card-img')?.getAttribute('src')).toBe('https://cdn.example.com/media/crossplatformimageharvest.png')
     const links = Array.from(container.querySelectorAll<HTMLAnchorElement>('a[href^="/wiki/"]'), link => link.getAttribute('href'))
     expect(links).toEqual(['/wiki/demo', '/wiki/docs/cultivation/cultivate-screen', '/wiki/docs/harvesting/harvest-screen', '/wiki/docs/cultivation/physical-displays', '/wiki/docs/harvesting/social-tiles', '/wiki/docs/harvesting/exporting', '/wiki/docs/analysis/targets-screen', '/wiki/docs/analysis/analysis-screen', '/wiki/docs/cultivation/acquisition', '/wiki/demo', '/wiki/docs'])
     renderHomePage(container, { base: '/wiki/', mediaBase: '' })
+    expect(container.querySelector('.hero-card-img')?.getAttribute('src')).toBe('/wiki/docs-images/crossplatformimageharvest.png')
     expect(container.querySelectorAll('h1')).toHaveLength(1)
   })
 })
