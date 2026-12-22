@@ -135,10 +135,22 @@ export function renderDemoPage(container: HTMLElement, {
   form.noValidate = true
   form.autocomplete = 'off'
 
-  // Checkboxes, so a visitor can ask about both apps; at least one always stays ticked.
+  // Checkboxes, though most visitors want one app: a click or tap switches to that card's app, and pressing and
+  // holding a card (or Shift/Ctrl/Cmd-clicking it) adds or removes it, so both can be chosen. From the keyboard,
+  // Space ticks and unticks as on any checkbox. At least one app always stays chosen.
   const choice = element('fieldset', 'demo-app-choice')
-  const hint = element('legend', 'demo-app-hint', 'Choose one or both')
+  const hint = element('legend', 'demo-app-hint', 'Press and hold to choose both')
   const options = element('div', 'demo-app-options')
+  /** Whether the next click on a box comes from a pointer, rather than the keyboard. */
+  let pointerClick = false
+  /** Set once a press has been held long enough, so the click that ends it does nothing more. */
+  let held = false
+  let holdTimer: ReturnType<typeof setTimeout> | undefined
+  let holdStart = { x: 0, y: 0 }
+  const cancelHold = () => {
+    clearTimeout(holdTimer)
+    holdTimer = undefined
+  }
   const boxes = cardApps.map(value => {
     const option = element('label', 'demo-app-option')
     const box = element('input')
@@ -146,25 +158,64 @@ export function renderDemoPage(container: HTMLElement, {
     box.name = 'app'
     box.value = value
     box.checked = app === value || app === 'both'
-    box.addEventListener('change', () => {
-      const ticked = boxes.filter(other => other.checked).map(other => other.value as DemoApp)
-      if (!ticked.length) {
-        box.checked = true
+    option.addEventListener('pointerdown', event => {
+      if (event.button > 0 || box.disabled) return
+      pointerClick = true
+      held = false
+      holdStart = { x: event.clientX, y: event.clientY }
+      cancelHold()
+      holdTimer = setTimeout(() => {
+        holdTimer = undefined
+        held = true
+        toggle(value)
+      }, 500)
+    })
+    option.addEventListener('pointermove', event => {
+      if (holdTimer && Math.hypot(event.clientX - holdStart.x, event.clientY - holdStart.y) > 10) cancelHold()
+    })
+    for (const type of ['pointerup', 'pointerleave', 'pointercancel']) option.addEventListener(type, cancelHold)
+    // Holding a card on a touch screen would otherwise open the browser's menu.
+    option.addEventListener('contextmenu', event => {
+      if (holdTimer || held) event.preventDefault()
+    })
+    box.addEventListener('keydown', () => {
+      pointerClick = false
+      held = false
+    })
+    box.addEventListener('click', event => {
+      const fromPointer = pointerClick
+      pointerClick = false
+      if (held) {
+        held = false
+        event.preventDefault()
         return
       }
-      app = ticked.length > 1 ? 'both' : ticked[0]
-      const url = new URL(location.href)
-      if (app === 'collection-paradise') url.searchParams.delete('app')
-      else url.searchParams.set('app', app)
-      history.replaceState(history.state, '', url)
-      applyApp()
-      onAppChange?.(app)
+      cancelHold()
+      if (!fromPointer || event.shiftKey || event.ctrlKey || event.metaKey) toggle(value)
+      else choose(value)
     })
     option.append(box, element('span', 'demo-app-name', apps[value].name), element('span', 'demo-app-summary', apps[value].summary))
     options.append(option)
     return box
   })
   choice.append(hint, options)
+
+  /** Ticks the boxes for a choice and, when it has changed, shows its wording and updates the address. */
+  function choose(next: DemoChoice) {
+    for (const box of boxes) box.checked = next === 'both' || box.value === next
+    if (next === app) return
+    app = next
+    const url = new URL(location.href)
+    if (app === 'collection-paradise') url.searchParams.delete('app')
+    else url.searchParams.set('app', app)
+    history.replaceState(history.state, '', url)
+    applyApp()
+    onAppChange?.(app)
+  }
+  /** Adds or removes one app, keeping at least one chosen. */
+  function toggle(value: DemoApp) {
+    choose(app === 'both' ? cardApps.find(other => other !== value)! : app === value ? value : 'both')
+  }
   form.append(choice)
 
   const fields = fieldConfigs.map(config => {
@@ -371,5 +422,6 @@ export function renderDemoPage(container: HTMLElement, {
     controller?.abort()
     clearTimeout(timeout)
     clearInterval(timer)
+    cancelHold()
   }
 }
