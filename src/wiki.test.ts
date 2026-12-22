@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import content from '../public/documentation-content.json'
 import { adjacentEntry, articlePath, embedVideoUrl, headings, isBookClubsRoute, isDemoRoute, isHomeNewRoute, isHomeRoute, isSupportRoute, mediaUrl, mediaWidth, parseWiki, resolveRoute, richText, searchableText, searchSnippet } from './wiki'
 import { formatted } from './components/ui'
-import { demoAppFromSearch, hasBookClubAccess, renderDemoPage } from './components/demo'
+import { demoAppFromSearch, renderDemoPage } from './components/demo'
 import { renderBookClubsPage } from './components/book-clubs'
 import { renderSupportPage, supportEndpoint } from './components/support'
 import { renderHomePage } from './components/home'
@@ -394,7 +394,6 @@ describe('request a demo page', () => {
       expect(body.description).not.toContain('Country')
       expect(container.querySelector('.demo-thanks')?.textContent).toContain('Someone will be in touch with you shortly')
       expect(container.querySelector<HTMLAnchorElement>('.demo-app-link')?.href).toBe('https://collectionparadise.app/')
-      expect(hasBookClubAccess()).toBe(false)
     } finally {
       dispose()
       vi.unstubAllGlobals()
@@ -428,7 +427,6 @@ describe('request a demo page', () => {
       expect(link.href).toBe('https://bookclubparadise.app/')
       expect(link.target).toBe('_blank')
       expect(container.querySelector('.demo-app-address')?.textContent).toContain('https://bookclubparadise.app/')
-      expect(hasBookClubAccess()).toBe(true)
     } finally {
       dispose()
       vi.useRealTimers()
@@ -624,17 +622,15 @@ describe('book clubs page', () => {
     dispose()
   })
 
-  it('opens the app directly from Try app once this browser has sent its details', () => {
+  it('sends Try app to the demo page even after this browser has sent its details', () => {
+    // An older version remembered a sent request here and opened the app directly.
     localStorage.setItem('bcp-access', '1')
     const container = document.createElement('div')
     const dispose = renderBookClubsPage(container)
     try {
-      const links = [...container.querySelectorAll<HTMLAnchorElement>('a[target="_blank"]')]
-      expect(links.map(link => link.textContent?.trim())).toEqual(['Try app', 'Try app'])
-      for (const link of links) {
-        expect(link.href).toBe('https://bookclubparadise.app/')
-        expect(link.rel).toContain('noopener')
-      }
+      const links = [...container.querySelectorAll<HTMLAnchorElement>('a')].filter(link => link.textContent?.trim() === 'Try app')
+      expect(links.map(link => link.getAttribute('href'))).toEqual(['/demo?app=book-clubs', '/demo?app=book-clubs'])
+      expect(container.querySelectorAll('a[target="_blank"]')).toHaveLength(0)
     } finally {
       dispose()
       localStorage.clear()

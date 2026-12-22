@@ -13,18 +13,6 @@ export function demoAppFromSearch(search: string): DemoApp {
   return new URLSearchParams(search).get('app') === 'book-clubs' ? 'book-clubs' : 'collection-paradise'
 }
 
-// Book Club Paradise is free to try once we have someone's details. After a request goes through, this browser
-// remembers it, so the book clubs page's Try app buttons then open the app directly.
-const bookClubAccessKey = 'bcp-access'
-
-export function hasBookClubAccess(): boolean {
-  try { return localStorage.getItem(bookClubAccessKey) === '1' } catch { return false }
-}
-
-function rememberBookClubAccess() {
-  try { localStorage.setItem(bookClubAccessKey, '1') } catch { /* storage unavailable: they see the form next time */ }
-}
-
 type AppCopy = {
   name: string
   /** One line on its card. */
@@ -314,7 +302,6 @@ export function renderDemoPage(container: HTMLElement, {
         ? data as Record<string, unknown> : undefined
       if (response.status === 202 && result?.success === true && result.deliveryStatus === 'accepted') {
         cooldownUntil = Date.now() + 60000
-        if (copy === apps['book-clubs']) rememberBookClubAccess()
         showThanks(copy)
       } else if (response.status === 429) {
         const retry = result?.retryAfter ?? response.headers.get('Retry-After')

@@ -7,8 +7,6 @@ import { loopVideo, shotImage, sized } from './loop-video'
 import type { Shot } from './loop-video'
 import { element, icon } from './ui'
 import { appPath } from '../wiki'
-import { hasBookClubAccess } from './demo'
-import { bookClubAppUrl } from './shell'
 
 // Book Club Paradise is a lightweight sister app to Collection Paradise, so this page shares the
 // home page's layout (landing.ts) in its lighter tone, and closes by pointing back to Collection Paradise.
@@ -62,16 +60,11 @@ const chapters: Chapter[] = [
   },
 ]
 
-// Try app asks for the visitor's details first, on the demo page; once they have sent them, it opens the app.
+// Try app always goes to the demo page with Book Club Paradise chosen, so visitors leave an email address before
+// they get the app's link.
 function appLink(): HTMLAnchorElement {
   const link = element('a', 'hero-btn primary-pill-btn', 'Try app')
-  if (hasBookClubAccess()) {
-    link.href = bookClubAppUrl
-    link.target = '_blank'
-    link.rel = 'noopener noreferrer'
-  } else {
-    link.href = `${appPath('demo', import.meta.env.BASE_URL)}?app=book-clubs`
-  }
+  link.href = `${appPath('demo', import.meta.env.BASE_URL)}?app=book-clubs`
   link.insertAdjacentHTML('beforeend', ` ${icon(ArrowRight)}`)
   return link
 }
