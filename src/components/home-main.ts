@@ -49,7 +49,7 @@ const chapters: Chapter[] = [
     alt: 'The Cultivate screen: sliders for age, loans and last activity narrow 4,000 items to 1,106, and the charts redraw each time.',
   },
   {
-    name: 'Harvest', start: 63.4,
+    name: 'Harvest', start: 59.5,
     title: 'Take the list to the shelves',
     description: 'Sort into shelf order, filter to what you need, and browse by cover. Tap any book for its availability by branch and its checkout history before you decide.',
     link: { text: 'Learn about Harvest', path: 'docs/harvesting/harvest-screen' },
@@ -57,7 +57,7 @@ const chapters: Chapter[] = [
     alt: 'The Harvest screen: a gallery of book covers, then one book’s details with its availability and checkout history by branch.',
   },
   {
-    name: 'Shelf', start: 109.4,
+    name: 'Shelf', start: 92.2,
     title: 'Snap a shelf, get a list',
     description: 'Photograph a display and its titles are read and matched to your catalogue. Close calls are flagged for you to check.',
     link: { text: 'Learn about Shelf', path: 'docs/cultivation/physical-displays' },
@@ -65,7 +65,7 @@ const chapters: Chapter[] = [
     alt: 'The Shelf screen: a photo of a gardening display becomes a list of titles, with covers for the matches and flags on the ones to check.',
   },
   {
-    name: 'Social Tiles', start: 144,
+    name: 'Social Tiles', start: 121,
     title: 'Turn a list into a post',
     description: 'Choose a format and a backdrop, arrange the covers, then add a headline, stickers or a doodle. Short on time? Tap Random.',
     link: { text: 'Learn about Social Tiles', path: 'docs/harvesting/social-tiles' },
@@ -73,7 +73,7 @@ const chapters: Chapter[] = [
     alt: 'The Social Tile screen: book covers scattered over a leafy backdrop change from plain to neon, rounded and Polaroid frames.',
   },
   {
-    name: 'Export', start: 190.1,
+    name: 'Export', start: 159.4,
     title: 'Send a list as a spreadsheet, worksheet or web gallery',
     description: 'Send a spreadsheet to colleagues, print a worksheet for the floor, or put a cover gallery on your website.',
     link: { text: 'Learn about Export', path: 'docs/harvesting/exporting' },
@@ -81,7 +81,7 @@ const chapters: Chapter[] = [
     alt: 'The Export screen: one list of baking books shown as a numbered list, then a carousel, then a gallery of covers.',
   },
   {
-    name: 'Targets', start: 217,
+    name: 'Targets', start: 186.2,
     title: 'See which collections are over their weeding targets',
     description: 'Set limits for worn, old and inactive items, and see which libraries and collections are over target. Save the problem items as a list and get to work.',
     link: { text: 'Learn about Targets', path: 'docs/analysis/targets-screen' },
@@ -89,7 +89,7 @@ const chapters: Chapter[] = [
     alt: 'The Targets screen: a library’s health chart and cards recount as unhealthy items are targeted and healthy ones hidden.',
   },
   {
-    name: 'Analysis', start: 251.6,
+    name: 'Analysis', start: 220.8,
     title: 'See which collections work hardest',
     description: 'Compare collections, follow borrowing over time and find your top authors. Share any chart as an image, spreadsheet or web page.',
     link: { text: 'Learn about Analysis', path: 'docs/analysis/analysis-screen' },
@@ -97,7 +97,7 @@ const chapters: Chapter[] = [
     alt: 'The Analysis screen: a bubble chart of top authors by items and checkouts, then the same authors as a table.',
   },
   {
-    name: 'Acquisitions', start: 297.7,
+    name: 'Acquisitions', start: 266.9,
     title: 'Check holdings and cost before you order',
     description: 'Start from a ready-made list or paste your own. See what your branches already hold and what the rest will cost, updated as you change it.',
     link: { text: 'Learn about Acquisitions', path: 'docs/cultivation/acquisition' },

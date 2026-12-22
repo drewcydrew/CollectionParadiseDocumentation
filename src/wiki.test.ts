@@ -163,7 +163,7 @@ describe('home introduction', () => {
   it('gives every video chapter a button, a section and a silent loop that loads on demand', () => {
     const container = document.createElement('div')
     const dispose = renderHomePage(container, { base: '/wiki/', mediaBase: '' })
-    const times = ['0:17', '1:03', '1:49', '2:24', '3:10', '3:37', '4:11', '4:57']
+    const times = ['0:17', '0:59', '1:32', '2:01', '2:39', '3:06', '3:40', '4:26']
     const rows = Array.from(container.querySelectorAll('.hm-feature-row'))
     const names = rows.map(row => row.querySelector('.hm-feature-tag')!.textContent)
     expect(Array.from(container.querySelectorAll('.hm-player .hm-chapter'), button => button.textContent)).toEqual(names.map((name, index) => `${name} ${times[index]}`))
