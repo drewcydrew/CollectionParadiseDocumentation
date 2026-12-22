@@ -6,14 +6,11 @@ import { appUrl, bookClubAppUrl, CONTACT_EMAIL } from './shell'
 const defaultEndpoint = 'https://collection-paradise-dev-server.onrender.com/api/support-tickets/anonymous'
 let cooldownUntil = 0
 
-/** One of the apps a request can be for. */
+/** The app a request is for. /demo?app=book-clubs picks Book Club Paradise; anything else is Collection Paradise. */
 export type DemoApp = 'collection-paradise' | 'book-clubs'
-/** What a request is for: one app, or both. /demo?app=book-clubs and /demo?app=both pick those; anything else is Collection Paradise. */
-export type DemoChoice = DemoApp | 'both'
 
-export function demoAppFromSearch(search: string): DemoChoice {
-  const app = new URLSearchParams(search).get('app')
-  return app === 'book-clubs' || app === 'both' ? app : 'collection-paradise'
+export function demoAppFromSearch(search: string): DemoApp {
+  return new URLSearchParams(search).get('app') === 'book-clubs' ? 'book-clubs' : 'collection-paradise'
 }
 
 // Book Club Paradise is free to try once we have someone's details. After a request goes through, this browser
@@ -47,7 +44,7 @@ type AppCopy = {
   showAddress: boolean
 }
 
-const apps: Record<DemoChoice, AppCopy> = {
+const apps: Record<DemoApp, AppCopy> = {
   'collection-paradise': {
     name: 'Collection Paradise',
     summary: 'Collection management for public libraries. We’ll arrange a demo.',
@@ -76,24 +73,7 @@ const apps: Record<DemoChoice, AppCopy> = {
     link: { text: 'Open Book Club Paradise', href: bookClubAppUrl },
     showAddress: true,
   },
-  both: {
-    name: 'Collection Paradise and Book Club Paradise',
-    summary: '',
-    heading: 'Request a demo',
-    intro: 'Complete the form below and you’ll get Book Club Paradise’s link straight away. A member of our team will also reach out to schedule a Collection Paradise demo.',
-    subject: 'Demo request + Book Club Paradise access',
-    messageLabel: 'How can we help your library?',
-    messageRequired: true,
-    messageHeading: 'How can we help their library?',
-    thanksTitle: 'Thank you!',
-    thanks: 'You can start exploring Book Club Paradise straight away: open it below and look around as a fictional demo member. Someone from our team will be in touch shortly to schedule your Collection Paradise demo.',
-    link: { text: 'Open Book Club Paradise', href: bookClubAppUrl },
-    showAddress: true,
-  },
 }
-
-/** The apps that get a card, in order. */
-const cardApps: DemoApp[] = ['collection-paradise', 'book-clubs']
 
 const jobFunctions = [
   'Librarian', 'Library manager / director', 'Collection development', 'Acquisitions',
@@ -112,11 +92,11 @@ const fieldConfigs: FieldConfig[] = [
 ]
 
 export interface DemoPageOptions {
-  /** The app, or both, chosen when the page opens. */
-  app?: DemoChoice
+  /** The app chosen when the page opens. */
+  app?: DemoApp
   endpoint?: string
-  /** Called when the visitor changes which apps are ticked, after the address has been updated to match. */
-  onAppChange?: (app: DemoChoice) => void
+  /** Called when the visitor picks the other app, after the address has been updated to match. */
+  onAppChange?: (app: DemoApp) => void
 }
 
 export function renderDemoPage(container: HTMLElement, {
@@ -135,87 +115,31 @@ export function renderDemoPage(container: HTMLElement, {
   form.noValidate = true
   form.autocomplete = 'off'
 
-  // Checkboxes, though most visitors want one app: a click or tap switches to that card's app, and pressing and
-  // holding a card (or Shift/Ctrl/Cmd-clicking it) adds or removes it, so both can be chosen. From the keyboard,
-  // Space ticks and unticks as on any checkbox. At least one app always stays chosen.
   const choice = element('fieldset', 'demo-app-choice')
-  const hint = element('legend', 'demo-app-hint', 'Press and hold to choose both')
+  choice.setAttribute('aria-label', 'Which app?')
   const options = element('div', 'demo-app-options')
-  /** Whether the next click on a box comes from a pointer, rather than the keyboard. */
-  let pointerClick = false
-  /** Set once a press has been held long enough, so the click that ends it does nothing more. */
-  let held = false
-  let holdTimer: ReturnType<typeof setTimeout> | undefined
-  let holdStart = { x: 0, y: 0 }
-  const cancelHold = () => {
-    clearTimeout(holdTimer)
-    holdTimer = undefined
-  }
-  const boxes = cardApps.map(value => {
+  const radios = (Object.keys(apps) as DemoApp[]).map(value => {
     const option = element('label', 'demo-app-option')
-    const box = element('input')
-    box.type = 'checkbox'
-    box.name = 'app'
-    box.value = value
-    box.checked = app === value || app === 'both'
-    option.addEventListener('pointerdown', event => {
-      if (event.button > 0 || box.disabled) return
-      pointerClick = true
-      held = false
-      holdStart = { x: event.clientX, y: event.clientY }
-      cancelHold()
-      holdTimer = setTimeout(() => {
-        holdTimer = undefined
-        held = true
-        toggle(value)
-      }, 500)
+    const radio = element('input')
+    radio.type = 'radio'
+    radio.name = 'app'
+    radio.value = value
+    radio.checked = value === app
+    radio.addEventListener('change', () => {
+      if (!radio.checked) return
+      app = value
+      const url = new URL(location.href)
+      if (value === 'book-clubs') url.searchParams.set('app', value)
+      else url.searchParams.delete('app')
+      history.replaceState(history.state, '', url)
+      applyApp()
+      onAppChange?.(value)
     })
-    option.addEventListener('pointermove', event => {
-      if (holdTimer && Math.hypot(event.clientX - holdStart.x, event.clientY - holdStart.y) > 10) cancelHold()
-    })
-    for (const type of ['pointerup', 'pointerleave', 'pointercancel']) option.addEventListener(type, cancelHold)
-    // Holding a card on a touch screen would otherwise open the browser's menu.
-    option.addEventListener('contextmenu', event => {
-      if (holdTimer || held) event.preventDefault()
-    })
-    box.addEventListener('keydown', () => {
-      pointerClick = false
-      held = false
-    })
-    box.addEventListener('click', event => {
-      const fromPointer = pointerClick
-      pointerClick = false
-      if (held) {
-        held = false
-        event.preventDefault()
-        return
-      }
-      cancelHold()
-      if (!fromPointer || event.shiftKey || event.ctrlKey || event.metaKey) toggle(value)
-      else choose(value)
-    })
-    option.append(box, element('span', 'demo-app-name', apps[value].name), element('span', 'demo-app-summary', apps[value].summary))
+    option.append(radio, element('span', 'demo-app-name', apps[value].name), element('span', 'demo-app-summary', apps[value].summary))
     options.append(option)
-    return box
+    return radio
   })
-  choice.append(hint, options)
-
-  /** Ticks the boxes for a choice and, when it has changed, shows its wording and updates the address. */
-  function choose(next: DemoChoice) {
-    for (const box of boxes) box.checked = next === 'both' || box.value === next
-    if (next === app) return
-    app = next
-    const url = new URL(location.href)
-    if (app === 'collection-paradise') url.searchParams.delete('app')
-    else url.searchParams.set('app', app)
-    history.replaceState(history.state, '', url)
-    applyApp()
-    onAppChange?.(app)
-  }
-  /** Adds or removes one app, keeping at least one chosen. */
-  function toggle(value: DemoApp) {
-    choose(app === 'both' ? cardApps.find(other => other !== value)! : app === value ? value : 'both')
-  }
+  choice.append(options)
   form.append(choice)
 
   const fields = fieldConfigs.map(config => {
@@ -366,7 +290,7 @@ export function renderDemoPage(container: HTMLElement, {
       `Job function: ${v.jobFunction}`,
       ...(v.message ? ['', copy.messageHeading, v.message] : []),
     ].join('\n')
-    const controls = [...fields.map(({ input }) => input), ...boxes]
+    const controls = [...fields.map(({ input }) => input), ...radios]
     pending = true
     controls.forEach(control => { control.disabled = true })
     form.setAttribute('aria-busy', 'true')
@@ -390,7 +314,7 @@ export function renderDemoPage(container: HTMLElement, {
         ? data as Record<string, unknown> : undefined
       if (response.status === 202 && result?.success === true && result.deliveryStatus === 'accepted') {
         cooldownUntil = Date.now() + 60000
-        if (copy !== apps['collection-paradise']) rememberBookClubAccess()
+        if (copy === apps['book-clubs']) rememberBookClubAccess()
         showThanks(copy)
       } else if (response.status === 429) {
         const retry = result?.retryAfter ?? response.headers.get('Retry-After')
@@ -422,6 +346,5 @@ export function renderDemoPage(container: HTMLElement, {
     controller?.abort()
     clearTimeout(timeout)
     clearInterval(timer)
-    cancelHold()
   }
 }

@@ -342,7 +342,6 @@ describe('request a demo page', () => {
   })
   it('reads the chosen app from the address', () => {
     expect(demoAppFromSearch('?app=book-clubs')).toBe('book-clubs')
-    expect(demoAppFromSearch('?app=both')).toBe('both')
     for (const search of ['', '?app=collection-paradise', '?app=other']) expect(demoAppFromSearch(search)).toBe('collection-paradise')
   })
   it('recognizes only exact base-aware demo routes', () => {
@@ -361,9 +360,7 @@ describe('request a demo page', () => {
       expect(container.querySelector('h1')?.textContent).toBe('Request a demo')
       expect(container.querySelector<HTMLInputElement>('input[name="app"][value="collection-paradise"]')?.checked).toBe(true)
       expect(container.querySelector('#demo-country')).toBeNull()
-      expect(container.querySelector<HTMLInputElement>('input[name="app"][value="book-clubs"]')?.checked).toBe(false)
-      expect(container.querySelector<HTMLInputElement>('input[name="app"]')?.type).toBe('checkbox')
-      expect(container.querySelector('.demo-app-choice legend')?.textContent).toBe('Press and hold to choose both')
+      expect(container.querySelector('.demo-app-choice')?.getAttribute('aria-label')).toBe('Which app?')
       for (const name of ['firstName', 'lastName', 'email', 'organization', 'jobFunction', 'message']) {
         expect(container.querySelector<HTMLInputElement>(`#demo-${name}`)?.required).toBe(true)
       }
@@ -439,96 +436,31 @@ describe('request a demo page', () => {
       container.remove()
     }
   })
-  it('submits a request for both apps and gives the Book Club Paradise link', async () => {
-    const container = document.createElement('div')
-    document.body.append(container)
-    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ success: true, deliveryStatus: 'accepted' }), { status: 202 }))
-    vi.stubGlobal('fetch', fetchMock)
-    // Earlier requests start a one-minute wait before another can be sent.
-    vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(Date.now() + 240000)
-    const dispose = renderDemoPage(container, { app: 'both', endpoint })
-    try {
-      expect(container.querySelector('h1')?.textContent).toBe('Request a demo')
-      for (const value of ['collection-paradise', 'book-clubs']) {
-        expect(container.querySelector<HTMLInputElement>(`input[name="app"][value="${value}"]`)?.checked).toBe(true)
-      }
-      expect(container.querySelector<HTMLTextAreaElement>('#demo-message')?.required).toBe(true)
-      fillDetails(container)
-      fill(container, 'message', 'We would like to see both.')
-      container.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }))
-      await vi.waitFor(() => expect(container.querySelector('.demo-thanks')).not.toBeNull())
-      const body = JSON.parse(fetchMock.mock.calls[0][1].body)
-      expect(body.subject).toBe('Demo request + Book Club Paradise access: Example Library')
-      expect(body.description).toContain('App: Collection Paradise and Book Club Paradise')
-      expect(body.description).toContain('We would like to see both.')
-      expect(container.querySelector('.demo-thanks')?.textContent).toContain('schedule your Collection Paradise demo')
-      expect(container.querySelector<HTMLAnchorElement>('.demo-app-link')?.href).toBe('https://bookclubparadise.app/')
-      expect(container.querySelector('.demo-app-address')?.textContent).toContain('https://bookclubparadise.app/')
-      expect(hasBookClubAccess()).toBe(true)
-    } finally {
-      dispose()
-      vi.useRealTimers()
-      vi.unstubAllGlobals()
-      container.remove()
-    }
-  })
-  it('switches app with a click and chooses both with a long press, keeping what was typed', () => {
+  it('switches app from the cards, keeping what was typed and updating the address', () => {
     const container = document.createElement('div')
     document.body.append(container)
     const changes: string[] = []
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     const dispose = renderDemoPage(container, { endpoint, onAppChange: app => changes.push(app) })
     try {
       fill(container, 'firstName', 'Ada')
-      expect(container.querySelector('.demo-app-choice legend')?.textContent).toBe('Press and hold to choose both')
-      const box = (value: string) => container.querySelector<HTMLInputElement>(`input[name="app"][value="${value}"]`)!
-      const ticked = () => ['collection-paradise', 'book-clubs'].filter(value => box(value).checked)
-      const press = (value: string, ms: number) => {
-        const card = box(value).closest('label')!
-        card.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0 }))
-        vi.advanceTimersByTime(ms)
-        card.dispatchEvent(new MouseEvent('pointerup', { bubbles: true }))
-        box(value).click()
+      const pick = (value: string) => {
+        const radio = container.querySelector<HTMLInputElement>(`input[name="app"][value="${value}"]`)!
+        radio.checked = true
+        radio.dispatchEvent(new Event('change'))
       }
-      const click = (value: string) => press(value, 50)
-      // A click switches to that app.
-      click('book-clubs')
-      expect(ticked()).toEqual(['book-clubs'])
+      pick('book-clubs')
       expect(container.querySelector('h1')?.textContent).toBe('Try Book Club Paradise')
       expect(container.querySelector<HTMLTextAreaElement>('#demo-message')?.required).toBe(false)
       expect(container.querySelector('label[for="demo-message"]')?.textContent).toContain('Anything you’d like us to know?')
       expect(location.search).toBe('?app=book-clubs')
-      // Clicking the chosen app keeps it.
-      click('book-clubs')
-      expect(ticked()).toEqual(['book-clubs'])
-      // Pressing and holding the other app adds it.
-      press('collection-paradise', 600)
-      expect(ticked()).toEqual(['collection-paradise', 'book-clubs'])
+      pick('collection-paradise')
       expect(container.querySelector('h1')?.textContent).toBe('Request a demo')
-      expect(container.querySelector('.article-summary')?.textContent).toContain('Book Club Paradise’s link straight away')
       expect(container.querySelector<HTMLTextAreaElement>('#demo-message')?.required).toBe(true)
-      expect(location.search).toBe('?app=both')
-      // With both chosen, a click goes back to just that app; a long press removes it.
-      click('collection-paradise')
-      expect(ticked()).toEqual(['collection-paradise'])
       expect(location.search).toBe('')
-      press('book-clubs', 600)
-      press('collection-paradise', 600)
-      expect(ticked()).toEqual(['book-clubs'])
-      // The last chosen app cannot be removed.
-      press('book-clubs', 600)
-      expect(ticked()).toEqual(['book-clubs'])
-      // From the keyboard, the boxes tick and untick like any checkbox.
-      box('collection-paradise').click()
-      expect(ticked()).toEqual(['collection-paradise', 'book-clubs'])
-      box('book-clubs').click()
-      expect(ticked()).toEqual(['collection-paradise'])
       expect(container.querySelector<HTMLInputElement>('#demo-firstName')?.value).toBe('Ada')
-      expect(changes).toEqual(['book-clubs', 'both', 'collection-paradise', 'both', 'book-clubs', 'both', 'collection-paradise'])
+      expect(changes).toEqual(['book-clubs', 'collection-paradise'])
     } finally {
       dispose()
-      vi.useRealTimers()
       container.remove()
     }
   })

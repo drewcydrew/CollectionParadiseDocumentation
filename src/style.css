@@ -221,11 +221,10 @@ h2:hover .heading-anchor, h3:hover .heading-anchor, .heading-anchor:focus-visibl
 .demo-app-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; text-decoration: none; }
 .demo-app-address { margin: 16px 0 0; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
 .demo-app-address strong { color: var(--heading); font-weight: 600; user-select: all; }
-/* The two app cards at the top of the demo form: a click switches app; pressing and holding chooses both. */
-.demo-app-hint { padding: 0; margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+/* The two app cards at the top of the demo form. */
 .demo-app-choice { margin: 0 0 28px; padding: 0; border: 0; min-width: 0; }
 .demo-app-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.demo-app-option { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; row-gap: 4px; align-items: start; padding: 14px 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.demo-app-option { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; row-gap: 4px; align-items: start; padding: 14px 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); cursor: pointer; }
 .demo-app-option:hover { border-color: var(--accent); }
 .demo-app-option:has(input:checked) { border-color: var(--accent); background: var(--active); box-shadow: inset 0 0 0 1px var(--accent); }
 .demo-app-option:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
