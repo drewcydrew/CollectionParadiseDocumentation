@@ -6,11 +6,14 @@ import { appUrl, bookClubAppUrl, CONTACT_EMAIL } from './shell'
 const defaultEndpoint = 'https://collection-paradise-dev-server.onrender.com/api/support-tickets/anonymous'
 let cooldownUntil = 0
 
-/** The app a request is for. /demo?app=book-clubs picks Book Club Paradise; anything else is Collection Paradise. */
+/** One of the apps a request can be for. */
 export type DemoApp = 'collection-paradise' | 'book-clubs'
+/** What a request is for: one app, or both. /demo?app=book-clubs and /demo?app=both pick those; anything else is Collection Paradise. */
+export type DemoChoice = DemoApp | 'both'
 
-export function demoAppFromSearch(search: string): DemoApp {
-  return new URLSearchParams(search).get('app') === 'book-clubs' ? 'book-clubs' : 'collection-paradise'
+export function demoAppFromSearch(search: string): DemoChoice {
+  const app = new URLSearchParams(search).get('app')
+  return app === 'book-clubs' || app === 'both' ? app : 'collection-paradise'
 }
 
 // Book Club Paradise is free to try once we have someone's details. After a request goes through, this browser
@@ -44,7 +47,7 @@ type AppCopy = {
   showAddress: boolean
 }
 
-const apps: Record<DemoApp, AppCopy> = {
+const apps: Record<DemoChoice, AppCopy> = {
   'collection-paradise': {
     name: 'Collection Paradise',
     summary: 'Collection management for public libraries. We’ll arrange a demo.',
@@ -73,7 +76,24 @@ const apps: Record<DemoApp, AppCopy> = {
     link: { text: 'Open Book Club Paradise', href: bookClubAppUrl },
     showAddress: true,
   },
+  both: {
+    name: 'Collection Paradise and Book Club Paradise',
+    summary: '',
+    heading: 'Request a demo',
+    intro: 'Complete the form below and you’ll get Book Club Paradise’s link straight away. A member of our team will also reach out to schedule a Collection Paradise demo.',
+    subject: 'Demo request + Book Club Paradise access',
+    messageLabel: 'How can we help your library?',
+    messageRequired: true,
+    messageHeading: 'How can we help their library?',
+    thanksTitle: 'Thank you!',
+    thanks: 'You can start exploring Book Club Paradise straight away: open it below and look around as a fictional demo member. Someone from our team will be in touch shortly to schedule your Collection Paradise demo.',
+    link: { text: 'Open Book Club Paradise', href: bookClubAppUrl },
+    showAddress: true,
+  },
 }
+
+/** The apps that get a card, in order. */
+const cardApps: DemoApp[] = ['collection-paradise', 'book-clubs']
 
 const jobFunctions = [
   'Librarian', 'Library manager / director', 'Collection development', 'Acquisitions',
@@ -92,11 +112,11 @@ const fieldConfigs: FieldConfig[] = [
 ]
 
 export interface DemoPageOptions {
-  /** The app chosen when the page opens. */
-  app?: DemoApp
+  /** The app, or both, chosen when the page opens. */
+  app?: DemoChoice
   endpoint?: string
-  /** Called when the visitor picks the other app, after the address has been updated to match. */
-  onAppChange?: (app: DemoApp) => void
+  /** Called when the visitor changes which apps are ticked, after the address has been updated to match. */
+  onAppChange?: (app: DemoChoice) => void
 }
 
 export function renderDemoPage(container: HTMLElement, {
@@ -115,31 +135,36 @@ export function renderDemoPage(container: HTMLElement, {
   form.noValidate = true
   form.autocomplete = 'off'
 
+  // Checkboxes, so a visitor can ask about both apps; at least one always stays ticked.
   const choice = element('fieldset', 'demo-app-choice')
-  choice.setAttribute('aria-label', 'Which app?')
+  const hint = element('legend', 'demo-app-hint', 'Choose one or both')
   const options = element('div', 'demo-app-options')
-  const radios = (Object.keys(apps) as DemoApp[]).map(value => {
+  const boxes = cardApps.map(value => {
     const option = element('label', 'demo-app-option')
-    const radio = element('input')
-    radio.type = 'radio'
-    radio.name = 'app'
-    radio.value = value
-    radio.checked = value === app
-    radio.addEventListener('change', () => {
-      if (!radio.checked) return
-      app = value
+    const box = element('input')
+    box.type = 'checkbox'
+    box.name = 'app'
+    box.value = value
+    box.checked = app === value || app === 'both'
+    box.addEventListener('change', () => {
+      const ticked = boxes.filter(other => other.checked).map(other => other.value as DemoApp)
+      if (!ticked.length) {
+        box.checked = true
+        return
+      }
+      app = ticked.length > 1 ? 'both' : ticked[0]
       const url = new URL(location.href)
-      if (value === 'book-clubs') url.searchParams.set('app', value)
-      else url.searchParams.delete('app')
+      if (app === 'collection-paradise') url.searchParams.delete('app')
+      else url.searchParams.set('app', app)
       history.replaceState(history.state, '', url)
       applyApp()
-      onAppChange?.(value)
+      onAppChange?.(app)
     })
-    option.append(radio, element('span', 'demo-app-name', apps[value].name), element('span', 'demo-app-summary', apps[value].summary))
+    option.append(box, element('span', 'demo-app-name', apps[value].name), element('span', 'demo-app-summary', apps[value].summary))
     options.append(option)
-    return radio
+    return box
   })
-  choice.append(options)
+  choice.append(hint, options)
   form.append(choice)
 
   const fields = fieldConfigs.map(config => {
@@ -290,7 +315,7 @@ export function renderDemoPage(container: HTMLElement, {
       `Job function: ${v.jobFunction}`,
       ...(v.message ? ['', copy.messageHeading, v.message] : []),
     ].join('\n')
-    const controls = [...fields.map(({ input }) => input), ...radios]
+    const controls = [...fields.map(({ input }) => input), ...boxes]
     pending = true
     controls.forEach(control => { control.disabled = true })
     form.setAttribute('aria-busy', 'true')
@@ -314,7 +339,7 @@ export function renderDemoPage(container: HTMLElement, {
         ? data as Record<string, unknown> : undefined
       if (response.status === 202 && result?.success === true && result.deliveryStatus === 'accepted') {
         cooldownUntil = Date.now() + 60000
-        if (copy === apps['book-clubs']) rememberBookClubAccess()
+        if (copy !== apps['collection-paradise']) rememberBookClubAccess()
         showThanks(copy)
       } else if (response.status === 429) {
         const retry = result?.retryAfter ?? response.headers.get('Retry-After')

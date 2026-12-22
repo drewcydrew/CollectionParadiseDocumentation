@@ -9,7 +9,7 @@ import { renderArticle, renderDocsIndex, renderSectionPage, showState } from './
 import { renderSidebar } from './components/sidebar'
 import { renderSupportPage } from './components/support'
 import { demoAppFromSearch, renderDemoPage } from './components/demo'
-import type { DemoApp } from './components/demo'
+import type { DemoChoice } from './components/demo'
 import { renderBookClubsPage } from './components/book-clubs'
 import { bookClubsNavEnabled, setHeaderNav, setPageClasses, shellHtml, supportEnabled } from './components/shell'
 import { icon } from './components/ui'
@@ -53,8 +53,8 @@ const menuToggle = document.querySelector<HTMLButtonElement>('#menu-toggle')!
 const backdrop = document.querySelector<HTMLElement>('#backdrop')!
 let disposeSupport: (() => void) | undefined
 let disposeDemo: (() => void) | undefined
-/** The app the mounted demo page has chosen, kept in step with its radio cards. */
-let demoApp: DemoApp | undefined
+/** The app, or both, the mounted demo page has chosen, kept in step with its cards. */
+let demoApp: DemoChoice | undefined
 let disposeBookClubs: (() => void) | undefined
 let disposeHome: (() => void) | undefined
 let mountedHome: 'basic' | 'full' | undefined
