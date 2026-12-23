@@ -41,7 +41,7 @@ type Chapter = LandingChapter & {
 // One section per chapter of the video, in the same order. This list makes the sections, the links to them and the
 // video's chapter buttons.
 // Start times come from PromotionalVideo/timeline.json.
-// A landscape tablet's whole screen, as scripts/home-media.mjs cuts the Social Tiles and Export loops.
+// A landscape tablet's whole screen, as scripts/home-media.mjs cuts the Harvest, Social Tiles and Export loops.
 const slate = { width: 1200, height: 838 }
 
 const chapters: Chapter[] = [
@@ -56,13 +56,13 @@ const chapters: Chapter[] = [
   {
     name: 'Harvest', start: 59.5,
     title: 'Take the list to the shelves',
-    description: 'Sort and filter to what you need and browse by cover, on a tablet or a phone. Tap any item for its availability by branch and its checkout history before you decide.',
+    description: 'Find each item on the shelf by its cover, on a tablet or a phone. Availability badges and checkout history help you decide, and you tick items off as you go.',
     link: { text: 'Learn about Harvest', path: 'docs/harvesting/harvest-screen' },
-    media: 'harvest', device: 'tablet',
-    alt: 'The Harvest screen: a gallery of book covers gains availability badges, then one book’s details show its availability and checkout history by branch.',
+    media: 'harvest', device: 'tablet', size: slate,
+    alt: 'The Harvest screen: availability badges appear on a gallery of book covers, one book’s availability and checkout history are checked and it is marked found, then more books are ticked off.',
   },
   {
-    name: 'Shelf', start: 92.2,
+    name: 'Recognise', start: 92.2,
     title: 'Snap a shelf, get a list',
     description: 'Photograph a display and its titles are read and matched to your catalogue. Pick the right edition for any close call, then save the list.',
     link: { text: 'Learn about Shelf', path: 'docs/cultivation/physical-displays' },
@@ -70,7 +70,7 @@ const chapters: Chapter[] = [
     alt: 'The Shelf screen: a photo of a gardening display becomes a list of titles, with covers for the matches and flags on the ones to check.',
   },
   {
-    name: 'Social Tiles', start: 121,
+    name: 'Promote', start: 121,
     title: 'Turn a list into a post',
     description: 'Choose a format and a background, arrange and frame the covers, then add a headline, a label or stickers.',
     link: { text: 'Learn about Social Tiles', path: 'docs/harvesting/social-tiles' },
@@ -86,7 +86,7 @@ const chapters: Chapter[] = [
     alt: 'The Export screen: columns are chosen for a spreadsheet, a printable worksheet switches to a gallery of covers, then a web gallery is given a black background.',
   },
   {
-    name: 'Targets', start: 186.2,
+    name: 'Target', start: 186.2,
     title: 'See which collections are over their weeding targets',
     description: 'Set limits for worn, old and inactive items, and see which libraries and collections are over target. Save the problem items as a list and get to work.',
     link: { text: 'Learn about Targets', path: 'docs/analysis/targets-screen' },
@@ -94,15 +94,15 @@ const chapters: Chapter[] = [
     alt: 'The Targets screen: two libraries are chosen and their unhealthy items targeted; the health charts and cards recount, and turn red where they are over target.',
   },
   {
-    name: 'Analysis', start: 220.8,
+    name: 'Analyse', start: 220.8,
     title: 'See which collections work hardest',
     description: 'Compare collections, follow borrowing over time and find your top authors. Share any chart as an image, spreadsheet or web page.',
     link: { text: 'Learn about Analysis', path: 'docs/analysis/analysis-screen' },
     media: 'analysis', device: 'desk',
-    alt: 'The Analysis screen: a bubble chart of top authors by items and checkouts, then the same authors as a table.',
+    alt: 'The Analysis screen: the most borrowed titles as bars and then as a table; a table of collections with traffic-light colours; stacked bars showing what is available, on loan and missing; then a chart of borrowing over time.',
   },
   {
-    name: 'Acquisitions', start: 266.9,
+    name: 'Acquire', start: 266.9,
     title: 'Check holdings and cost before you order',
     description: 'Start from a ready-made list or paste your own. See what your branches already hold and what the rest will cost, updated as you change it.',
     link: { text: 'Learn about Acquisitions', path: 'docs/cultivation/acquisition' },

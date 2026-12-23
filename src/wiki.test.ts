@@ -168,7 +168,7 @@ describe('home introduction', () => {
     const names = rows.map(row => row.querySelector('.hm-feature-tag')!.textContent)
     expect(Array.from(container.querySelectorAll('.hm-player .hm-chapter'), button => button.textContent)).toEqual(names.map((name, index) => `${name} ${times[index]}`))
     expect(Array.from(container.querySelectorAll<HTMLAnchorElement>('.hm-toc-link'), link => [link.textContent, link.getAttribute('href')])).toEqual(rows.map(row => [row.querySelector('.hm-feature-tag')!.textContent, `#${row.id}`]))
-    expect(rows.map(row => row.id)).toEqual(['cultivate', 'harvest', 'shelf', 'social-tiles', 'export', 'targets', 'analysis', 'acquisitions'])
+    expect(rows.map(row => row.id)).toEqual(['cultivate', 'harvest', 'recognise', 'promote', 'export', 'target', 'analyse', 'acquire'])
     rows.forEach((row, index) => {
       expect(row.querySelector('.hm-watch')?.textContent).toBe(`Watch this part · ${times[index]}`)
       const still = row.querySelector('img')!

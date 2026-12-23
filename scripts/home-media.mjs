@@ -26,11 +26,14 @@ const slate = { width: 1200, height: 838 } // a landscape tablet's whole screen;
 //       A part can have its own crop as a third value, and its own take (another recording of the same size) as a fourth.
 // crf: compression; higher is smaller. Raise it for clips full of moving covers.
 // still: seconds into the finished loop for the picture shown before it plays, and for reduced motion.
+const guidance = '../../GuidanceVideo/source/analysis-main'
+
 const loops = {
   // The Grubby slider is dragged, then an Age filter is added and dragged: 3,732 items become 2,238, then 427.
   cultivate: { take: 'cult2-filter', size: tablet, speed: 1.4, crop: [0, 70, 1032], parts: [[1.9, 4.9], [5.4, 12.3]], still: 6.4 },
-  // The gallery with its badges turned on, then one item's details.
-  harvest: { take: 'harvest-sort', size: tablet, speed: 1.3, crop: [0, 0, 1032], parts: [[23.6, 28.8], [2.2, 6.4, null, 'harvest-details']], still: 3.4 },
+  // At the shelves: availability badges come on, one item's availability and checkout history are checked and it is
+  // marked Found, then more items are ticked off.
+  harvest: { take: 'tablet-shelf', size: slate, speed: 1.35, crop: [0, 0, 1194], parts: [[1.3, 3], [23.3, 26.6], [29.5, 31], [33.9, 38.2]], still: 7.2, crf: 27 },
   shelf: { take: 'shelf-scan', size: tablet, speed: 1.25, crop: [157, 64, 880], parts: [[10.6, 12.3], [33.9, 37.6], [39.6, 44.8]], still: 8.3, crf: 28 },
   // The new editor: Shuffle twice, then the Neon, Rounded and Polaroid frames.
   social: { take: 'social2-covers', size: slate, speed: 1.1, crop: [0, 0, 1194], parts: [[9.5, 11.8], [13.2, 17.9]], still: 5.6, crf: 27 },
@@ -42,7 +45,13 @@ const loops = {
   },
   // Two libraries are clicked, then Target unhealthy items: the cards recount and turn red where over target.
   targets: { take: 'targets-two', size: desk, speed: 1, crop: [176, 120, 1400], parts: [[1.9, 8.6]], still: 6.2 },
-  analysis: { take: 'desk-charts', size: desk, speed: 1, crop: [160, 238, 1219], parts: [[28, 34.5]], still: 1.8 },
+  // Top Titles first, as bars and then as a table (from the guidance video's recording, which covers every library:
+  // the path below is relative to the promo's source folder). Then the promo's recording of one library: the table
+  // with traffic-light colours, stacked bars by status with one bar's breakdown, and borrowing over time.
+  analysis: {
+    take: 'desk-charts', size: desk, speed: 1.4, crop: [145, 60, 1450], still: 3.2,
+    parts: [[125.2, 126.4, null, guidance], [129.9, 131.2, null, guidance], [131.6, 134.2, null, guidance], [3.6, 5], [10.8, 13.8], [15.6, 18.8]],
+  },
   // Both panels in view: a held copy is released (Collecting back to Collect), then a copy is added, and the total
   // to buy rises each time.
   acquisitions: { take: 'desk-buy', size: desk, speed: 1, crop: [185, 70, 1400], parts: [[29.8, 36.4]], still: 5.4 },
