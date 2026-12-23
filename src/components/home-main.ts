@@ -83,7 +83,7 @@ const chapters: Chapter[] = [
     description: 'Send a spreadsheet to colleagues, print a worksheet for the floor, or put a cover gallery on your website.',
     link: { text: 'Learn about Export', path: 'docs/harvesting/exporting' },
     media: 'export', device: 'tablet', size: slate,
-    alt: 'The Export screen: columns are chosen for a spreadsheet, a printable worksheet switches to a gallery of covers, then a web gallery is given a black background.',
+    alt: 'The Export screen: columns are chosen for a spreadsheet, a printable worksheet switches to a gallery of covers, then a web gallery is given a black background and white text.',
   },
   {
     name: 'Target', start: 186.2,
