@@ -33,12 +33,17 @@ type Chapter = LandingChapter & {
   /** public/home-media/<media>.mp4 and .webp, made by scripts/home-media.mjs. */
   media: string
   device: 'tablet' | 'desk'
+  /** The loop's own size, when it is not the device's usual shape. */
+  size?: { width: number; height: number }
   alt: string
 }
 
 // One section per chapter of the video, in the same order. This list makes the sections, the links to them and the
 // video's chapter buttons.
 // Start times come from PromotionalVideo/timeline.json.
+// A landscape tablet's whole screen, as scripts/home-media.mjs cuts the Social Tiles and Export loops.
+const slate = { width: 1200, height: 838 }
+
 const chapters: Chapter[] = [
   {
     name: 'Cultivate', start: 17.3,
@@ -69,7 +74,7 @@ const chapters: Chapter[] = [
     title: 'Turn a list into a post',
     description: 'Choose a format and a background, arrange and frame the covers, then add a headline, a label or stickers.',
     link: { text: 'Learn about Social Tiles', path: 'docs/harvesting/social-tiles' },
-    media: 'social', device: 'tablet',
+    media: 'social', device: 'tablet', size: slate,
     alt: 'The Social Tile editor: book covers scattered over an orange background are shuffled, then change to neon, rounded and Polaroid frames.',
   },
   {
@@ -77,8 +82,8 @@ const chapters: Chapter[] = [
     title: 'Send a list as a spreadsheet, worksheet or web gallery',
     description: 'Send a spreadsheet to colleagues, print a worksheet for the floor, or put a cover gallery on your website.',
     link: { text: 'Learn about Export', path: 'docs/harvesting/exporting' },
-    media: 'export', device: 'tablet',
-    alt: 'The Export screen: one list of baking books shown as a numbered list, then a carousel, then a gallery of covers.',
+    media: 'export', device: 'tablet', size: slate,
+    alt: 'The Export screen: columns are chosen for a spreadsheet, a printable worksheet switches to a gallery of covers, then a web gallery is given a black background.',
   },
   {
     name: 'Targets', start: 186.2,
@@ -102,7 +107,7 @@ const chapters: Chapter[] = [
     description: 'Start from a ready-made list or paste your own. See what your branches already hold and what the rest will cost, updated as you change it.',
     link: { text: 'Learn about Acquisitions', path: 'docs/cultivation/acquisition' },
     media: 'acquisitions', device: 'desk',
-    alt: 'The Acquisition screen: copies the library already holds, then the titles to buy, with the total cost rising as a copy is added.',
+    alt: 'The Acquisition screen: copies the libraries already hold beside the titles still to buy. A held copy is released and another copy is added, and the total cost rises each time.',
   },
 ]
 
@@ -131,8 +136,8 @@ export function renderMainHome(container: HTMLElement, { base, mediaBase }: Main
       link.insertAdjacentHTML('beforeend', ` ${icon(ArrowRight)}`)
       return link
     },
-    chapterMedia: ({ media, device, alt }, options) => deviceFrame(device, loopVideo(
-      { src: `home-media/${media}.webp`, ...sizes[device], alt },
+    chapterMedia: ({ media, device, size, alt }, options) => deviceFrame(device, loopVideo(
+      { src: `home-media/${media}.webp`, ...(size ?? sizes[device]), alt },
       [{ src: appPath(`home-media/${media}.mp4`, base), type: 'video/mp4' }],
       options
     )),

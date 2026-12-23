@@ -508,12 +508,16 @@ html.has-video-dialog { overflow: hidden; }
 :root[data-theme='dark'] .hm-features { --band-strength: 16%; }
 .hm-feature-row { --band: var(--brand-teal); }
 :root:not([data-theme='dark']) .hm-feature-row:nth-child(odd) { --muted: #55636a; }
-/* The video's devices: a tablet, or the web app in a browser window. */
+/* The video's devices: a tablet, or the web app on a desktop monitor (a dark bezel on a stand). */
 .hm-device { width: 100%; overflow: hidden; }
 .hm-device.is-tablet { max-width: 720px; margin: 0 auto; padding: clamp(7px, 1vw, 13px); border-radius: clamp(16px, 2vw, 26px); background: #121718; }
 .hm-device.is-tablet .bc-video { border-radius: clamp(9px, 1.2vw, 15px); }
-.hm-device.is-desk { border-radius: var(--radius); border: 1px solid #d6dddf; background: #f3f6f6; }
-:root[data-theme='dark'] .hm-device.is-desk { border-color: #455154; }
+.hm-device.is-desk { position: relative; overflow: visible; padding: clamp(6px, 0.9vw, 11px); padding-bottom: clamp(12px, 1.7vw, 20px); margin-bottom: clamp(30px, 4.6vw, 52px); border-radius: clamp(8px, 1vw, 13px); background: #121718; }
+.hm-device.is-desk .bc-video { overflow: hidden; border-radius: clamp(2px, 0.3vw, 4px); }
+/* The stand: a neck that widens into a foot, drawn below the screen. */
+.hm-device.is-desk::after { content: ''; position: absolute; left: 50%; top: 100%; width: 34%; height: clamp(30px, 4.6vw, 52px); transform: translateX(-50%); background: linear-gradient(#0b0f10, #1e2628); clip-path: polygon(34% 0, 66% 0, 70% 80%, 100% 80%, 100% 100%, 0 100%, 0 80%, 30% 80%); }
+:root[data-theme='dark'] .hm-device.is-desk { box-shadow: 0 0 0 1px #485457; }
+:root[data-theme='dark'] .hm-device.is-desk::after { background: linear-gradient(#2a3437, #485457); }
 :root[data-theme='dark'] .hm-device.is-tablet { box-shadow: 0 0 0 1px #485457; }
 /* A phone stands clear of the band's edges, at a size that keeps its text readable. */
 .hm-device.is-phone { max-width: 290px; margin: 0 auto; padding: 7px; border-radius: 34px; background: #121718; }

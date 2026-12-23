@@ -19,6 +19,7 @@ const out = resolve(root, 'public/home-media')
 
 const tablet = { width: 1200, height: 900 } // 4:3
 const desk = { width: 1280, height: 800 } // 16:10
+const slate = { width: 1200, height: 838 } // a landscape tablet's whole screen; home-main.ts gives these loops the same size
 
 // parts: [from, to] in seconds of the recording, played one after another.
 // crop: [x, y, width] in app points (recordings have 2 pixels per point); the height follows from the shape.
@@ -32,16 +33,19 @@ const loops = {
   harvest: { take: 'harvest-sort', size: tablet, speed: 1.3, crop: [0, 0, 1032], parts: [[23.6, 28.8], [2.2, 6.4, null, 'harvest-details']], still: 3.4 },
   shelf: { take: 'shelf-scan', size: tablet, speed: 1.25, crop: [157, 64, 880], parts: [[10.6, 12.3], [33.9, 37.6], [39.6, 44.8]], still: 8.3, crf: 28 },
   // The new editor: Shuffle twice, then the Neon, Rounded and Polaroid frames.
-  social: { take: 'social2-covers', size: tablet, speed: 1.1, crop: [100, 7, 1094], parts: [[9.5, 11.8], [13.2, 17.9]], still: 5.6, crf: 27 },
-  // One list as a web list, a carousel and a gallery.
-  export: { take: 'export-web', size: tablet, speed: 1, crop: [0, 0, 1110], parts: [[1.9, 3.9], [5.4, 7.4], [8.9, 11.4]], still: 5.6, crf: 28 },
+  social: { take: 'social2-covers', size: slate, speed: 1.1, crop: [0, 0, 1194], parts: [[9.5, 11.8], [13.2, 17.9]], still: 5.6, crf: 27 },
+  // Spreadsheet columns being chosen, the PDF switching to its cover gallery layout, then a web gallery given a black
+  // background (that last part is an older take of another list; its covers reload off camera, hence the gap).
+  export: {
+    take: 'export-data', size: slate, speed: 1.2, crop: [0, 0, 1194], still: 4.9, crf: 28,
+    parts: [[9, 12.6], [13.9, 16.6, null, 'export-print'], [26.5, 27.65, null, 'tablet-export'], [31.45, 32.3, null, 'tablet-export']],
+  },
   // Two libraries are clicked, then Target unhealthy items: the cards recount and turn red where over target.
   targets: { take: 'targets-two', size: desk, speed: 1, crop: [176, 120, 1400], parts: [[1.9, 8.6]], still: 6.2 },
   analysis: { take: 'desk-charts', size: desk, speed: 1, crop: [160, 238, 1219], parts: [[28, 34.5]], still: 1.8 },
-  acquisitions: {
-    take: 'desk-buy', size: desk, speed: 1,
-    parts: [[24.2, 26.2, [190, 290, 740]], [30.2, 31.9, [190, 290, 740]], [32, 36.4, [940, 275, 650]]], still: 6.8,
-  },
+  // Both panels in view: a held copy is released (Collecting back to Collect), then a copy is added, and the total
+  // to buy rises each time.
+  acquisitions: { take: 'desk-buy', size: desk, speed: 1, crop: [185, 70, 1400], parts: [[29.8, 36.4]], still: 5.4 },
 }
 
 const ffmpeg = args => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...args], { stdio: 'inherit' })
