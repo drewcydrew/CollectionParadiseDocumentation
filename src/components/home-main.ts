@@ -18,7 +18,7 @@ const promo = {
   title: 'Collection Paradise Demonstration',
   heading: 'Collection Paradise demo',
   /** In seconds, for the "Watch the demo" button. */
-  length: 344,
+  length: 315,
 }
 
 const heroLead = 'Collection Paradise reads your circulation and catalogue data and turns it into lists you can act on, on the web and on your phone.'
@@ -43,23 +43,23 @@ const chapters: Chapter[] = [
   {
     name: 'Cultivate', start: 17.3,
     title: 'Build a weeding or transfer list with a slider',
-    description: 'Pick a library and its collections, then drag a slider. Every chart redraws as you go, so worn, old and idle stock stands out, ready to save as a list.',
+    description: 'Pick libraries, collections and a status, then drag a slider. Add another filter and the charts redraw as you go, so worn, old and idle stock stands out, ready to save as a list or a spreadsheet.',
     link: { text: 'Learn about Cultivate', path: 'docs/cultivation/cultivate-screen' },
     media: 'cultivate', device: 'tablet',
-    alt: 'The Cultivate screen: sliders for age, loans and last activity narrow 4,000 items to 1,106, and the charts redraw each time.',
+    alt: 'The Cultivate screen: a slider for loans, then one for age, narrows 3,732 items to 427, and the charts redraw each time.',
   },
   {
     name: 'Harvest', start: 59.5,
     title: 'Take the list to the shelves',
-    description: 'Sort into shelf order, filter to what you need, and browse by cover. Tap any book for its availability by branch and its checkout history before you decide.',
+    description: 'Sort and filter to what you need and browse by cover, on a tablet or a phone. Tap any item for its availability by branch and its checkout history before you decide.',
     link: { text: 'Learn about Harvest', path: 'docs/harvesting/harvest-screen' },
     media: 'harvest', device: 'tablet',
-    alt: 'The Harvest screen: a gallery of book covers, then one book’s details with its availability and checkout history by branch.',
+    alt: 'The Harvest screen: a gallery of book covers gains availability badges, then one book’s details show its availability and checkout history by branch.',
   },
   {
     name: 'Shelf', start: 92.2,
     title: 'Snap a shelf, get a list',
-    description: 'Photograph a display and its titles are read and matched to your catalogue. Close calls are flagged for you to check.',
+    description: 'Photograph a display and its titles are read and matched to your catalogue. Pick the right edition for any close call, then save the list.',
     link: { text: 'Learn about Shelf', path: 'docs/cultivation/physical-displays' },
     media: 'shelf', device: 'tablet',
     alt: 'The Shelf screen: a photo of a gardening display becomes a list of titles, with covers for the matches and flags on the ones to check.',
@@ -67,10 +67,10 @@ const chapters: Chapter[] = [
   {
     name: 'Social Tiles', start: 121,
     title: 'Turn a list into a post',
-    description: 'Choose a format and a backdrop, arrange the covers, then add a headline, stickers or a doodle. Short on time? Tap Random.',
+    description: 'Choose a format and a background, arrange and frame the covers, then add a headline, a label or stickers.',
     link: { text: 'Learn about Social Tiles', path: 'docs/harvesting/social-tiles' },
     media: 'social', device: 'tablet',
-    alt: 'The Social Tile screen: book covers scattered over a leafy backdrop change from plain to neon, rounded and Polaroid frames.',
+    alt: 'The Social Tile editor: book covers scattered over an orange background are shuffled, then change to neon, rounded and Polaroid frames.',
   },
   {
     name: 'Export', start: 159.4,
@@ -86,7 +86,7 @@ const chapters: Chapter[] = [
     description: 'Set limits for worn, old and inactive items, and see which libraries and collections are over target. Save the problem items as a list and get to work.',
     link: { text: 'Learn about Targets', path: 'docs/analysis/targets-screen' },
     media: 'targets', device: 'desk',
-    alt: 'The Targets screen: a library’s health chart and cards recount as unhealthy items are targeted and healthy ones hidden.',
+    alt: 'The Targets screen: two libraries are chosen and their unhealthy items targeted; the health charts and cards recount, and turn red where they are over target.',
   },
   {
     name: 'Analysis', start: 220.8,

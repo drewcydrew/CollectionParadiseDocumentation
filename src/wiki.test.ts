@@ -141,7 +141,7 @@ describe('home introduction', () => {
     // The video only loads when it is asked for.
     expect(container.querySelector('iframe')).toBeNull()
     const watch = container.querySelector<HTMLButtonElement>('.home-hero-card button.hero-btn')!
-    expect(watch.textContent).toContain('Watch the demo · 5:44')
+    expect(watch.textContent).toContain('Watch the demo · 5:15')
     watch.click()
     const dialog = container.querySelector<HTMLDialogElement>('dialog.hm-player')!
     expect(dialog.open).toBe(true)
@@ -195,9 +195,9 @@ describe('home introduction', () => {
       ready('https://evil.example')
       expect(sent).toEqual([])
       ready('https://player.vimeo.com')
-      expect(sent).toEqual([{ method: 'setCurrentTime', value: 63.4 }, { method: 'play' }])
+      expect(sent).toEqual([{ method: 'setCurrentTime', value: 59.5 }, { method: 'play' }])
       dialog.querySelectorAll<HTMLButtonElement>('.hm-chapter')[2].click()
-      expect(sent.slice(2)).toEqual([{ method: 'setCurrentTime', value: 109.4 }, { method: 'play' }])
+      expect(sent.slice(2)).toEqual([{ method: 'setCurrentTime', value: 92.2 }, { method: 'play' }])
       dialog.querySelector<HTMLButtonElement>('.hm-player-close')!.click()
       expect(dialog.open).toBe(false)
       expect(sent.at(-1)).toEqual({ method: 'pause' })
